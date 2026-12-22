@@ -3,494 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MONAD — Hypnotherapy & RTT in Beirut and online</title>
+<title>MONAD — Hypnotherapy & RTT® in Beirut and online</title>
 <meta name="description" content="[Short description of MONAD for search engines — about 150 characters.]">
-<meta name="theme-color" content="#1E8FD5">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='16' fill='none' stroke='%231E8FD5' stroke-width='4'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%231E8FD5'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1B8DC5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='16' fill='none' stroke='%231B8DC5' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%231B8DC5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..400&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style>
-body{margin:0;background:#FFFFFF}
-a{color:#0A5C99}a:hover{color:#0A3D62}
-button{font-family:inherit;cursor:pointer}
-@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.drift{position:absolute;left:0;top:0;width:200%;animation:drift linear infinite}
-@keyframes wash{0%,100%{transform:translateY(0)}50%{transform:translateY(-34px)}}
-.wash{animation:wash 7s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-14px) rotate(calc(var(--r) + 7deg))}}
-.bob{animation:bob 4.2s ease-in-out infinite}
-@keyframes ripple{0%{transform:translate(-50%,-50%) scale(.08);opacity:0}20%{opacity:.7}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
-.ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1.5px solid currentColor;animation:ripple 9s linear infinite;pointer-events:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.spin{animation:spin 30s linear infinite}
-@keyframes marquee{to{transform:translateX(-50%)}}
-.marquee{animation:marquee 38s linear infinite}
-.lift{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.lift:hover{transform:translateY(-10px) rotate(0deg)!important}
-.navlink{color:#0A3D62;text-decoration:none;padding:9px 12px;border-radius:999px;white-space:nowrap;transition:background .2s}.navlink:hover{background:rgba(255,255,255,0.7)}
-@keyframes rise{from{opacity:0;transform:translateY(70px)}}.reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
-@keyframes slideX{from{transform:translateX(-14%)}to{transform:translateX(6%)}}.slide{animation:slideX linear both;animation-timeline:view();animation-range:cover}
-@keyframes heroOut{to{opacity:0;transform:translateY(-120px) scale(.94)}}.heroOut{animation:heroOut linear both;animation-timeline:scroll(root);animation-range:0 700px}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.progress{transform-origin:0 50%;animation:grow linear both;animation-timeline:scroll(root)}
-@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-10deg)}}.popin{animation:pop linear both;animation-timeline:view();animation-range:entry 10% cover 35%}
-@media (max-width:640px){
-h1{font-size:42px!important;line-height:.98!important}
-h2{font-size:40px!important;line-height:1!important}h2.slide{font-size:54px!important}
-h3{font-size:28px!important}blockquote{font-size:24px!important}
-section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{padding:72px 20px!important;gap:28px!important}
-[style*="flex: 1 1"],[style*="flex: 0 1 440px"]{flex-basis:100%!important}
-.teams{grid-template-columns:1fr!important;gap:18px!important}.teams article{padding:28px!important;transform:none!important}
-.tickets{grid-template-columns:1fr!important;gap:12px!important}
-.ticket{transform:none!important;min-height:0!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:10px 18px!important;padding:18px 20px!important;border-radius:22px!important}
-.ticket>div:first-child{flex-direction:column;gap:6px;align-items:flex-start!important}
-.ticket .day{font-size:44px!important}
-.ticket>div:nth-child(2){flex:1 1 150px;border-top:none!important;border-left:2px dashed rgba(10,61,98,0.25);padding:0 0 0 18px!important}
-.ticket h3{font-size:21px!important}.ticket>a{flex-basis:100%;margin-top:4px!important}
-.testcard{padding:26px!important;min-height:0!important}
-.bob svg{width:42px;height:98px}.bottlerow{height:118px!important}
-figure{padding:28px!important}
-.rings{height:300px!important;flex-basis:100%!important}
-.scrollcap{display:none}
-p[style*="font-size: 19px"],p[style*="font-size: 21px"],p[style*="font-size: 18px"]{font-size:17px!important}
-.heroBtns a{padding:14px 20px!important;font-size:15px!important}
-.mainNav{padding:8px 8px 8px 20px!important;width:calc(100% - 24px)!important;top:12px!important}.navLogo svg{width:100px;height:18px}
-.navBook{padding:12px 16px!important;font-size:14px!important}
-.hero{height:844px!important}.sea{height:640px!important}.wet{top:660px!important}
-.wA{top:610px!important}.wB{top:652px!important}.wC{top:678px!important}
-.heroCopy{padding:112px 20px 0!important;gap:18px!important}
-.pBall{left:7%!important;top:770px!important}.pBall svg{width:62px;height:62px}
-.pStar{right:12%!important;top:780px!important}.pStar svg{width:48px;height:48px}
-.pFeet{left:38%!important;top:800px!important}
-.pBuoy{right:6%!important;top:560px!important}.pBuoy svg{width:78px;height:78px}
-.footLinks{flex-wrap:wrap;gap:12px 18px!important}
-}
-@media (min-width:641px) and (max-width:1100px){
-h1{font-size:76px!important;line-height:.95!important}
-h2{font-size:58px!important}h2.slide{font-size:92px!important}
-h3{font-size:34px!important}
-section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{padding:110px 40px!important;gap:40px!important}
-[style*="flex: 1 1"],[style*="flex: 0 1 440px"]{flex-basis:100%!important}
-.tickets{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important}
-.ticket{transform:none!important;min-height:300px!important}
-.teams{grid-template-columns:1fr!important}.teams article{transform:none!important}
-.testcard{min-height:0!important}.bottlerow{height:200px!important}.rings{height:420px!important}
-[style*="flex: 0 1 440px"]{max-width:460px;margin:0 auto}
-.hero{height:1100px!important}.sea{height:720px!important}.wet{top:740px!important}
-.wA{top:690px!important}.wB{top:732px!important}.wC{top:758px!important}
-.heroCopy{padding:170px 40px 0!important}
-.pBall{left:7%!important;top:960px!important}.pStar{right:12%!important;top:1000px!important}.pFeet{left:38%!important;top:990px!important}
-.pBuoy{right:8%!important;top:470px!important}
-}
-</style>
-<style id="cine">
-/* ---------- Cinematic layer ---------- */
-body{font-size:18px}
-h1,h2,.h2{font-weight:400!important;letter-spacing:-0.025em!important}
-h3{font-weight:500!important}
-h1 em,h2 em,.h2 em,h2 span[style*="color"]{font-style:italic}
-/* letterbox opening (first visit per session) */
-.letterbox i{position:fixed;left:0;right:0;height:12vh;background:#05111A;z-index:300;pointer-events:none}
-.letterbox i:first-child{top:0;animation:lbTop 1.8s cubic-bezier(.75,0,.2,1) .4s both}
-.letterbox i:last-child{bottom:0;animation:lbBot 1.8s cubic-bezier(.75,0,.2,1) .4s both}
-@keyframes lbTop{to{transform:translateY(-100%)}}@keyframes lbBot{to{transform:translateY(100%)}}
-.lb-seen .letterbox{display:none}
-/* film grain */
-.grain{position:fixed;inset:-60%;z-index:250;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.4s steps(6) infinite}
-@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
-/* title: words emerge from blur */
-.cine-title .w{display:inline-block;animation:wordIn 1.6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 120ms + var(--d, 1.2s))}
-@keyframes wordIn{from{opacity:0;filter:blur(16px);transform:translateY(30px)}}
-.cine-late{animation:fadeUp 1.6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d, 2s)}
-@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}}
-.lb-seen .cine-title .w{--d:.2s}.lb-seen .cine-late{--d:.9s}
-/* slow camera drift + light on water */
-.camera{animation:camera 26s ease-in-out infinite alternate;transform-origin:50% 30%}
-@keyframes camera{from{transform:scale(1)}to{transform:scale(1.08) translateY(-12px)}}
-.caustics{position:absolute;left:0;right:0;top:0;pointer-events:none;mix-blend-mode:screen;opacity:.55;
- background:radial-gradient(ellipse 22% 12% at 20% 30%,rgba(255,255,255,.22),transparent 70%),radial-gradient(ellipse 18% 10% at 70% 22%,rgba(255,255,255,.18),transparent 70%),radial-gradient(ellipse 26% 14% at 45% 60%,rgba(255,255,255,.14),transparent 70%),radial-gradient(ellipse 16% 9% at 85% 70%,rgba(255,255,255,.16),transparent 70%);
- animation:caustic 16s ease-in-out infinite alternate}
-@keyframes caustic{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-3%,2%) scale(1.08)}100%{transform:translate(2%,-2%) scale(1.02)}}
-.glint{position:absolute;width:4px;height:4px;border-radius:50%;background:#FFFFFF;box-shadow:0 0 12px 4px rgba(255,255,255,.7);opacity:0;animation:glint 5s ease-in-out infinite;pointer-events:none}
-@keyframes glint{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
-.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,transparent 52%,rgba(5,17,26,.38) 100%)}
-/* softer, slower scroll reveals */
-@keyframes rise{from{opacity:0;transform:translateY(48px);filter:blur(8px)}}
-.reveal{animation-range:entry 0% cover 42%!important}
-/* full-screen title card between scenes */
-.chapter{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:120px 40px;text-align:center;background:linear-gradient(180deg,#F2DDB4 0%,#FAF1DF 35%)}
-.chapter .line{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:300;font-size:clamp(44px,7vw,116px);line-height:1.02;letter-spacing:-0.03em;color:#0A3D62;max-width:1100px}
-.chapter .line em{color:#1E8FD5}
-.chapter .small{margin:0;font-size:14px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#1E8FD5}
-@supports (animation-timeline: view()){
-.chapter .line{animation:chapterIn linear both;animation-timeline:view();animation-range:cover 5% cover 95%}
-@keyframes chapterIn{0%{opacity:0;filter:blur(18px);transform:scale(.9)}38%,62%{opacity:1;filter:blur(0);transform:scale(1)}100%{opacity:0;filter:blur(10px);transform:scale(1.06)}}
-}
-@media (max-width:640px){body{font-size:17px}.letterbox i{height:9vh}.chapter{min-height:80vh;padding:90px 22px}}
-@media (prefers-reduced-motion:reduce){.letterbox,.grain{display:none}}
-</style>
 <script>try{if(sessionStorage.getItem('monad-lb'))document.documentElement.classList.add('lb-seen');sessionStorage.setItem('monad-lb','1')}catch(e){}</script>
 </head>
 <body>
-<div class="letterbox" aria-hidden="true"><i></i><i></i></div>
+<div class="loader" aria-hidden="true"><div class="loader-in"><svg viewBox="0 0 418 74" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path pathLength="1" d="M62 2.5H3L39 37 3 71.5H62"/><circle pathLength="1" cx="131" cy="37" r="34.5"/><circle cx="131" cy="37" r="7" fill="currentColor" stroke="none" class="dot"/><path pathLength="1" d="M191 73V2.5L241 71.5V1"/><path pathLength="1" d="M266 71.5L303 2.5 341 71.5Z"/><path pathLength="1" d="M361 1V73M368 2.5H386A31 34.5 0 0 1 386 71.5H368"/></svg><span class="loader-line"><i></i></span><span class="loader-tag">Hypnotherapy &amp; RTT®</span></div><svg class="loader-wave" viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 0H1440V30C1200 80 960 0 720 40S240 80 0 30Z"/></svg></div>
 <div class="grain" aria-hidden="true"></div>
-<div style="font-family: Urbanist, system-ui, sans-serif; color: #0A3D62; background: #FFFFFF; font-size: 17px; line-height: 1.6; overflow: clip">
-
-<!-- nav: sticky glass pill -->
-<div style="position: sticky; top: 0; z-index: 50; height: 0">
-<nav class="mainNav" style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: calc(100% - 48px); max-width: 1280px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255,255,255,0.42); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); border: 1px solid rgba(255,255,255,0.65); border-radius: 999px; padding: 8px 8px 8px 26px; box-shadow: 0 10px 36px rgba(10,61,98,0.16); overflow: hidden">
-<a class="navLogo" href="index.html" aria-label="MONAD home" style="color: #0F6FB0; display: flex; flex-shrink: 0">
-<svg width="124" height="22" viewBox="0 0 418 74" fill="none" stroke="currentColor" stroke-width="5" role="img" aria-label="MONAD"><path d="M62 2.5H3L39 37 3 71.5H62"></path><circle cx="131" cy="37" r="34.5"></circle><circle cx="131" cy="37" r="7" fill="currentColor" stroke="none"></circle><path d="M191 73V2.5L241 71.5V1"></path><path d="M266 71.5L303 2.5 341 71.5Z"></path><path d="M361 1V73M368 2.5H386A31 34.5 0 0 1 386 71.5H368"></path></svg>
-</a>
-<div class="navLinks" style="display: flex; flex-wrap: nowrap; justify-content: center; gap: 0; font-weight: 600; font-size: 15px; min-width: 0">
-<a class="navlink" href="#test">Take the test <span style="background: #FFD66B; color: #0A3D62; font-size: 11px; padding: 2px 7px; border-radius: 999px; margin-left: 4px">5 min</span></a>
-<a class="navlink" href="#room">Monad Room</a>
-<a class="navlink" href="personal-reset.html">Personal Reset</a>
-<a class="navlink" href="companies.html">Companies</a>
-<a class="navlink" href="universities.html">Universities</a>
-<a class="navlink" href="about.html">About</a>
-</div>
-<a class="navBook" href="#book" style="background: #1E8FD5; color: #FFFFFF; text-decoration: none; padding: 13px 22px; border-radius: 999px; font-weight: 700; font-size: 15px; white-space: nowrap; flex-shrink: 0">[Book button]</a>
-<button class="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="menuIcon" d="M4 9h16M4 15h16"></path></svg></button>
-<span aria-hidden="true" class="progress" style="position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #1E8FD5"></span>
+<div class="nav-wrap">
+<nav class="nav" aria-label="Main">
+<a class="logo" href="index.html" aria-label="MONAD home"><svg viewBox="0 0 418 74" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><path d="M62 2.5H3L39 37 3 71.5H62"/><circle cx="131" cy="37" r="34.5"/><circle cx="131" cy="37" r="7" fill="currentColor" stroke="none"/><path d="M191 73V2.5L241 71.5V1"/><path d="M266 71.5L303 2.5 341 71.5Z"/><path d="M361 1V73M368 2.5H386A31 34.5 0 0 1 386 71.5H368"/></svg></a>
+<div class="nav-links"><a href="index.html#test">Take the test<span class="badge">5 min</span></a><a href="index.html#room">Monad Room</a><a href="personal-reset.html">Personal Reset</a><a href="companies.html">Companies</a><a href="universities.html">Universities</a><a href="about.html">About</a></div>
+<a class="nav-cta" href="#contact">[Book a session]</a>
+<button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg></button>
+<span class="progress" aria-hidden="true"></span><span class="pboat" aria-hidden="true"><svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 16h26l-4 6H6Z"/><path d="M14 1v14M14 2l9 11h-9"/></svg></span>
 </nav>
-<div id="menuSheet" class="sheet" hidden>
-<a href="index.html#test">Take the test <span class="badge">5 min</span></a>
-<a href="index.html#room">Monad Room</a>
-<a href="personal-reset.html">Personal Reset</a>
-<a href="companies.html">Companies</a>
-<a href="universities.html">Universities</a>
-<a href="about.html">About</a>
-<a class="sheetCta" href="#book">[Book button]</a>
+<div id="menuSheet" class="sheet" hidden><a href="index.html#test">Take the test<span aria-hidden="true">→</span></a><a href="index.html#room">Monad Room<span aria-hidden="true">→</span></a><a href="personal-reset.html">Personal Reset<span aria-hidden="true">→</span></a><a href="companies.html">Companies<span aria-hidden="true">→</span></a><a href="universities.html">Universities<span aria-hidden="true">→</span></a><a href="about.html">About<span aria-hidden="true">→</span></a><a class="sheet-cta" href="#contact">[Book a session]</a></div>
+</div>
+<main id="main">
+<section class="hero" id="top">
+<div class="hero-media"><video autoplay muted loop playsinline preload="auto" poster="https://images.unsplash.com/photo-1483709898067-9fd28d4da0c4?auto=format&fit=crop&w=2400&q=70" aria-hidden="true"><source src="https://assets.mixkit.co/videos/1085/1085-1080.mp4" type="video/mp4"><source src="https://assets.mixkit.co/videos/1085/1085-720.mp4" type="video/mp4"><source src="https://assets.mixkit.co/videos/1085/1085-360.mp4" type="video/mp4"></video><img src="https://images.unsplash.com/photo-1483709898067-9fd28d4da0c4?auto=format&fit=crop&w=2400&q=70" alt="" style="position:absolute;inset:0;z-index:-1"></div>
+<div class="hero-in">
+<div class="hero-copy hero-copy-fade">
+<p class="eyebrow light late" style="--d: .9s">[Small line above the title]</p>
+<h1 class="display"><span class="words"><span class="w" style="--i: 0">[Here</span> <span class="w" style="--i: 1">goes</span> <span class="w" style="--i: 2">the</span> <span class="w" style="--i: 3">main</span> <span class="w" style="--i: 4">title</span> <span class="w" style="--i: 5">of</span> <span class="w" style="--i: 6">MONAD]</span></span></h1>
+<p class="lead late">[One or two lines on what MONAD does and who it's for.]</p>
+<div class="hero-btns late" style="--d: 2.6s"><a class="btn btn-light" href="#contact">[Main button] <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="#test">Take the 5-min test</a></div>
 </div>
 </div>
-<!-- ================= HERO: MOVING BEACH ================= -->
-<section id="hero" class="hero" style="position: relative; height: 980px; overflow: hidden; background-color: #F2DDB4; background-image: radial-gradient(#E4C68E 1.2px, transparent 1.4px), radial-gradient(#FBEBCB 1px, transparent 1.2px); background-size: 22px 22px, 31px 31px; background-position: 0 0, 11px 7px">
-
-<!-- sea (ends above the lowest wave so the shoreline is always the moving wave) -->
-<div aria-hidden="true" class="sea camera" style="position: absolute; left: 0; right: 0; top: 0; height: 560px; background: linear-gradient(180deg, #0B63A3 0%, #1478BD 38%, #1E8FD5 74%, #3FA4E0 100%)"></div>
-<div aria-hidden="true" class="caustics" style="height: 560px"></div>
-<div aria-hidden="true" style="position: absolute; inset: 0 0 auto 0; height: 560px; pointer-events: none"><span class="glint" style="left: 14%; top: 120px; animation-delay: 0s"></span><span class="glint" style="left: 31%; top: 260px; animation-delay: 1.6s"></span><span class="glint" style="left: 48%; top: 90px; animation-delay: 3.1s"></span><span class="glint" style="left: 63%; top: 330px; animation-delay: 0.8s"></span><span class="glint" style="left: 77%; top: 180px; animation-delay: 2.4s"></span><span class="glint" style="left: 88%; top: 400px; animation-delay: 4.0s"></span><span class="glint" style="left: 22%; top: 440px; animation-delay: 3.6s"></span><span class="glint" style="left: 56%; top: 470px; animation-delay: 1.2s"></span></div>
-
-<!-- wet sand the water leaves behind -->
-<div aria-hidden="true" class="wet" style="position: absolute; left: 0; right: 0; top: 580px; height: 190px; background: linear-gradient(180deg, #CFAE74 0%, #DDBF88 45%, rgba(242,221,180,0) 100%)"></div>
-
-<!-- wave 1: the deep water edge -->
-<div aria-hidden="true" class="wA" style="position: absolute; left: 0; right: 0; top: 530px; height: 130px; transform: translate(calc(var(--mx, 0) * 6px), calc(var(--my, 0) * 3px))">
-<div class="wash" style="position: absolute; inset: 0; animation-duration: 11s">
-<svg class="drift" style="animation-duration: 42s; height: 130px" viewBox="0 0 2880 130" preserveAspectRatio="none"><defs><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FA4E0" stop-opacity="0"></stop><stop offset=".3" stop-color="#3FA4E0"></stop></linearGradient></defs><path d="M0 72 Q180 102 360 72 T720 72 T1080 72 T1440 72 T1800 72 T2160 72 T2520 72 T2880 72 V0 H0 Z" fill="url(#wa)"></path><path d="M0 72 Q180 102 360 72 T720 72 T1080 72 T1440 72 T1800 72 T2160 72 T2520 72 T2880 72" fill="none" stroke="#BFE6FA" stroke-width="4"></path></svg>
-</div>
-</div>
-<!-- wave 2: shallow water washing onto the sand -->
-<div aria-hidden="true" class="wB" style="position: absolute; left: 0; right: 0; top: 572px; height: 130px; transform: translate(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * 5px))">
-<div class="wash" style="position: absolute; inset: 0; animation-duration: 11s; animation-delay: -1.4s">
-<svg class="drift" style="animation-duration: 26s; height: 130px; animation-direction: reverse" viewBox="0 0 2880 130" preserveAspectRatio="none"><defs><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FA4E0" stop-opacity="0"></stop><stop offset=".45" stop-color="#5DB8EA" stop-opacity=".85"></stop><stop offset="1" stop-color="#9ED9F6" stop-opacity=".9"></stop></linearGradient></defs><path d="M0 72 Q120 94 240 72 T480 72 T720 72 T960 72 T1200 72 T1440 72 T1680 72 T1920 72 T2160 72 T2400 72 T2640 72 T2880 72 V0 H0 Z" fill="url(#wb)"></path><path d="M0 72 Q120 94 240 72 T480 72 T720 72 T960 72 T1200 72 T1440 72 T1680 72 T1920 72 T2160 72 T2400 72 T2640 72 T2880 72" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 15"></path><path d="M0 72 Q120 94 240 72 T480 72 T720 72 T960 72 T1200 72 T1440 72 T1680 72 T1920 72 T2160 72 T2400 72 T2640 72 T2880 72" fill="none" stroke="#FFFFFF" stroke-width="4"></path></svg>
-</div>
-</div>
-<!-- wave 3: thin foam line that reaches furthest -->
-<div aria-hidden="true" class="wC" style="position: absolute; left: 0; right: 0; top: 598px; height: 130px; transform: translate(calc(var(--mx, 0) * 18px), calc(var(--my, 0) * 7px))">
-<div class="wash" style="position: absolute; inset: 0; animation-duration: 11s; animation-delay: -2.4s">
-<svg class="drift" style="animation-duration: 19s; height: 130px" viewBox="0 0 2880 130" preserveAspectRatio="none"><path d="M0 80 Q90 96 180 80 T360 80 T540 80 T720 80 T900 80 T1080 80 T1260 80 T1440 80 T1620 80 T1800 80 T1980 80 T2160 80 T2340 80 T2520 80 T2700 80 T2880 80 V0 H0 Z" fill="#BFE6FA" fill-opacity=".35"></path><path d="M0 80 Q90 96 180 80 T360 80 T540 80 T720 80 T900 80 T1080 80 T1260 80 T1440 80 T1620 80 T1800 80 T1980 80 T2160 80 T2340 80 T2520 80 T2700 80 T2880 80" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="3"></path></svg>
-</div>
-</div>
-
-<!-- floating & beach props (parallax) -->
-<div aria-hidden="true" class="pBuoy" style="position: absolute; right: 12%; top: 250px; transform: translate(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -14px))">
-<svg class="spin" width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="40" fill="none" stroke="#FFFFFF" stroke-width="20"></circle><circle cx="55" cy="55" r="40" fill="none" stroke="#FF7A59" stroke-width="20" stroke-dasharray="31.4 31.4"></circle><circle cx="55" cy="55" r="5" fill="#FFFFFF"></circle></svg>
-</div>
-
-
-<div class="vignette" aria-hidden="true"></div>
-<!-- hero copy -->
-<div class="heroOut" style="position: relative; z-index: 3">
-<div class="heroCopy" style="max-width: 1240px; margin: 0 auto; padding: 150px 40px 0; display: flex; flex-direction: column; gap: 22px; transform: translate(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -5px))">
-<p class="cine-late" style="--d: .6s; margin: 0; align-self: flex-start; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); color: #FFFFFF; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; letter-spacing: 0.04em">[Small line above the title]</p>
-<h1 class="cine-title" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 96px; line-height: 0.92; letter-spacing: -0.035em; color: #FFFFFF; max-width: 980px"><span class="w" style="--i: 0">[Here</span> <span class="w" style="--i: 1">goes</span> <span class="w" style="--i: 2">the</span> <span class="w" style="--i: 3">main</span> <span class="w" style="--i: 4">title</span> <span class="w" style="--i: 5">of</span> <span class="w" style="--i: 6">MONAD]</span></h1>
-<p class="cine-late" style="--d: 2.1s; margin: 0; color: #FFFFFF; font-size: 21px; font-weight: 500; max-width: 560px">[One or two lines on what MONAD does and who it's for.]</p>
-<div class="heroBtns cine-late" style="--d: 2.5s; display: flex; flex-wrap: wrap; gap: 14px">
-<a href="#book" style="background: #FFFFFF; color: #0A3D62; text-decoration: none; padding: 18px 30px; border-radius: 999px; font-weight: 700">[Main button]</a>
-<a href="#test" style="color: #FFFFFF; text-decoration: none; padding: 18px 28px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.7); font-weight: 700">Take the 5-min test →</a>
-</div>
-</div>
-</div>
-<p aria-hidden="true" class="scrollcap" style="position: absolute; z-index: 3; left: 50%; bottom: 36px; transform: translateX(-50%); margin: 0; font-weight: 700; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #9A7740">Scroll · the tide is coming in</p>
+<div class="wave wave-bottom" style="--wc:var(--paper)" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w3" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/></svg><svg class="w0" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg></div>
 </section>
 
-<!-- ================= TITLE CARD ================= -->
-<section class="chapter" aria-label="Introduction">
-<p class="small">[Small line, e.g. a question to the visitor]</p>
-<p class="line">[One powerful line that speaks to <em>your visitor</em>]</p>
+
+<section class="sec" id="messages">
+<div class="wrap">
+<div class="bottle-head head" style="max-width:none">
+<div class="bottle-title"><svg class="bottle-icon" viewBox="0 0 44 96" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="16" y="2" width="12" height="9" rx="2"/><path d="M17 11h10v12c0 4 11 8 11 21v42a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V44c0-13 11-17 11-21Z"/><path d="M14 52h16v26H14z" transform="rotate(-6 22 65)"/><path d="M17 59h10M17 65h8M17 71h10" transform="rotate(-6 22 65)"/></svg><div style="display:flex;flex-direction:column;gap:14px"><p class="eyebrow reveal">Messages in a bottle</p><h2 class="h2 reveal">[Title for what people <em>say</em>]</h2></div></div>
+<div class="slider-ctrl"><button class="round" id="qPrev" type="button" aria-label="Previous message"><span style="transform:rotate(180deg);display:flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button><span class="counter" id="qCount" aria-live="polite">01 / 06</span><button class="round" id="qNext" type="button" aria-label="Next message"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+</div>
+<div class="shore reveal" aria-label="Pick a message"><button type="button" class="sbottle" style="--i:0" data-q="0" aria-label="Read message 1"><svg class="bottle-icon" viewBox="0 0 44 96" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="16" y="2" width="12" height="9" rx="2"/><path d="M17 11h10v12c0 4 11 8 11 21v42a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V44c0-13 11-17 11-21Z"/><path d="M14 52h16v26H14z" transform="rotate(-6 22 65)"/><path d="M17 59h10M17 65h8M17 71h10" transform="rotate(-6 22 65)"/></svg></button><button type="button" class="sbottle" style="--i:1" data-q="1" aria-label="Read message 2"><svg class="bottle-icon" viewBox="0 0 44 96" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="16" y="2" width="12" height="9" rx="2"/><path d="M17 11h10v12c0 4 11 8 11 21v42a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V44c0-13 11-17 11-21Z"/><path d="M14 52h16v26H14z" transform="rotate(-6 22 65)"/><path d="M17 59h10M17 65h8M17 71h10" transform="rotate(-6 22 65)"/></svg></button><button type="button" class="sbottle" style="--i:2" data-q="2" aria-label="Read message 3"><svg class="bottle-icon" viewBox="0 0 44 96" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="16" y="2" width="12" height="9" rx="2"/><path d="M17 11h10v12c0 4 11 8 11 21v42a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V44c0-13 11-17 11-21Z"/><path d="M14 52h16v26H14z" transform="rotate(-6 22 65)"/><path d="M17 59h10M17 65h8M17 71h10" transform="rotate(-6 22 65)"/></svg></button><button type="button" class="sbottle" style="--i:3" data-q="3" aria-label="Read message 4"><svg class="bottle-icon" viewBox="0 0 44 96" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="16" y="2" width="12" height="9" rx="2"/><path d="M17 11h10v12c0 4 11 8 11 21v42a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V44c0-13 11-17 11-21Z"/><path d="M14 52h16v26H14z" transform="rotate(-6 22 65)"/><path d="M17 59h10M17 65h8M17 71h10" transform="rotate(-6 22 65)"/></svg></button><button type="button" class="sbottle" style="--i:4" data-q="4" aria-label="Read message 5"><svg class="bottle-icon" viewBox="0 0 44 96" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="16" y="2" width="12" height="9" rx="2"/><path d="M17 11h10v12c0 4 11 8 11 21v42a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V44c0-13 11-17 11-21Z"/><path d="M14 52h16v26H14z" transform="rotate(-6 22 65)"/><path d="M17 59h10M17 65h8M17 71h10" transform="rotate(-6 22 65)"/></svg></button><button type="button" class="sbottle" style="--i:5" data-q="5" aria-label="Read message 6"><svg class="bottle-icon" viewBox="0 0 44 96" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="16" y="2" width="12" height="9" rx="2"/><path d="M17 11h10v12c0 4 11 8 11 21v42a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8V44c0-13 11-17 11-21Z"/><path d="M14 52h16v26H14z" transform="rotate(-6 22 65)"/><path d="M17 59h10M17 65h8M17 71h10" transform="rotate(-6 22 65)"/></svg></button><span class="wash" aria-hidden="true"></span></div>
+<div class="slider-progress reveal" aria-hidden="true"><i></i></div>
+<div class="slider reveal" data-cursor="Drag" tabindex="0" aria-label="Messages from clients"><article class="quote" data-tilt><span class="mark" aria-hidden="true">“</span><blockquote>[What person 1 says about MONAD — two or three sentences in their own words.]</blockquote><footer><b>[Name 1]</b>[City or online]<span class="tag">[Theme]</span></footer></article><article class="quote" data-tilt><span class="mark" aria-hidden="true">“</span><blockquote>[What person 2 says about MONAD — two or three sentences in their own words.]</blockquote><footer><b>[Name 2]</b>[City or online]<span class="tag">[Theme]</span></footer></article><article class="quote" data-tilt><span class="mark" aria-hidden="true">“</span><blockquote>[What person 3 says about MONAD — two or three sentences in their own words.]</blockquote><footer><b>[Name 3]</b>[City or online]<span class="tag">[Theme]</span></footer></article><article class="quote" data-tilt><span class="mark" aria-hidden="true">“</span><blockquote>[What person 4 says about MONAD — two or three sentences in their own words.]</blockquote><footer><b>[Name 4]</b>[City or online]<span class="tag">[Theme]</span></footer></article><article class="quote" data-tilt><span class="mark" aria-hidden="true">“</span><blockquote>[What person 5 says about MONAD — two or three sentences in their own words.]</blockquote><footer><b>[Name 5]</b>[City or online]<span class="tag">[Theme]</span></footer></article><article class="quote" data-tilt><span class="mark" aria-hidden="true">“</span><blockquote>[What person 6 says about MONAD — two or three sentences in their own words.]</blockquote><footer><b>[Name 6]</b>[City or online]<span class="tag">[Theme]</span></footer></article></div>
+</div>
 </section>
 
-<!-- ================= MESSAGES IN BOTTLES ================= -->
-<section style="background: #FAF1DF; position: relative">
-<div style="max-width: 1240px; margin: 0 auto; padding: 120px 40px 80px; display: flex; flex-direction: column; gap: 48px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
-<div style="display: flex; flex-direction: column; gap: 12px; max-width: 720px">
-<p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #1E8FD5">Messages in a bottle</p>
-<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">[Title for what people say about MONAD]</h2>
+<section class="test sec" id="test">
+<div class="bg parallax"><video class="lazyv" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1766397995721-bb08aabb31de?auto=format&fit=crop&w=2400&q=70" data-src="https://assets.mixkit.co/videos/38948/38948-720.mp4" aria-hidden="true"></video></div>
+<div class="wave wave-top" style="--wc:var(--paper)" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w0" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg></div><div class="caustic" aria-hidden="true"></div>
+<div class="wrap test-in">
+<div class="test-copy">
+<p class="eyebrow light reveal">Take the test</p>
+<h2 class="h2 reveal">[Title of the test]</h2>
+<p class="lead reveal">[What the test helps you discover about yourself.]</p>
+<div class="chips reveal"><span>5 minutes</span><span>[X] questions</span><span>Free</span></div>
 </div>
-<p style="margin: 0; max-width: 340px; color: #5A6B74; font-weight: 500">Tap a bottle to read what washed up. [Optional intro line]</p>
+<div class="test-card-wrap"><div class="ripples" aria-hidden="true"><i></i><i></i><i></i></div><div class="test-card reveal" data-tilt>
+<div class="track"><span class="line"></span><span class="fill"></span><svg class="boat" viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 16h26l-4 6H6Z"/><path d="M14 1v14M14 2l9 11h-9"/></svg></div>
+<div id="tIntro" class="q-step"><h3 class="h3">Ready to set sail?</h3><p class="small" style="margin:0">[Short intro: how the test works and what you get at the end.]</p><button id="startTest" type="button" class="btn btn-solid" style="align-self:flex-start;border:none">Start the test <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+<div id="tQuestion" class="q-step" hidden><p class="eyebrow">Question <span class="qNum">1</span> of 5</p><h3 class="h3">[Question <span class="qNum">1</span> goes here]</h3><button type="button" class="answer">[Answer A]</button><button type="button" class="answer">[Answer B]</button><button type="button" class="answer">[Answer C]</button><button type="button" class="answer">[Answer D]</button></div>
+<div id="tResult" class="q-step" hidden><p class="eyebrow">Your result</p><h3 class="h3">[Your result title]</h3><p class="small" style="margin:0">[What this result means and what could help next.]</p><div class="actions"><a class="btn btn-solid" href="personal-reset.html">[Suggested next step] <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button id="restartTest" type="button" class="btn btn-line" style="background:none">Take it again</button></div></div>
+</div></div>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
-<div class="reveal bottlerow" style="flex: 1 1 560px; min-width: 0; display: flex; justify-content: space-between; align-items: flex-end; height: 260px; padding: 0 8px; border-bottom: 3px dashed #E4C68E">
-<button type="button" class="bob bottle" data-i="0" aria-pressed="true" aria-label="Open message 1" style="--r: -14deg; animation-delay: 0s; background: transparent; border: none; padding: 0; cursor: pointer">
-<svg width="64" height="150" viewBox="0 0 64 150" aria-hidden="true"><rect x="23" y="4" width="18" height="16" rx="4" fill="#C79A5A"></rect><path d="M24 20h16v18c0 6 18 14 18 34v62a12 12 0 0 1-12 12H18A12 12 0 0 1 6 134V72c0-20 18-28 18-34Z" fill="#BFE6FA" fill-opacity=".75" stroke="#1E8FD5" stroke-width="3"></path><rect x="18" y="70" width="28" height="54" rx="6" fill="#FFF7E6" stroke="#E4C68E" stroke-width="2" transform="rotate(-8 32 97)"></rect><path d="M24 84h16M24 94h14M24 104h16" stroke="#C79A5A" stroke-width="2" transform="rotate(-8 32 97)"></path></svg>
-</button>
-<button type="button" class="bob bottle" data-i="1" aria-pressed="false" aria-label="Open message 2" style="--r: 9deg; animation-delay: -0.7s; background: transparent; border: none; padding: 0; cursor: pointer">
-<svg width="64" height="150" viewBox="0 0 64 150" aria-hidden="true"><rect x="23" y="4" width="18" height="16" rx="4" fill="#C79A5A"></rect><path d="M24 20h16v18c0 6 18 14 18 34v62a12 12 0 0 1-12 12H18A12 12 0 0 1 6 134V72c0-20 18-28 18-34Z" fill="#BFE6FA" fill-opacity=".75" stroke="#1E8FD5" stroke-width="3"></path><rect x="18" y="70" width="28" height="54" rx="6" fill="#FFF7E6" stroke="#E4C68E" stroke-width="2" transform="rotate(-8 32 97)"></rect><path d="M24 84h16M24 94h14M24 104h16" stroke="#C79A5A" stroke-width="2" transform="rotate(-8 32 97)"></path></svg>
-</button>
-<button type="button" class="bob bottle" data-i="2" aria-pressed="false" aria-label="Open message 3" style="--r: -6deg; animation-delay: -1.4s; background: transparent; border: none; padding: 0; cursor: pointer">
-<svg width="64" height="150" viewBox="0 0 64 150" aria-hidden="true"><rect x="23" y="4" width="18" height="16" rx="4" fill="#C79A5A"></rect><path d="M24 20h16v18c0 6 18 14 18 34v62a12 12 0 0 1-12 12H18A12 12 0 0 1 6 134V72c0-20 18-28 18-34Z" fill="#BFE6FA" fill-opacity=".75" stroke="#1E8FD5" stroke-width="3"></path><rect x="18" y="70" width="28" height="54" rx="6" fill="#FFF7E6" stroke="#E4C68E" stroke-width="2" transform="rotate(-8 32 97)"></rect><path d="M24 84h16M24 94h14M24 104h16" stroke="#C79A5A" stroke-width="2" transform="rotate(-8 32 97)"></path></svg>
-</button>
-<button type="button" class="bob bottle" data-i="3" aria-pressed="false" aria-label="Open message 4" style="--r: 16deg; animation-delay: -2.1s; background: transparent; border: none; padding: 0; cursor: pointer">
-<svg width="64" height="150" viewBox="0 0 64 150" aria-hidden="true"><rect x="23" y="4" width="18" height="16" rx="4" fill="#C79A5A"></rect><path d="M24 20h16v18c0 6 18 14 18 34v62a12 12 0 0 1-12 12H18A12 12 0 0 1 6 134V72c0-20 18-28 18-34Z" fill="#BFE6FA" fill-opacity=".75" stroke="#1E8FD5" stroke-width="3"></path><rect x="18" y="70" width="28" height="54" rx="6" fill="#FFF7E6" stroke="#E4C68E" stroke-width="2" transform="rotate(-8 32 97)"></rect><path d="M24 84h16M24 94h14M24 104h16" stroke="#C79A5A" stroke-width="2" transform="rotate(-8 32 97)"></path></svg>
-</button>
-<button type="button" class="bob bottle" data-i="4" aria-pressed="false" aria-label="Open message 5" style="--r: -10deg; animation-delay: -2.8s; background: transparent; border: none; padding: 0; cursor: pointer">
-<svg width="64" height="150" viewBox="0 0 64 150" aria-hidden="true"><rect x="23" y="4" width="18" height="16" rx="4" fill="#C79A5A"></rect><path d="M24 20h16v18c0 6 18 14 18 34v62a12 12 0 0 1-12 12H18A12 12 0 0 1 6 134V72c0-20 18-28 18-34Z" fill="#BFE6FA" fill-opacity=".75" stroke="#1E8FD5" stroke-width="3"></path><rect x="18" y="70" width="28" height="54" rx="6" fill="#FFF7E6" stroke="#E4C68E" stroke-width="2" transform="rotate(-8 32 97)"></rect><path d="M24 84h16M24 94h14M24 104h16" stroke="#C79A5A" stroke-width="2" transform="rotate(-8 32 97)"></path></svg>
-</button>
-<button type="button" class="bob bottle" data-i="5" aria-pressed="false" aria-label="Open message 6" style="--r: 7deg; animation-delay: -3.5s; background: transparent; border: none; padding: 0; cursor: pointer">
-<svg width="64" height="150" viewBox="0 0 64 150" aria-hidden="true"><rect x="23" y="4" width="18" height="16" rx="4" fill="#C79A5A"></rect><path d="M24 20h16v18c0 6 18 14 18 34v62a12 12 0 0 1-12 12H18A12 12 0 0 1 6 134V72c0-20 18-28 18-34Z" fill="#BFE6FA" fill-opacity=".75" stroke="#1E8FD5" stroke-width="3"></path><rect x="18" y="70" width="28" height="54" rx="6" fill="#FFF7E6" stroke="#E4C68E" stroke-width="2" transform="rotate(-8 32 97)"></rect><path d="M24 84h16M24 94h14M24 104h16" stroke="#C79A5A" stroke-width="2" transform="rotate(-8 32 97)"></path></svg>
-</button>
+<div class="wave wave-bottom" style="--wc:var(--paper)" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w3" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round" opacity=".9"/></svg><svg class="w0" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg></div>
+</section>
+
+<section class="sec">
+<div class="wrap intro">
+<div style="display:flex;flex-direction:column;gap:30px">
+<p class="eyebrow reveal">[Small label, e.g. Welcome]</p>
+<p class="statement reveal">[An opening statement about MONAD in two or three lines — with one <em>highlighted idea</em> that stays with the reader.]</p>
 </div>
-<figure id="note" class="popin" aria-live="polite" style="flex: 1 1 380px; min-width: 0; margin: 0; background: #FFFDF7; border-radius: 6px; padding: 40px; box-shadow: 0 18px 50px rgba(154,119,64,0.25); transform: rotate(-2deg); display: flex; flex-direction: column; gap: 18px; background-image: repeating-linear-gradient(transparent 0 33px, #F1E3C6 33px 34px)">
-<p style="margin: 0; font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #1E8FD5">Bottle <span id="noteNum">1</span> of 6</p>
-<blockquote style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 30px; line-height: 1.2; font-weight: 600">“<span id="noteText">[What person 1 says about MONAD]</span>”</blockquote>
-<figcaption style="font-weight: 600; color: #5A6B74">— <span id="noteWho">[Name 1], [city or online]</span></figcaption>
-</figure>
+<div class="intro-side">
+<div class="frame wavy img-reveal parallax"><video class="lazyv" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1510297895683-0f27794412d5?auto=format&fit=crop&w=1400&q=70" data-src="https://assets.mixkit.co/videos/4119/4119-720.mp4" aria-hidden="true"></video></div>
+<p class="small reveal">[A short supporting paragraph, two or three sentences.]</p>
+<a class="link reveal" href="about.html">Meet Mona <span class="arr">→</span></a>
 </div>
 </div>
-<!-- quote ribbon -->
-<div aria-hidden="true" style="overflow: hidden; padding: 26px 0 60px">
-<div class="marquee" style="display: flex; gap: 16px; width: max-content">
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 1]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 2]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 3]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 4]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 5]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 6]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 1]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 2]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 3]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 4]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 5]” — [Name]</span>
-<span style="background: #FFFFFF; border: 2px solid #E4C68E; border-radius: 999px; padding: 12px 22px; font-weight: 600; white-space: nowrap">“[Short quote 6]” — [Name]</span>
+</section>
+<section class="sec" id="room">
+<div class="wrap room">
+<div class="room-side">
+<p class="eyebrow reveal">Community · every month</p>
+<h2 class="h2 reveal">Monad <em>Room</em></h2>
+<p class="lead reveal">[What Monad Room is, who it's for, and what happens there.]</p>
+<div class="frame wavy img-reveal parallax"><video class="lazyv" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1768495964216-09653b4a7bd9?auto=format&fit=crop&w=1600&q=70" data-src="https://assets.mixkit.co/videos/4999/4999-720.mp4" aria-hidden="true"></video></div>
+</div>
+<div><div class="events"><a class="event slide-in" data-cursor="Join" style="--i:0" href="#contact"><div class="date"><b>[DD]</b><span>[Month]</span></div><div><span class="next">Next up</span><br><h3>[Event name]</h3><p>[Place or online] · [Time]</p></div><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="event slide-in" data-cursor="Join" style="--i:1" href="#contact"><div class="date"><b>[DD]</b><span>[Month]</span></div><div><h3>[Event name]</h3><p>[Place or online] · [Time]</p></div><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="event slide-in" data-cursor="Join" style="--i:2" href="#contact"><div class="date"><b>[DD]</b><span>[Month]</span></div><div><h3>[Event name]</h3><p>[Place or online] · [Time]</p></div><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="event slide-in" data-cursor="Join" style="--i:3" href="#contact"><div class="date"><b>[DD]</b><span>[Month]</span></div><div><h3>[Event name]</h3><p>[Place or online] · [Time]</p></div><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></div><div style="margin-top:34px"><a class="btn btn-solid reveal" href="#contact">[Join the room] <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div>
+</div>
+</section>
+
+<section class="sec vband" data-tilt-scene>
+<div class="bg parallax"><video class="lazyv" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1768144956891-0941cd29aaea?auto=format&fit=crop&w=1600&q=70" data-src="https://assets.mixkit.co/videos/44496/44496-720.mp4" aria-hidden="true"></video></div><div class="caustic" aria-hidden="true"></div>
+<div class="wave wave-top" style="--wc:var(--paper)" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w0" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg></div>
+<div class="wrap vband-in">
+<div class="vband-ripples"><div class="ripples" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<div class="split-copy">
+<p class="eyebrow light reveal">1 : 1 with Mona</p>
+<h2 class="h2 reveal">Personal <em>Reset</em></h2>
+<p class="lead reveal">[What the Personal Reset is and how it feels — Mona to write.]</p>
+<ul class="points"><li class="reveal"><b>01</b>[What you get — point one]</li><li class="reveal"><b>02</b>[What you get — point two]</li><li class="reveal"><b>03</b>[What you get — point three]</li></ul>
+<div class="actions reveal"><a class="btn btn-light" href="#contact">[Book your reset] <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="link link-light" href="personal-reset.html">Discover Personal Reset <span class="arr">→</span></a></div>
+</div>
+</div>
+<div class="wave wave-bottom" style="--wc:var(--paper)" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w0" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg></div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track"><span>[Word one]<i>·</i></span><span>[Word two]<i>·</i></span><span>[Word three]<i>·</i></span><span>[Word one]<i>·</i></span><span>[Word two]<i>·</i></span><span>[Word three]<i>·</i></span><span>[Word one]<i>·</i></span><span>[Word two]<i>·</i></span><span>[Word three]<i>·</i></span><span>[Word one]<i>·</i></span><span>[Word two]<i>·</i></span><span>[Word three]<i>·</i></span></div></div>
+
+<section class="sec">
+<div class="wrap">
+<div class="head split-head"><div style="display:flex;flex-direction:column;gap:18px"><p class="eyebrow reveal">For groups</p><h2 class="h2 reveal">[Title: MONAD for <em>teams</em> and <em>campuses</em>]</h2></div><p class="lead reveal">[One sentence on bringing MONAD to organisations.]</p></div>
+<div class="duo">
+<a class="aud wavy tilt-l" data-tilt data-cursor="Open" href="companies.html"><video class="lazyv" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1567875278694-887f235162eb?auto=format&fit=crop&w=1800&q=70" data-src="https://assets.mixkit.co/videos/1086/1086-720.mp4" aria-hidden="true"></video><div class="aud-in"><p class="eyebrow light">For companies</p><div class="row"><h3 class="h2" style="font-size:clamp(30px,3.2vw,48px)">[Title for teams]</h3><span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div><p>[One line on what you offer companies.]</p></div></a>
+<a class="aud wavy tilt-r" data-tilt data-cursor="Open" href="universities.html"><video class="lazyv" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1533368683822-9762671750b2?auto=format&fit=crop&w=1800&q=70" data-src="https://assets.mixkit.co/videos/44498/44498-720.mp4" aria-hidden="true"></video><div class="aud-in"><p class="eyebrow light">For universities</p><div class="row"><h3 class="h2" style="font-size:clamp(30px,3.2vw,48px)">[Title for campuses]</h3><span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div><p>[One line on what you offer universities.]</p></div></a>
 </div>
 </div>
 </section>
 
-<!-- ================= TAKE THE TEST ================= -->
-<div aria-hidden="true" style="position: relative; height: 100px; overflow: hidden; background: #FAF1DF; margin-bottom: -1px"><svg class="drift" style="animation-duration: 22s; height: 100px" viewBox="0 0 2880 100" preserveAspectRatio="none"><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60 V100 H0 Z" fill="#1E8FD5"></path><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="4"></path></svg></div>
-<section id="test" style="position: relative; overflow: hidden; background: #1E8FD5; color: #FFFFFF">
-<div aria-hidden="true" style="position: absolute; left: 20%; top: 50%; width: 0; height: 0; color: #FFFFFF">
-<div class="ring" style="width: 1000px; height: 1000px"></div>
-<div class="ring" style="width: 1000px; height: 1000px; animation-delay: -3s"></div>
-<div class="ring" style="width: 1000px; height: 1000px; animation-delay: -6s"></div>
-</div>
-<div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 140px 40px; display: flex; flex-wrap: wrap; gap: 64px; align-items: center">
-<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-<p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #FFE8A8">Take the test</p>
-<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 76px; line-height: 0.95; letter-spacing: -0.03em">[Title of the test]</h2>
-<p style="margin: 0; font-size: 19px; font-weight: 500; max-width: 460px">[What the test helps you discover about yourself.]</p>
-<div style="display: flex; gap: 10px; flex-wrap: wrap">
-<span style="background: rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 999px; font-weight: 600">5 minutes</span>
-<span style="background: rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 999px; font-weight: 600">[X] questions</span>
-<span style="background: rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 999px; font-weight: 600">Free</span>
-</div>
-</div>
-<div class="reveal testcard" style="flex: 1 1 520px; min-width: 0; background: #FFFFFF; color: #0A3D62; border-radius: 36px; padding: 44px; box-shadow: 0 30px 80px rgba(6,50,85,0.35); display: flex; flex-direction: column; gap: 26px; min-height: 420px; box-sizing: border-box">
-<div style="position: relative; height: 34px">
-<div style="position: absolute; left: 0; right: 0; top: 24px; height: 4px; border-radius: 4px; background: #EAF6FD"></div>
-<div id="testBar" style="position: absolute; left: 0; top: 24px; height: 4px; border-radius: 4px; background: #1E8FD5; width: 4%; transition: width .5s"></div>
-<svg id="testBoat" aria-hidden="true" width="34" height="26" viewBox="0 0 34 26" style="position: absolute; top: 0; left: calc(4% - 17px); transition: left .5s"><path d="M3 17h28l-5 7H8Z" fill="#1E8FD5"></path><path d="M16 1v15M16 2l10 12H16" fill="#FFD66B" stroke="#0A3D62" stroke-width="1.5" stroke-linejoin="round"></path></svg>
-</div>
-<div id="tIntro" style="display: flex; flex-direction: column; gap: 18px; flex-grow: 1">
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 40px; line-height: 1; font-weight: 800">Ready to set sail?</h3>
-<p style="margin: 0; color: #5A6B74; font-size: 18px">[Short intro: how the test works and what you get at the end.]</p>
-<button id="startTest" type="button" style="align-self: flex-start; margin-top: auto; background: #1E8FD5; color: #FFFFFF; border: none; padding: 18px 32px; border-radius: 999px; font-weight: 700; font-size: 17px">Start the test</button>
-</div>
-<div id="tQuestion" hidden style="display: flex; flex-direction: column; gap: 14px">
-<p style="margin: 0; font-weight: 700; color: #1E8FD5; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">Question <span class="qNum">1</span> of 5</p>
-<h3 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-size: 32px; line-height: 1.1; font-weight: 700">[Question <span class="qNum">1</span> goes here]</h3>
-<button type="button" class="answer" style="text-align: left; background: #F5FAFE; border: 2px solid #D6ECFA; color: #0A3D62; padding: 16px 20px; border-radius: 18px; font-size: 17px; font-weight: 600">[Answer A]</button>
-<button type="button" class="answer" style="text-align: left; background: #F5FAFE; border: 2px solid #D6ECFA; color: #0A3D62; padding: 16px 20px; border-radius: 18px; font-size: 17px; font-weight: 600">[Answer B]</button>
-<button type="button" class="answer" style="text-align: left; background: #F5FAFE; border: 2px solid #D6ECFA; color: #0A3D62; padding: 16px 20px; border-radius: 18px; font-size: 17px; font-weight: 600">[Answer C]</button>
-<button type="button" class="answer" style="text-align: left; background: #F5FAFE; border: 2px solid #D6ECFA; color: #0A3D62; padding: 16px 20px; border-radius: 18px; font-size: 17px; font-weight: 600">[Answer D]</button>
-</div>
-<div id="tResult" hidden style="display: flex; flex-direction: column; gap: 16px">
-<p style="margin: 0; font-weight: 700; color: #1E8FD5; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">Land ahoy! Your result</p>
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 44px; line-height: 1; font-weight: 800">[Your result title]</h3>
-<p style="margin: 0; color: #5A6B74; font-size: 18px">[What this result means and what could help next.]</p>
-<div style="display: flex; gap: 12px; flex-wrap: wrap">
-<a href="#reset" style="background: #1E8FD5; color: #FFFFFF; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">[Suggested next step]</a>
-<button id="restartTest" type="button" style="background: transparent; border: 2px solid #D6ECFA; color: #0A3D62; padding: 14px 24px; border-radius: 999px; font-weight: 700; font-size: 16px">Take it again</button>
-</div>
-</div>
+<section class="sec" style="padding-top:0">
+<div class="wrap teaser">
+<div class="portrait reveal"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="20" r="3.5" fill="currentColor"/></svg><span>[Your portrait here]</span></div>
+<div style="display:flex;flex-direction:column;gap:26px">
+<p class="eyebrow reveal">Hi, I'm Mona</p>
+<h2 class="h2 reveal">[A short, warm line <em>about you</em>]</h2>
+<p class="lead reveal">[Two or three sentences introducing yourself.]</p>
+<a class="link reveal" href="about.html">More about me <span class="arr">→</span></a>
 </div>
 </div>
 </section>
-
-<!-- ================= MONAD ROOM ================= -->
-<div aria-hidden="true" style="position: relative; height: 100px; overflow: hidden; background: #1E8FD5; margin-bottom: -1px"><svg class="drift" style="animation-duration: 26s; height: 100px; animation-direction: reverse" viewBox="0 0 2880 100" preserveAspectRatio="none"><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60 V100 H0 Z" fill="#FFFFFF"></path><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="4"></path></svg></div>
-<section id="room" style="background: #FFFFFF">
-<div style="max-width: 1240px; margin: 0 auto; padding: 100px 40px 140px; display: flex; flex-direction: column; gap: 56px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px">
-<div style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
-<p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #1E8FD5">Community · every month</p>
-<h2 class="slide" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 120px; line-height: 0.88; letter-spacing: -0.04em; white-space: nowrap">Monad <span style="color: #1E8FD5">Room</span></h2>
-<p style="margin: 0; font-size: 19px; color: #5A6B74; font-weight: 500; max-width: 560px">[What Monad Room is, who it's for, and what happens there.]</p>
+</main>
+<footer class="footer" id="contact"><div class="bg"><video class="lazyv" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1483709898067-9fd28d4da0c4?auto=format&fit=crop&w=1600&q=70" data-src="https://assets.mixkit.co/videos/2168/2168-720.mp4" aria-hidden="true"></video></div><div class="caustic" aria-hidden="true"></div><div class="wave wave-top" style="--wc:var(--paper)" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w0" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg></div>
+<div class="wrap">
+<div class="f-hero">
+<p class="eyebrow light reveal">Begin</p>
+<h2 class="display reveal">[A closing line that invites people to <em>begin</em>]</h2>
+<p class="lead reveal">[One sentence inviting people to get in touch.]</p>
+<div class="f-ctas reveal"><a class="btn btn-light" href="https://wa.me/96179164249">Message on WhatsApp <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="personal-reset.html">[Book a session]</a></div>
 </div>
-<a href="#book" style="background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 18px 30px; border-radius: 999px; font-weight: 700">[Join the room]</a>
+<div class="f-grid">
+<div class="f-card reveal">
+<div><span class="f-label">Write to Mona</span><a class="f-big" href="mailto:hello@monadtherapy.com">hello@monadtherapy.com</a></div>
+<div><span class="f-label">Call or WhatsApp</span><a class="f-big" href="tel:+96179164249">+961 79 16 42 49</a></div>
+<div><span class="f-label">Where</span><p>Awkar, Lebanon · Online worldwide</p></div>
 </div>
-<div class="tickets" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
-<article class="lift popin ticket" style="background: #BFE6FA; border-radius: 26px; padding: 28px; display: flex; flex-direction: column; gap: 18px; min-height: 340px; box-sizing: border-box; transform: rotate(-2deg)">
-<div style="display: flex; justify-content: space-between; align-items: flex-start">
-<div style="display: flex; flex-direction: column; line-height: 1">
-<span style="font-weight: 700; font-size: 14px; letter-spacing: 0.14em; color: #1E8FD5">[MONTH]</span>
-<span class="day" style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
+<nav class="f-col reveal" aria-label="Explore"><span class="f-label">Explore</span><a href="index.html#test">Take the test</a><a href="index.html#messages">Messages</a><a href="about.html">About Mona</a></nav>
+<nav class="f-col reveal" aria-label="Work with Mona"><span class="f-label">Work with Mona</span><a href="personal-reset.html">Personal Reset</a><a href="index.html#room">Monad Room</a><a href="companies.html">Companies</a><a href="universities.html">Universities</a></nav>
+<div class="f-col reveal"><span class="f-label">Follow</span><a class="f-ig" href="https://instagram.com/monadism"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@monadism</a><a class="totop" href="#">Back to top <span aria-hidden="true">↑</span></a></div>
 </div>
-<span style="background: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Next up</span>
-</div>
-<div style="border-top: 2px dashed rgba(10,61,98,0.25); padding-top: 18px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
-<p style="margin: 0; color: #5A6B74; font-weight: 500; font-size: 15px">[Place or online] · [Time]</p>
-</div>
-<a href="#book" style="margin-top: auto; text-align: center; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 999px; font-weight: 700; font-size: 15px">Save my spot</a>
-</article>
-<article class="lift popin ticket" style="background: #FAF1DF; border-radius: 26px; padding: 28px; display: flex; flex-direction: column; gap: 18px; min-height: 340px; box-sizing: border-box; transform: rotate(1.5deg)">
-<div style="display: flex; justify-content: space-between; align-items: flex-start">
-<div style="display: flex; flex-direction: column; line-height: 1">
-<span style="font-weight: 700; font-size: 14px; letter-spacing: 0.14em; color: #1E8FD5">[MONTH]</span>
-<span class="day" style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
-</div>
-<span style="background: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">[Tag]</span>
-</div>
-<div style="border-top: 2px dashed rgba(10,61,98,0.25); padding-top: 18px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
-<p style="margin: 0; color: #5A6B74; font-weight: 500; font-size: 15px">[Place or online] · [Time]</p>
-</div>
-<a href="#book" style="margin-top: auto; text-align: center; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 999px; font-weight: 700; font-size: 15px">Save my spot</a>
-</article>
-<article class="lift popin ticket" style="background: #FAF1DF; border-radius: 26px; padding: 28px; display: flex; flex-direction: column; gap: 18px; min-height: 340px; box-sizing: border-box; transform: rotate(-1deg)">
-<div style="display: flex; justify-content: space-between; align-items: flex-start">
-<div style="display: flex; flex-direction: column; line-height: 1">
-<span style="font-weight: 700; font-size: 14px; letter-spacing: 0.14em; color: #1E8FD5">[MONTH]</span>
-<span class="day" style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
-</div>
-<span style="background: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">[Tag]</span>
-</div>
-<div style="border-top: 2px dashed rgba(10,61,98,0.25); padding-top: 18px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
-<p style="margin: 0; color: #5A6B74; font-weight: 500; font-size: 15px">[Place or online] · [Time]</p>
-</div>
-<a href="#book" style="margin-top: auto; text-align: center; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 999px; font-weight: 700; font-size: 15px">Save my spot</a>
-</article>
-<article class="lift popin ticket" style="background: #FAF1DF; border-radius: 26px; padding: 28px; display: flex; flex-direction: column; gap: 18px; min-height: 340px; box-sizing: border-box; transform: rotate(2deg)">
-<div style="display: flex; justify-content: space-between; align-items: flex-start">
-<div style="display: flex; flex-direction: column; line-height: 1">
-<span style="font-weight: 700; font-size: 14px; letter-spacing: 0.14em; color: #1E8FD5">[MONTH]</span>
-<span class="day" style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
-</div>
-<span style="background: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">[Tag]</span>
-</div>
-<div style="border-top: 2px dashed rgba(10,61,98,0.25); padding-top: 18px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
-<p style="margin: 0; color: #5A6B74; font-weight: 500; font-size: 15px">[Place or online] · [Time]</p>
-</div>
-<a href="#book" style="margin-top: auto; text-align: center; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 999px; font-weight: 700; font-size: 15px">Save my spot</a>
-</article>
-</div>
-</div>
-</section>
-
-<!-- ================= PERSONAL RESET ================= -->
-<section id="reset" style="background: linear-gradient(180deg, #FFFFFF 0px, #FAF1DF 260px, #F2DDB4 640px); position: relative; overflow: hidden">
-<div style="max-width: 1240px; margin: 0 auto; padding: 140px 40px; display: flex; flex-wrap: wrap; gap: 72px; align-items: center">
-<div aria-hidden="true" class="rings" style="flex: 1 1 440px; min-width: 0; position: relative; height: 500px; color: #1E8FD5">
-<div class="ring" style="width: 520px; height: 520px"></div>
-<div class="ring" style="width: 520px; height: 520px; animation-delay: -2.25s"></div>
-<div class="ring" style="width: 520px; height: 520px; animation-delay: -4.5s"></div>
-<div class="ring" style="width: 520px; height: 520px; animation-delay: -6.75s"></div>
-<div style="position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; border: 6px solid #1E8FD5; display: flex; align-items: center; justify-content: center; background: #FAF1DF">
-<span style="width: 28px; height: 28px; border-radius: 50%; background: #1E8FD5"></span>
-</div>
-</div>
-<div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
-<p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #0A5C99">1 : 1 with Mona</p>
-<h2 class="slide" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 92px; line-height: 0.9; letter-spacing: -0.04em">Personal Reset</h2>
-<p style="margin: 0; font-size: 19px; font-weight: 500; color: #4D4A3F">[What the Personal Reset is and what it feels like — Mona to write.]</p>
-<div style="display: flex; flex-direction: column; gap: 12px">
-<div class="reveal" style="display: flex; gap: 14px; align-items: center; background: #FAF1DF; border-radius: 18px; padding: 14px 18px"><span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: #1E8FD5; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">1</span><span style="font-weight: 600">[What you get — point one]</span></div>
-<div class="reveal" style="display: flex; gap: 14px; align-items: center; background: #FAF1DF; border-radius: 18px; padding: 14px 18px"><span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: #1E8FD5; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">2</span><span style="font-weight: 600">[What you get — point two]</span></div>
-<div class="reveal" style="display: flex; gap: 14px; align-items: center; background: #FAF1DF; border-radius: 18px; padding: 14px 18px"><span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: #1E8FD5; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">3</span><span style="font-weight: 600">[What you get — point three]</span></div>
-</div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
-<a href="#book" style="background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 18px 30px; border-radius: 999px; font-weight: 700">[Book your reset]</a>
-<a href="personal-reset.html" style="color: #0A3D62; font-weight: 700">More about Personal Reset →</a>
-</div>
-</div>
-</div>
-</section>
-
-<!-- ================= COMPANIES & UNIVERSITIES ================= -->
-<div aria-hidden="true" style="position: relative; height: 100px; overflow: hidden; background: #F2DDB4; margin-bottom: -1px"><svg class="drift" style="animation-duration: 24s; height: 100px" viewBox="0 0 2880 100" preserveAspectRatio="none"><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60 V100 H0 Z" fill="#FFFFFF"></path><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="4"></path></svg></div>
-<section id="teams" style="background: #FFFFFF">
-<div style="max-width: 1240px; margin: 0 auto; padding: 140px 40px; display: flex; flex-direction: column; gap: 48px">
-<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em; max-width: 820px">[Title: MONAD for groups]</h2>
-<div class="teams" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
-<article class="lift reveal" style="background: #1E8FD5; color: #FFFFFF; border-radius: 36px; padding: 48px; display: flex; flex-direction: column; gap: 18px; transform: rotate(-0.6deg)">
-<div style="width: 72px; height: 72px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1E8FD5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"></path></svg></div>
-<p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #FFE8A8">For companies</p>
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 44px; line-height: 1">[Title for teams &amp; companies]</h3>
-<p style="margin: 0; font-size: 18px; font-weight: 500">[What you offer companies and why it matters.]</p>
-<p style="margin: 0; font-weight: 600">• [Offer one] &nbsp; • [Offer two] &nbsp; • [Offer three]</p>
-<a href="companies.html" style="align-self: flex-start; margin-top: 8px; background: #FFFFFF; color: #0A3D62; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">[Bring MONAD to your team]</a>
-</article>
-<article class="lift reveal" style="background: #F2DDB4; color: #0A3D62; border-radius: 36px; padding: 48px; display: flex; flex-direction: column; gap: 18px; transform: rotate(0.6deg)">
-<div style="width: 72px; height: 72px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0A3D62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5Z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6"></path></svg></div>
-<p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #0A5C99">For universities</p>
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 44px; line-height: 1">[Title for universities &amp; students]</h3>
-<p style="margin: 0; font-size: 18px; font-weight: 500">[What you offer students and universities.]</p>
-<p style="margin: 0; font-weight: 600">• [Offer one] &nbsp; • [Offer two] &nbsp; • [Offer three]</p>
-<a href="universities.html" style="align-self: flex-start; margin-top: 8px; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">[Bring MONAD to campus]</a>
-</article>
-</div>
-</div>
-</section>
-
-<!-- ================= ABOUT TEASER ================= -->
-<section style="background: linear-gradient(180deg, #FFFFFF 0px, #EAF6FD 380px)">
-<div style="max-width: 1240px; margin: 0 auto; padding: 140px 40px; display: flex; flex-wrap: wrap; gap: 72px; align-items: center">
-<div data-picture-slot class="popin" style="flex: 0 1 440px; min-width: 0; aspect-ratio: 1 / 1; background: #BFE6FA; border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%; display: flex; align-items: center; justify-content: center; color: #0A5C99; font-weight: 600">Photo of Mona</div>
-<div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-<p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #1E8FD5">Hi, I'm Mona</p>
-<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">[A short, warm line about you]</h2>
-<p style="margin: 0; font-size: 19px; font-weight: 500; color: #3E5662">[Two or three sentences introducing yourself.]</p>
-<a href="about.html" style="align-self: flex-start; background: #1E8FD5; color: #FFFFFF; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">More about me →</a>
-</div>
-</div>
-</section>
-
-<!-- ================= FOOTER / BOOK ================= -->
-<footer id="book" style="position: relative; background: #1E8FD5; color: #FFFFFF; overflow: hidden">
-<div aria-hidden="true" style="position: relative; height: 100px; overflow: hidden; background: #EAF6FD; margin-bottom: -1px"><svg class="drift" style="animation-duration: 20s; height: 100px; animation-direction: reverse" viewBox="0 0 2880 100" preserveAspectRatio="none"><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60 V100 H0 Z" fill="#1E8FD5"></path><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="4"></path></svg></div>
-<div style="max-width: 1240px; margin: 0 auto; padding: 80px 40px 40px; display: flex; flex-direction: column; gap: 56px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 40px">
-<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 96px; line-height: 0.9; letter-spacing: -0.04em; max-width: 760px">[Final call to action title]</h2>
-<div style="display: flex; flex-direction: column; gap: 12px; min-width: 280px">
-<a href="https://wa.me/96179164249" style="background: #FFFFFF; color: #0A3D62; text-decoration: none; padding: 18px 28px; border-radius: 999px; font-weight: 700; text-align: center">Message on WhatsApp</a>
-<a href="mailto:hello@monadtherapy.com" style="color: #FFFFFF; text-align: center; font-weight: 600">hello@monadtherapy.com</a>
-</div>
-</div>
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; font-weight: 600; font-size: 15px; border-top: 1px solid rgba(255,255,255,0.35); padding-top: 28px">
-<span>+961 79 16 42 49 · Awkar, Lebanon · Online worldwide</span>
-<span class="footLinks" style="display: flex; gap: 22px"><a href="#test" style="color: #FFFFFF">Test</a><a href="#room" style="color: #FFFFFF">Monad Room</a><a href="personal-reset.html" style="color: #FFFFFF">Personal Reset</a><a href="about.html" style="color: #FFFFFF">About</a><a href="https://instagram.com/monadism" style="color: #FFFFFF">Instagram</a></span>
-</div>
-<svg aria-hidden="true" width="100%" viewBox="0 0 418 74" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="2.4" style="display: block"><path d="M62 2.5H3L39 37 3 71.5H62"></path><circle cx="131" cy="37" r="34.5"></circle><circle cx="131" cy="37" r="5.5" fill="#FFFFFF" fill-opacity=".22" stroke="none"></circle><path d="M191 73V2.5L241 71.5V1"></path><path d="M266 71.5L303 2.5 341 71.5Z"></path><path d="M361 1V73M368 2.5H386A31 34.5 0 0 1 386 71.5H368"></path></svg>
-<p style="margin: 0; font-size: 13px; opacity: .85">Sessions complement, and do not replace, medical or psychiatric care. · <a href="#hero" style="color: #FFFFFF">Privacy</a> · <a href="#hero" style="color: #FFFFFF">Terms</a></p>
+<div class="f-mark" aria-label="MONAD"><svg viewBox="0 0 418 74" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path pathLength="1" d="M62 2.5H3L39 37 3 71.5H62"/><circle pathLength="1" cx="131" cy="37" r="34.5"/><circle class="dot" cx="131" cy="37" r="7" fill="currentColor" stroke="none"/><path pathLength="1" d="M191 73V2.5L241 71.5V1"/><path pathLength="1" d="M266 71.5L303 2.5 341 71.5Z"/><path pathLength="1" d="M361 1V73M368 2.5H386A31 34.5 0 0 1 386 71.5H368"/></svg></div>
+<div class="fine"><span>© 2026 MONAD · Hypnotherapy &amp; RTT®</span><span>Sessions complement, and do not replace, medical or psychiatric care.</span></div>
 </div>
 </footer>
-</div>
-
 <script src="main.js"></script>
 </body>
 </html>

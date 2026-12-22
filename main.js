@@ -1,104 +1,239 @@
-// MONAD — site interactions (no libraries needed)
+// MONAD — site interactions (no libraries)
 (function () {
   'use strict';
 
-  // ---------- Mobile / tablet menu ----------
-  var menuBtn = document.querySelector('.menuBtn');
+  // ---------- Menu (tablet & phone) ----------
+  var btn = document.querySelector('.menu-btn');
   var sheet = document.getElementById('menuSheet');
-  if (menuBtn && sheet) {
-    var icon = menuBtn.querySelector('.menuIcon');
-    var setMenu = function (open) {
+  if (btn && sheet) {
+    var icon = btn.querySelector('path');
+    var set = function (open) {
       sheet.hidden = !open;
-      menuBtn.setAttribute('aria-expanded', String(open));
-      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
       if (icon) icon.setAttribute('d', open ? 'M6 6l12 12M18 6L6 18' : 'M4 9h16M4 15h16');
     };
-    menuBtn.addEventListener('click', function () { setMenu(sheet.hidden); });
-    sheet.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+    btn.addEventListener('click', function () { set(sheet.hidden); });
+    sheet.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
   }
 
-  // ---------- Beach parallax (follows the mouse) ----------
-  var hero = document.getElementById('hero');
-  if (hero && window.matchMedia('(hover: hover)').matches) {
-    var raf = 0, mx = 0, my = 0;
-    hero.addEventListener('mousemove', function (e) {
-      var r = hero.getBoundingClientRect();
-      mx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      my = ((e.clientY - r.top) / r.height - 0.5) * 2;
-      if (!raf) raf = requestAnimationFrame(function () {
-        raf = 0;
-        hero.style.setProperty('--mx', mx.toFixed(3));
-        hero.style.setProperty('--my', my.toFixed(3));
-      });
-    });
+  // ---------- Hero video: fall back to the photo if it can't play ----------
+  var vid = document.querySelector('.hero-media video');
+  if (vid) {
+    var fallback = function () { vid.remove(); };
+    vid.addEventListener('error', fallback, true);
+    var last = vid.querySelector('source:last-of-type');
+    if (last) last.addEventListener('error', fallback);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { vid.removeAttribute('autoplay'); vid.pause(); }
   }
 
-  // ---------- Messages in a bottle ----------
-  // Replace these with real testimonials.
-  var MESSAGES = [
-    { text: '[What person 1 says about MONAD]', who: '[Name 1], [city or online]' },
-    { text: '[What person 2 says about MONAD]', who: '[Name 2], [city or online]' },
-    { text: '[What person 3 says about MONAD]', who: '[Name 3], [city or online]' },
-    { text: '[What person 4 says about MONAD]', who: '[Name 4], [city or online]' },
-    { text: '[What person 5 says about MONAD]', who: '[Name 5], [city or online]' },
-    { text: '[What person 6 says about MONAD]', who: '[Name 6], [city or online]' }
-  ];
-  var bottles = document.querySelectorAll('.bottle');
-  var noteNum = document.getElementById('noteNum');
-  var noteText = document.getElementById('noteText');
-  var noteWho = document.getElementById('noteWho');
-  var pickBottle = function (i) {
-    bottles.forEach(function (b, j) {
-      var on = i === j;
-      b.setAttribute('aria-pressed', String(on));
-      b.style.filter = on ? 'drop-shadow(0 0 14px rgba(30,143,213,0.8))' : '';
-      b.style.opacity = on ? '1' : '.85';
-    });
-    if (noteNum) noteNum.textContent = String(i + 1);
-    if (noteText) noteText.textContent = MESSAGES[i].text;
-    if (noteWho) noteWho.textContent = MESSAGES[i].who;
-  };
-  bottles.forEach(function (b) {
-    b.addEventListener('click', function () { pickBottle(Number(b.dataset.i)); });
-  });
-  if (bottles.length) pickBottle(0);
+  // ---------- Messages in a bottle (slider) ----------
+  var slider = document.querySelector('.slider');
+  if (slider) {
+    var cards = slider.querySelectorAll('.quote');
+    var counter = document.getElementById('qCount');
+    var stepW = function () { return cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : slider.clientWidth; };
+    var update = function () {
+      var i = Math.round(slider.scrollLeft / stepW());
+      if (counter) counter.textContent = String(Math.min(i + 1, cards.length)).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
+    };
+    document.getElementById('qPrev').addEventListener('click', function () { slider.scrollBy({ left: -stepW(), behavior: 'smooth' }); });
+    document.getElementById('qNext').addEventListener('click', function () { slider.scrollBy({ left: stepW(), behavior: 'smooth' }); });
+    slider.addEventListener('scroll', function () { window.requestAnimationFrame(update); }, { passive: true });
+    update();
+  }
 
   // ---------- 5-minute test ----------
-  // Replace the questions and answers with your own.
-  var QUESTIONS = 5;
-  var step = -1;
-  var intro = document.getElementById('tIntro');
-  var question = document.getElementById('tQuestion');
-  var result = document.getElementById('tResult');
-  var bar = document.getElementById('testBar');
-  var boat = document.getElementById('testBoat');
-  var renderTest = function () {
+  // Replace the questions and answers in index.html with your own.
+  var QUESTIONS = 5, step = -1;
+  var intro = document.getElementById('tIntro'), question = document.getElementById('tQuestion'), result = document.getElementById('tResult');
+  var fill = document.querySelector('.track .fill'), boat = document.querySelector('.track .boat');
+  var render = function () {
     if (!intro) return;
     intro.hidden = step >= 0;
     question.hidden = !(step >= 0 && step < QUESTIONS);
     result.hidden = step < QUESTIONS;
     var pct = step < 0 ? 4 : Math.min(100, Math.round((step / QUESTIONS) * 100));
-    if (bar) bar.style.width = pct + '%';
-    if (boat) boat.style.left = 'calc(' + pct + '% - 17px)';
+    fill.style.width = pct + '%';
+    boat.style.left = 'calc(' + pct + '% - 15px)';
     document.querySelectorAll('.qNum').forEach(function (el) { el.textContent = String(step + 1); });
   };
-  var start = document.getElementById('startTest');
-  var restart = document.getElementById('restartTest');
-  if (start) start.addEventListener('click', function () { step = 0; renderTest(); });
-  if (restart) restart.addEventListener('click', function () { step = -1; renderTest(); });
-  document.querySelectorAll('.answer').forEach(function (a) {
-    a.addEventListener('click', function () { step += 1; renderTest(); });
-  });
-  renderTest();
+  var start = document.getElementById('startTest'), again = document.getElementById('restartTest');
+  if (start) start.addEventListener('click', function () { step = 0; render(); });
+  if (again) again.addEventListener('click', function () { step = -1; render(); });
+  document.querySelectorAll('.answer').forEach(function (a) { a.addEventListener('click', function () { step += 1; render(); }); });
+  render();
 
-  // ---------- FAQ (new pages) ----------
+  // ---------- FAQ ----------
   document.querySelectorAll('.faq button').forEach(function (b) {
     b.addEventListener('click', function () {
       var open = b.getAttribute('aria-expanded') === 'true';
       b.setAttribute('aria-expanded', String(!open));
-      var panel = document.getElementById(b.getAttribute('aria-controls'));
-      if (panel) panel.hidden = open;
+      var p = document.getElementById(b.getAttribute('aria-controls'));
+      if (p) p.hidden = open;
     });
   });
+
+  // ---------- Beach videos: load when near the screen, pause when off it ----------
+  var vids = document.querySelectorAll('video.lazyv');
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (vids.length && 'IntersectionObserver' in window && !still) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (!v.src) { v.src = v.dataset.src; }
+          var p = v.play(); if (p && p.catch) p.catch(function () {});
+        } else if (v.src) { v.pause(); }
+      });
+    }, { rootMargin: '200px 0px' });
+    vids.forEach(function (v) { v.addEventListener('error', function () { v.removeAttribute('src'); v.load(); }); io.observe(v); });
+  }
+
+  // ---------- Bottles on the shore open their message ----------
+  var bottles = document.querySelectorAll('.sbottle'), slider = document.querySelector('.slider');
+  if (bottles.length && slider) {
+    var mark = function (i) { bottles.forEach(function (b, k) { b.classList.toggle('on', k === i); }); };
+    bottles.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = +b.dataset.q, card = slider.children[i];
+        if (card) slider.scrollTo({ left: card.offsetLeft - slider.offsetLeft, behavior: 'smooth' });
+        mark(i);
+      });
+    });
+    slider.addEventListener('scroll', function () {
+      var w = slider.children[0] ? slider.children[0].getBoundingClientRect().width : 1;
+      mark(Math.round(slider.scrollLeft / (w + 24)));
+    }, { passive: true });
+    mark(0);
+  }
+
+  // ---------- Wavy underline draws in when a heading is seen ----------
+  if ('IntersectionObserver' in window) {
+    var eo = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('em-on'); eo.unobserve(e.target); } });
+    }, { threshold: 0.6 });
+    document.querySelectorAll('.h2, .statement, .display').forEach(function (h) { if (h.querySelector('em')) eo.observe(h); });
+  } else {
+    document.querySelectorAll('.h2, .statement, .display').forEach(function (h) { h.classList.add('em-on'); });
+  }
+
+  // ---------- Tap ripple on buttons ----------
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('.btn, .nav-cta, .round, .answer');
+    if (!b) return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), t = document.createElement('span');
+    t.className = 'tap'; t.style.width = t.style.height = d + 'px';
+    t.style.left = (e.clientX - r.left - d / 2) + 'px'; t.style.top = (e.clientY - r.top - d / 2) + 'px';
+    b.appendChild(t); setTimeout(function () { t.remove(); }, 750);
+  });
+
+  // ---------- The scene follows the mouse (hero, test, video bands) ----------
+  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (fine && !calm) {
+    document.querySelectorAll('.hero, .phero, .test, .vband, .footer').forEach(function (sc) {
+      var glow = document.createElement('span'); glow.className = 'cursor-glow'; sc.appendChild(glow);
+      var raf = 0, ev = null;
+      sc.addEventListener('mousemove', function (e) {
+        ev = e;
+        if (raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = 0;
+          var r = sc.getBoundingClientRect();
+          var x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+          sc.style.setProperty('--mx', ((x - 0.5) * 2).toFixed(3));
+          sc.style.setProperty('--my', ((y - 0.5) * 2).toFixed(3));
+          glow.style.left = (ev.clientX - r.left) + 'px'; glow.style.top = (ev.clientY - r.top) + 'px';
+        });
+      });
+      sc.addEventListener('mouseenter', function () { sc.classList.add('glow-on'); });
+      sc.addEventListener('mouseleave', function () { sc.classList.remove('glow-on'); sc.style.setProperty('--mx', 0); sc.style.setProperty('--my', 0); });
+    });
+
+    // ---------- Cards tilt toward the mouse, with a light sheen ----------
+    document.querySelectorAll('[data-tilt]').forEach(function (c) {
+      var sh = document.createElement('span'); sh.className = 'shine'; sh.setAttribute('aria-hidden', 'true'); c.appendChild(sh);
+      c.addEventListener('mousemove', function (e) {
+        var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        c.classList.add('tilting');
+        c.style.setProperty('--tx', ((x - 0.5) * 2).toFixed(3)); c.style.setProperty('--ty', ((y - 0.5) * 2).toFixed(3));
+        c.style.setProperty('--sx', (x * 100).toFixed(1) + '%'); c.style.setProperty('--sy', (y * 100).toFixed(1) + '%');
+      });
+      c.addEventListener('mouseleave', function () { c.classList.remove('tilting'); });
+    });
+  }
+
+  // ================= DETAIL PASS =================
+  var finePtr = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Videos fade in when they start playing ----------
+  document.querySelectorAll('video').forEach(function (v) {
+    var mark = function () { v.classList.add('is-playing'); };
+    if (!v.paused && v.readyState > 2) mark();
+    v.addEventListener('playing', mark);
+    if (v.poster && v.parentElement) v.parentElement.style.backgroundImage = 'url("' + v.poster + '")';
+  });
+
+  // ---------- Nav: compact after hero, hide on scroll down, active section ----------
+  var navWrap = document.querySelector('.nav-wrap'), lastY = window.scrollY, ticking = false;
+  var sheetEl = document.getElementById('menuSheet');
+  function onScroll() {
+    var y = window.scrollY;
+    if (navWrap) {
+      navWrap.classList.toggle('compact', y > window.innerHeight * 0.6);
+      var down = y > lastY + 4, up = y < lastY - 4;
+    }
+    lastY = y; ticking = false;
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  if ('IntersectionObserver' in window) {
+    var links = {};
+    document.querySelectorAll('.nav-links a[href*="#"]').forEach(function (a) { links[a.getAttribute('href').split('#')[1]] = a; });
+    var so = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { var a = links[e.target.id]; if (a) a.classList.toggle('active', e.isIntersecting); });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    Object.keys(links).forEach(function (id) { var el = document.getElementById(id); if (el) so.observe(el); });
+  }
+
+  // ---------- Messages slider: drag with the mouse + progress line ----------
+  var sl = document.querySelector('.slider'), bar = document.querySelector('.slider-progress i');
+  if (sl) {
+    var upd = function () {
+      var max = sl.scrollWidth - sl.clientWidth;
+      if (bar) bar.style.transform = 'scaleX(' + Math.max(0.16, max > 0 ? (sl.scrollLeft + sl.clientWidth) / sl.scrollWidth : 1).toFixed(3) + ')';
+    };
+    sl.addEventListener('scroll', upd, { passive: true }); upd();
+    if (finePtr) {
+      var dn = false, sx = 0, sl0 = 0, moved = false;
+      sl.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; dn = true; moved = false; sx = e.clientX; sl0 = sl.scrollLeft; });
+      window.addEventListener('pointermove', function (e) {
+        if (!dn) return; var dx = e.clientX - sx;
+        if (Math.abs(dx) > 4) { moved = true; sl.classList.add('dragging'); }
+        sl.scrollLeft = sl0 - dx;
+      });
+      window.addEventListener('pointerup', function () {
+        if (!dn) return; dn = false;
+        if (moved) {
+          sl.classList.remove('dragging');
+          var w = sl.children[0] ? sl.children[0].getBoundingClientRect().width + 24 : 1;
+          sl.scrollTo({ left: Math.round(sl.scrollLeft / w) * w, behavior: 'smooth' });
+        }
+      });
+    }
+  }
+
+  var cur = null;
+  if (finePtr && !reduce) {
+    document.querySelectorAll('.btn, .nav-cta, .round, .menu-btn').forEach(function (b) {
+      b.classList.add('magnetic');
+      b.addEventListener('mousemove', function (e) {
+        var r = b.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+        b.style.transform = 'translate(' + (x * 0.22).toFixed(1) + 'px,' + (y * 0.3).toFixed(1) + 'px)';
+      });
+      b.addEventListener('mouseleave', function () { b.style.transform = ''; });
+    });
+  }
 })();

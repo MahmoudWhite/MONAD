@@ -5,266 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About Mona — MONAD</title>
 <meta name="description" content="[Short description of the About page for search engines.]">
-<meta name="theme-color" content="#1E8FD5">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='16' fill='none' stroke='%231E8FD5' stroke-width='4'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%231E8FD5'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#1B8DC5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='16' fill='none' stroke='%231B8DC5' stroke-width='3'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%231B8DC5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..400&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style>
-body{margin:0;background:#FFFFFF}
-a{color:#0A5C99}a:hover{color:#0A3D62}
-button{font-family:inherit;cursor:pointer}
-@keyframes ripple{0%{transform:translate(-50%,-50%) scale(.08);opacity:0}20%{opacity:.7}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
-.ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1.5px solid currentColor;animation:ripple 9s linear infinite;pointer-events:none}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-10px) rotate(var(--r))}}
-.bob{animation:bob 5s ease-in-out infinite}
-.lift{transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.lift:hover{transform:translateY(-10px) rotate(0deg)!important}
-.navlink{color:#0A3D62;text-decoration:none;padding:9px 12px;border-radius:999px;white-space:nowrap;transition:background .2s}.navlink:hover{background:rgba(255,255,255,0.7)}
-@keyframes rise{from{opacity:0;transform:translateY(70px)}}.reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.progress{transform-origin:0 50%;animation:grow linear both;animation-timeline:scroll(root)}
-@media (max-width:640px){
-h1{font-size:50px!important;line-height:.95!important}
-h2{font-size:40px!important;line-height:1!important}
-h3{font-size:22px!important}
-section>div[style*="max-width: 1240px"]{padding:72px 20px!important;gap:28px!important}
-section>div.herowrap{padding:112px 20px 64px!important;gap:40px!important}
-section>div[style*="padding: 260px 40px"]{padding:200px 20px 72px!important}
-[style*="flex: 1 1"],[style*="flex: 2 1"],.portrait{flex-basis:100%!important}
-.portrait{max-width:300px;margin:0 auto}
-.tagL{left:-8px!important}.tagR{right:-8px!important}
-.story{grid-template-columns:1fr!important;gap:28px!important}
-.beliefs{grid-template-columns:1fr!important;gap:16px!important}.beliefs>div{padding:26px!important}
-.facts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
-.facts>div{transform:none!important;min-height:170px!important;padding:20px!important}.facts p{font-size:19px!important}
-p[style*="font-size: 21px"],p[style*="font-size: 18px"]{font-size:17px!important}
-.mainNav{padding:8px 8px 8px 20px!important;width:calc(100% - 24px)!important;top:12px!important}.navLogo svg{width:100px;height:18px}
-.navBook{padding:12px 16px!important;font-size:14px!important}
-}
-@media (min-width:641px) and (max-width:1100px){
-h1{font-size:84px!important}
-h2{font-size:56px!important}
-section>div[style*="max-width: 1240px"]{padding:110px 40px!important;gap:40px!important}
-section>div.herowrap{padding:150px 40px 90px!important;gap:56px!important}
-section>div[style*="padding: 260px 40px"]{padding:240px 40px 100px!important}
-[style*="flex: 1 1"],.portrait{flex-basis:100%!important}
-.portrait{max-width:420px;margin:0 auto}
-.story{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:40px 28px!important}
-.beliefs{grid-template-columns:1fr!important;gap:18px!important}
-.facts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important}.facts>div{transform:none!important}
-}
-</style>
-<style id="cine">
-/* ---------- Cinematic layer ---------- */
-body{font-size:18px}
-h1,h2,.h2{font-weight:400!important;letter-spacing:-0.025em!important}
-h3{font-weight:500!important}
-h1 em,h2 em,.h2 em,h2 span[style*="color"]{font-style:italic}
-/* letterbox opening (first visit per session) */
-.letterbox i{position:fixed;left:0;right:0;height:12vh;background:#05111A;z-index:300;pointer-events:none}
-.letterbox i:first-child{top:0;animation:lbTop 1.8s cubic-bezier(.75,0,.2,1) .4s both}
-.letterbox i:last-child{bottom:0;animation:lbBot 1.8s cubic-bezier(.75,0,.2,1) .4s both}
-@keyframes lbTop{to{transform:translateY(-100%)}}@keyframes lbBot{to{transform:translateY(100%)}}
-.lb-seen .letterbox{display:none}
-/* film grain */
-.grain{position:fixed;inset:-60%;z-index:250;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.4s steps(6) infinite}
-@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
-/* title: words emerge from blur */
-.cine-title .w{display:inline-block;animation:wordIn 1.6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 120ms + var(--d, 1.2s))}
-@keyframes wordIn{from{opacity:0;filter:blur(16px);transform:translateY(30px)}}
-.cine-late{animation:fadeUp 1.6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d, 2s)}
-@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}}
-.lb-seen .cine-title .w{--d:.2s}.lb-seen .cine-late{--d:.9s}
-/* slow camera drift + light on water */
-.camera{animation:camera 26s ease-in-out infinite alternate;transform-origin:50% 30%}
-@keyframes camera{from{transform:scale(1)}to{transform:scale(1.08) translateY(-12px)}}
-.caustics{position:absolute;left:0;right:0;top:0;pointer-events:none;mix-blend-mode:screen;opacity:.55;
- background:radial-gradient(ellipse 22% 12% at 20% 30%,rgba(255,255,255,.22),transparent 70%),radial-gradient(ellipse 18% 10% at 70% 22%,rgba(255,255,255,.18),transparent 70%),radial-gradient(ellipse 26% 14% at 45% 60%,rgba(255,255,255,.14),transparent 70%),radial-gradient(ellipse 16% 9% at 85% 70%,rgba(255,255,255,.16),transparent 70%);
- animation:caustic 16s ease-in-out infinite alternate}
-@keyframes caustic{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-3%,2%) scale(1.08)}100%{transform:translate(2%,-2%) scale(1.02)}}
-.glint{position:absolute;width:4px;height:4px;border-radius:50%;background:#FFFFFF;box-shadow:0 0 12px 4px rgba(255,255,255,.7);opacity:0;animation:glint 5s ease-in-out infinite;pointer-events:none}
-@keyframes glint{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
-.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,transparent 52%,rgba(5,17,26,.38) 100%)}
-/* softer, slower scroll reveals */
-@keyframes rise{from{opacity:0;transform:translateY(48px);filter:blur(8px)}}
-.reveal{animation-range:entry 0% cover 42%!important}
-/* full-screen title card between scenes */
-.chapter{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:120px 40px;text-align:center;background:linear-gradient(180deg,#F2DDB4 0%,#FAF1DF 35%)}
-.chapter .line{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:300;font-size:clamp(44px,7vw,116px);line-height:1.02;letter-spacing:-0.03em;color:#0A3D62;max-width:1100px}
-.chapter .line em{color:#1E8FD5}
-.chapter .small{margin:0;font-size:14px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#1E8FD5}
-@supports (animation-timeline: view()){
-.chapter .line{animation:chapterIn linear both;animation-timeline:view();animation-range:cover 5% cover 95%}
-@keyframes chapterIn{0%{opacity:0;filter:blur(18px);transform:scale(.9)}38%,62%{opacity:1;filter:blur(0);transform:scale(1)}100%{opacity:0;filter:blur(10px);transform:scale(1.06)}}
-}
-@media (max-width:640px){body{font-size:17px}.letterbox i{height:9vh}.chapter{min-height:80vh;padding:90px 22px}}
-@media (prefers-reduced-motion:reduce){.letterbox,.grain{display:none}}
-</style>
 <script>try{if(sessionStorage.getItem('monad-lb'))document.documentElement.classList.add('lb-seen');sessionStorage.setItem('monad-lb','1')}catch(e){}</script>
 </head>
 <body>
-<div class="letterbox" aria-hidden="true"><i></i><i></i></div>
+<div class="loader" aria-hidden="true"><div class="loader-in"><svg viewBox="0 0 418 74" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path pathLength="1" d="M62 2.5H3L39 37 3 71.5H62"/><circle pathLength="1" cx="131" cy="37" r="34.5"/><circle cx="131" cy="37" r="7" fill="currentColor" stroke="none" class="dot"/><path pathLength="1" d="M191 73V2.5L241 71.5V1"/><path pathLength="1" d="M266 71.5L303 2.5 341 71.5Z"/><path pathLength="1" d="M361 1V73M368 2.5H386A31 34.5 0 0 1 386 71.5H368"/></svg><span class="loader-line"><i></i></span><span class="loader-tag">Hypnotherapy &amp; RTT®</span></div><svg class="loader-wave" viewBox="0 0 1440 80" preserveAspectRatio="none"><path d="M0 0H1440V30C1200 80 960 0 720 40S240 80 0 30Z"/></svg></div>
 <div class="grain" aria-hidden="true"></div>
-<div style="font-family: Urbanist, system-ui, sans-serif; color: #0A3D62; background: #FFFFFF; font-size: 17px; line-height: 1.6; overflow: clip">
-
-<!-- nav -->
-<div style="position: sticky; top: 0; z-index: 50; height: 0">
-<nav class="mainNav" style="position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: calc(100% - 48px); max-width: 1280px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255,255,255,0.42); -webkit-backdrop-filter: blur(20px) saturate(170%); backdrop-filter: blur(20px) saturate(170%); border: 1px solid rgba(255,255,255,0.65); border-radius: 999px; padding: 8px 8px 8px 26px; box-shadow: 0 10px 36px rgba(10,61,98,0.16); overflow: hidden">
-<a class="navLogo" href="index.html" aria-label="MONAD home" style="color: #1E8FD5; display: flex"><svg width="124" height="22" viewBox="0 0 418 74" fill="none" stroke="currentColor" stroke-width="5" role="img" aria-label="MONAD"><path d="M62 2.5H3L39 37 3 71.5H62"></path><circle cx="131" cy="37" r="34.5"></circle><circle cx="131" cy="37" r="7" fill="currentColor" stroke="none"></circle><path d="M191 73V2.5L241 71.5V1"></path><path d="M266 71.5L303 2.5 341 71.5Z"></path><path d="M361 1V73M368 2.5H386A31 34.5 0 0 1 386 71.5H368"></path></svg></a>
-<div class="navLinks" style="display: flex; flex-wrap: nowrap; justify-content: center; gap: 0; font-weight: 600; font-size: 15px; min-width: 0">
-<a class="navlink" href="index.html#test">Take the test</a>
-<a class="navlink" href="index.html#room">Monad Room</a>
-<a class="navlink" href="personal-reset.html">Personal Reset</a>
-<a class="navlink" href="companies.html">Companies</a>
-<a class="navlink" href="universities.html">Universities</a>
-<a class="navlink" href="about.html" style="background: rgba(255,255,255,0.8)">About</a>
-</div>
-<a class="navBook" href="#book" style="background: #1E8FD5; color: #FFFFFF; text-decoration: none; padding: 14px 24px; border-radius: 999px; font-weight: 700; font-size: 15px; white-space: nowrap; flex-shrink: 0">[Book button]</a>
-<button class="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="menuIcon" d="M4 9h16M4 15h16"></path></svg></button>
-<span aria-hidden="true" class="progress" style="position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #1E8FD5"></span>
+<div class="nav-wrap">
+<nav class="nav" aria-label="Main">
+<a class="logo" href="index.html" aria-label="MONAD home"><svg viewBox="0 0 418 74" fill="none" stroke="currentColor" stroke-width="4.5" aria-hidden="true"><path d="M62 2.5H3L39 37 3 71.5H62"/><circle cx="131" cy="37" r="34.5"/><circle cx="131" cy="37" r="7" fill="currentColor" stroke="none"/><path d="M191 73V2.5L241 71.5V1"/><path d="M266 71.5L303 2.5 341 71.5Z"/><path d="M361 1V73M368 2.5H386A31 34.5 0 0 1 386 71.5H368"/></svg></a>
+<div class="nav-links"><a href="index.html#test">Take the test<span class="badge">5 min</span></a><a href="index.html#room">Monad Room</a><a href="personal-reset.html">Personal Reset</a><a href="companies.html">Companies</a><a href="universities.html">Universities</a><a href="about.html" aria-current="page">About</a></div>
+<a class="nav-cta" href="#contact">[Book a session]</a>
+<button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuSheet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg></button>
+<span class="progress" aria-hidden="true"></span><span class="pboat" aria-hidden="true"><svg viewBox="0 0 30 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2 16h26l-4 6H6Z"/><path d="M14 1v14M14 2l9 11h-9"/></svg></span>
 </nav>
-<div id="menuSheet" class="sheet" hidden>
-<a href="index.html#test">Take the test <span class="badge">5 min</span></a>
-<a href="index.html#room">Monad Room</a>
-<a href="personal-reset.html">Personal Reset</a>
-<a href="companies.html">Companies</a>
-<a href="universities.html">Universities</a>
-<a href="about.html">About</a>
-<a class="sheetCta" href="#book">[Book button]</a>
+<div id="menuSheet" class="sheet" hidden><a href="index.html#test">Take the test<span aria-hidden="true">→</span></a><a href="index.html#room">Monad Room<span aria-hidden="true">→</span></a><a href="personal-reset.html">Personal Reset<span aria-hidden="true">→</span></a><a href="companies.html">Companies<span aria-hidden="true">→</span></a><a href="universities.html">Universities<span aria-hidden="true">→</span></a><a href="about.html">About<span aria-hidden="true">→</span></a><a class="sheet-cta" href="#contact">[Book a session]</a></div>
 </div>
+<main id="main">
+<section class="sec" style="padding-top:clamp(140px,16vw,200px)">
+<div class="wrap teaser" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)">
+<div style="display:flex;flex-direction:column;gap:28px">
+<p class="eyebrow late" style="--d: .8s">About</p>
+<h1 class="display"><span class="words"><span class="w" style="--i: 0">[About</span> <span class="w" style="--i: 1">page</span> <span class="w" style="--i: 2">title]</span></span></h1>
+<p class="lead late">[An opening paragraph in your own voice: who you are and why you do this work.]</p>
 </div>
-
-<!-- hero -->
-<section style="background: #FAF1DF">
-<div class="herowrap" style="max-width: 1240px; margin: 0 auto; padding: 170px 40px 120px; display: flex; flex-wrap: wrap; gap: 72px; align-items: center">
-<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
-<p style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #1E8FD5">About</p>
-<h1 class="cine-title" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 108px; line-height: 0.88; letter-spacing: -0.045em"><span class="w" style="--i: 0">[About</span> <span class="w" style="--i: 1">page</span> <span class="w" style="--i: 2">title]</span></h1>
-<p style="margin: 0; font-size: 21px; font-weight: 500; color: #4D4A3F; max-width: 540px">[An opening paragraph in your own voice: who you are and why you do this work.]</p>
+<div class="portrait reveal"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="20" r="3.5" fill="currentColor"/></svg><span>[Your portrait here]</span></div>
 </div>
-<div class="portrait" style="flex: 0 1 460px; min-width: 0; position: relative">
-<div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; color: #1E8FD5">
-<div class="ring" style="width: 640px; height: 640px"></div>
-<div class="ring" style="width: 640px; height: 640px; animation-delay: -3s"></div>
-<div class="ring" style="width: 640px; height: 640px; animation-delay: -6s"></div>
-</div>
-<div data-picture-slot style="position: relative; width: 100%; aspect-ratio: 4 / 5; background: #BFE6FA; border-radius: 220px 220px 36px 36px; display: flex; align-items: center; justify-content: center; color: #0A5C99; font-weight: 600">Portrait of Mona</div>
-<span class="bob tagL" style="--r: -6deg; position: absolute; left: -36px; bottom: 60px; background: #FFD66B; padding: 12px 20px; border-radius: 999px; font-weight: 700; box-shadow: 0 10px 30px rgba(10,61,98,0.15)">[Fun tag, e.g. sea lover]</span>
-<span class="bob tagR" style="--r: 5deg; position: absolute; right: -24px; top: 70px; background: #FFFFFF; padding: 12px 20px; border-radius: 999px; font-weight: 700; box-shadow: 0 10px 30px rgba(10,61,98,0.15); animation-delay: -2s">[Fun tag 2]</span>
+</section>
+<section class="sec" style="padding-top:0"><div class="wrap">
+<div class="head"><p class="eyebrow reveal">My story</p><h2 class="h2 reveal">So far, <em>in four moments</em></h2></div>
+<div class="timeline"><div class="reveal"><b>[Year]</b><h3 class="h3">[Milestone 1]</h3><p>[A line or two about this moment.]</p></div><div class="reveal"><b>[Year]</b><h3 class="h3">[Milestone 2]</h3><p>[A line or two about this moment.]</p></div><div class="reveal"><b>[Year]</b><h3 class="h3">[Milestone 3]</h3><p>[A line or two about this moment.]</p></div><div class="reveal"><b>[Year]</b><h3 class="h3">[Milestone 4]</h3><p>[A line or two about this moment.]</p></div></div>
+</div></section>
+<section class="sec sandband" style="background:var(--paper-2)"><div class="wave wave-top" style="--wc:var(--paper)" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w0" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg></div><div class="wrap">
+<div class="head"><p class="eyebrow reveal">What I believe</p><h2 class="h2 reveal">[Three beliefs that <em>guide my work</em>]</h2></div>
+<div class="grid3"><article class="card dark pop" style="--i:0" data-tilt><span class="n">01</span><h3 class="h3">[Belief one]</h3><p>[A short explanation.]</p></article><article class="card pop" style="--i:1" data-tilt><span class="n">02</span><h3 class="h3">[Belief two]</h3><p>[A short explanation.]</p></article><article class="card pop" style="--i:2" data-tilt><span class="n">03</span><h3 class="h3">[Belief three]</h3><p>[A short explanation.]</p></article></div>
+</div><div class="wave wave-bottom" style="--wc:var(--paper)" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w0" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg></div></section>
+<section class="sec"><div class="wrap">
+<div class="head"><p class="eyebrow reveal">Off the clock</p><h2 class="h2 reveal">A few things <em>not on any certificate</em></h2></div>
+<div class="fun"><div class="reveal"><span>Fun fact 1</span><p>[Something fun about you]</p></div><div class="reveal"><span>Fun fact 2</span><p>[Something fun about you]</p></div><div class="reveal"><span>Fun fact 3</span><p>[Something fun about you]</p></div><div class="reveal"><span>Fun fact 4</span><p>[Something fun about you]</p></div></div>
+</div></section>
+<section class="sec" style="padding-top:0"><div class="wrap">
+<div class="head"><p class="eyebrow reveal">Training</p><h2 class="h2 reveal">Training &amp; credentials</h2></div>
+<div class="chips-dark reveal"><span>[Certification 1]</span><span>[Certification 2]</span><span>[Certification 3]</span><span>[Membership / association]</span><span>[Languages you work in]</span></div>
+</div></section>
+<section class="sec" style="padding-top:0">
+<div class="wrap teaser">
+<div class="portrait reveal"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="1.5"/><circle cx="20" cy="20" r="3.5" fill="currentColor"/></svg><span>[Your portrait here]</span></div>
+<div style="display:flex;flex-direction:column;gap:26px">
+<p class="eyebrow reveal">Hi, I'm Mona</p>
+<h2 class="h2 reveal">[A short, warm line <em>about you</em>]</h2>
+<p class="lead reveal">[Two or three sentences introducing yourself.]</p>
+<a class="link reveal" href="about.html">More about me <span class="arr">→</span></a>
 </div>
 </div>
 </section>
-
-<!-- story timeline -->
-<section style="background: linear-gradient(180deg, #FAF1DF 0px, #FFFFFF 300px)">
-<div style="max-width: 1240px; margin: 0 auto; padding: 140px 40px; display: flex; flex-direction: column; gap: 56px">
-<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">My story, <span style="color: #1E8FD5">so far</span></h2>
-<div class="story" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; position: relative">
-<div style="display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; align-items: center; gap: 12px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 4px solid #1E8FD5; background: #FFFFFF; flex-shrink: 0"></span><span style="flex-grow: 1; height: 3px; background: #D6ECFA"></span></div>
-<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
-<h3 style="margin: 0; font-size: 21px; font-weight: 700">[Milestone 1]</h3>
-<p style="margin: 0; color: #5A6B74">[A line or two about this moment.]</p>
+</main>
+<footer class="footer" id="contact"><div class="bg"><video class="lazyv" muted loop playsinline preload="none" poster="https://images.unsplash.com/photo-1483709898067-9fd28d4da0c4?auto=format&fit=crop&w=1600&q=70" data-src="https://assets.mixkit.co/videos/2168/2168-720.mp4" aria-hidden="true"></video></div><div class="caustic" aria-hidden="true"></div><div class="wave wave-top" style="--wc:var(--paper)" aria-hidden="true"><svg class="w1" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w2" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg><svg class="w0" viewBox="0 0 2880 120" preserveAspectRatio="none"><path d="M0 50 C 240 90 480 10 720 50 C 960 90 1200 10 1440 50 C 1680 90 1920 10 2160 50 C 2400 90 2640 10 2880 50 L2880 120 L0 120Z"/></svg></div>
+<div class="wrap">
+<div class="f-hero">
+<p class="eyebrow light reveal">Begin</p>
+<h2 class="display reveal">[A closing line that invites people to <em>begin</em>]</h2>
+<p class="lead reveal">[One sentence inviting people to get in touch.]</p>
+<div class="f-ctas reveal"><a class="btn btn-light" href="https://wa.me/96179164249">Message on WhatsApp <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="personal-reset.html">[Book a session]</a></div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; align-items: center; gap: 12px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 4px solid #1E8FD5; background: #FFFFFF; flex-shrink: 0"></span><span style="flex-grow: 1; height: 3px; background: #D6ECFA"></span></div>
-<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
-<h3 style="margin: 0; font-size: 21px; font-weight: 700">[Milestone 2]</h3>
-<p style="margin: 0; color: #5A6B74">[A line or two about this moment.]</p>
+<div class="f-grid">
+<div class="f-card reveal">
+<div><span class="f-label">Write to Mona</span><a class="f-big" href="mailto:hello@monadtherapy.com">hello@monadtherapy.com</a></div>
+<div><span class="f-label">Call or WhatsApp</span><a class="f-big" href="tel:+96179164249">+961 79 16 42 49</a></div>
+<div><span class="f-label">Where</span><p>Awkar, Lebanon · Online worldwide</p></div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; align-items: center; gap: 12px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 4px solid #1E8FD5; background: #FFFFFF; flex-shrink: 0"></span><span style="flex-grow: 1; height: 3px; background: #D6ECFA"></span></div>
-<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
-<h3 style="margin: 0; font-size: 21px; font-weight: 700">[Milestone 3]</h3>
-<p style="margin: 0; color: #5A6B74">[A line or two about this moment.]</p>
+<nav class="f-col reveal" aria-label="Explore"><span class="f-label">Explore</span><a href="index.html#test">Take the test</a><a href="index.html#messages">Messages</a><a href="about.html">About Mona</a></nav>
+<nav class="f-col reveal" aria-label="Work with Mona"><span class="f-label">Work with Mona</span><a href="personal-reset.html">Personal Reset</a><a href="index.html#room">Monad Room</a><a href="companies.html">Companies</a><a href="universities.html">Universities</a></nav>
+<div class="f-col reveal"><span class="f-label">Follow</span><a class="f-ig" href="https://instagram.com/monadism"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@monadism</a><a class="totop" href="#">Back to top <span aria-hidden="true">↑</span></a></div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 14px">
-<div style="display: flex; align-items: center; gap: 12px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 4px solid #1E8FD5; background: #FFFFFF; flex-shrink: 0"></span><span style="flex-grow: 1; height: 3px; background: #D6ECFA"></span></div>
-<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
-<h3 style="margin: 0; font-size: 21px; font-weight: 700">[Milestone 4]</h3>
-<p style="margin: 0; color: #5A6B74">[A line or two about this moment.]</p>
+<div class="f-mark" aria-label="MONAD"><svg viewBox="0 0 418 74" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path pathLength="1" d="M62 2.5H3L39 37 3 71.5H62"/><circle pathLength="1" cx="131" cy="37" r="34.5"/><circle class="dot" cx="131" cy="37" r="7" fill="currentColor" stroke="none"/><path pathLength="1" d="M191 73V2.5L241 71.5V1"/><path pathLength="1" d="M266 71.5L303 2.5 341 71.5Z"/><path pathLength="1" d="M361 1V73M368 2.5H386A31 34.5 0 0 1 386 71.5H368"/></svg></div>
+<div class="fine"><span>© 2026 MONAD · Hypnotherapy &amp; RTT®</span><span>Sessions complement, and do not replace, medical or psychiatric care.</span></div>
 </div>
-</div>
-</div>
-</section>
-
-<!-- beliefs -->
-<section style="background: linear-gradient(180deg, #FFFFFF 0px, #8ECDF0 140px, #1E8FD5 320px); color: #FFFFFF">
-<div style="max-width: 1240px; margin: 0 auto; padding: 260px 40px 140px; display: flex; flex-direction: column; gap: 56px">
-<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">What I believe</h2>
-<div class="beliefs" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
-<div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 30px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 56px; line-height: 1; color: #FFE8A8">01</span>
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 30px; line-height: 1.1">[Belief title]</h3>
-<p style="margin: 0; font-weight: 500">[A short explanation of this belief.]</p>
-</div>
-<div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 30px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 56px; line-height: 1; color: #FFE8A8">02</span>
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 30px; line-height: 1.1">[Belief title]</h3>
-<p style="margin: 0; font-weight: 500">[A short explanation of this belief.]</p>
-</div>
-<div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 30px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 56px; line-height: 1; color: #FFE8A8">03</span>
-<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 30px; line-height: 1.1">[Belief title]</h3>
-<p style="margin: 0; font-weight: 500">[A short explanation of this belief.]</p>
-</div>
-</div>
-</div>
-</section>
-
-<!-- fun facts -->
-<section style="background: linear-gradient(180deg, #1E8FD5 0px, #8ECDF0 120px, #FAF1DF 340px)">
-<div style="max-width: 1240px; margin: 0 auto; padding: 140px 40px; display: flex; flex-direction: column; gap: 56px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
-<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">Off the clock</h2>
-<p style="margin: 0; color: #5A6B74; font-weight: 500; max-width: 340px">A few things about me that aren't on any certificate.</p>
-</div>
-<div class="facts" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
-<div class="lift reveal" style="background: #BFE6FA; border-radius: 8px; padding: 30px; min-height: 220px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 14px 34px rgba(154,119,64,0.18); transform: rotate(-2.5deg)">
-<span style="font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: .7">Fun fact 1</span>
-<p style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
-</div>
-<div class="lift reveal" style="background: #FFFFFF; border-radius: 8px; padding: 30px; min-height: 220px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 14px 34px rgba(154,119,64,0.18); transform: rotate(1.5deg)">
-<span style="font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: .7">Fun fact 2</span>
-<p style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
-</div>
-<div class="lift reveal" style="background: #FFD66B; border-radius: 8px; padding: 30px; min-height: 220px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 14px 34px rgba(154,119,64,0.18); transform: rotate(-1deg)">
-<span style="font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: .7">Fun fact 3</span>
-<p style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
-</div>
-<div class="lift reveal" style="background: #F2DDB4; border-radius: 8px; padding: 30px; min-height: 220px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 14px 34px rgba(154,119,64,0.18); transform: rotate(2.5deg)">
-<span style="font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: .7">Fun fact 4</span>
-<p style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
-</div>
-</div>
-</div>
-</section>
-
-<!-- credentials -->
-<section style="background: linear-gradient(180deg, #FAF1DF 0px, #FFFFFF 260px)">
-<div style="max-width: 1240px; margin: 0 auto; padding: 120px 40px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
-<h2 class="reveal" style="margin: 0; flex: 1 1 320px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 56px; line-height: 0.95; letter-spacing: -0.03em">Training &amp; credentials</h2>
-<div style="flex: 2 1 560px; display: flex; flex-wrap: wrap; gap: 12px">
-<span style="border: 2px solid #D6ECFA; padding: 12px 22px; border-radius: 999px; font-weight: 600">[Certification 1]</span>
-<span style="border: 2px solid #D6ECFA; padding: 12px 22px; border-radius: 999px; font-weight: 600">[Certification 2]</span>
-<span style="border: 2px solid #D6ECFA; padding: 12px 22px; border-radius: 999px; font-weight: 600">[Certification 3]</span>
-<span style="border: 2px solid #D6ECFA; padding: 12px 22px; border-radius: 999px; font-weight: 600">[Membership / association]</span>
-<span style="border: 2px solid #D6ECFA; padding: 12px 22px; border-radius: 999px; font-weight: 600">[Languages you work in]</span>
-</div>
-</div>
-</section>
-
-<!-- CTA -->
-<section id="book" style="background: linear-gradient(180deg, #FFFFFF 0px, #1E8FD5 220px, #0A3D62 520px); color: #FFFFFF">
-<div style="max-width: 1240px; margin: 0 auto; padding: 260px 40px 120px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 40px">
-<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 80px; line-height: 0.92; letter-spacing: -0.04em; max-width: 720px">[Closing line inviting people to reach out]</h2>
-<div style="display: flex; flex-direction: column; gap: 12px">
-<a href="#book" style="background: #FFFFFF; color: #0A3D62; text-decoration: none; padding: 18px 30px; border-radius: 999px; font-weight: 700; text-align: center">[Book button]</a>
-<a href="index.html#test" style="color: #FFFFFF; text-align: center; font-weight: 600">or take the 5-min test</a>
-</div>
-</div>
-</section>
-</div>
-
+</footer>
 <script src="main.js"></script>
 </body>
 </html>

@@ -1,44 +1,45 @@
 # MONAD website
 
-The MONAD website: Hypnotherapy & RTT® with Mona, in Beirut and online.
-It is a plain static site (HTML, CSS and a little JavaScript) with no build step,
-and it adapts to phones, iPads and desktops.
+Hypnotherapy & RTT® with Mona, in Beirut and online. A plain static site
+(HTML, CSS, a little JavaScript, no build step) that adapts to phone, iPad and desktop.
 
-## Files
-
-All files sit together in the main folder (no sub-folders needed).
+## Files (all in the main folder)
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Home page: beach hero, messages in a bottle, the 5-minute test, Monad Room, Personal Reset, companies & universities, contact |
+| `index.html` | Home: video opening, intro, messages in a bottle, the 5-minute test, Monad Room, Personal Reset, companies & universities, about Mona |
 | `about.html` | About Mona |
-| `personal-reset.html` | Personal Reset page |
+| `personal-reset.html` | Personal Reset |
 | `companies.html` | MONAD for companies |
 | `universities.html` | MONAD for universities |
-| `style.css` | Shared styles: menu, phone and iPad adjustments |
-| `main.js` | Menu, beach movement, bottle messages, the test, FAQs |
+| `style.css` | All the styling |
+| `main.js` | Menu, video fallback, bottle-message slider, the test, FAQs |
 | `render.yaml` | Settings for Render |
 
 ## Editing text
 
-All text in `[square brackets]` is a placeholder. Open the `.html` file in GitHub
-(pencil icon), replace the text, then click **Commit changes**. Render updates the
-live site by itself a minute later.
+Text in `[square brackets]` is a placeholder. On GitHub open the file, click the
+pencil, replace the text and click **Commit changes**. Render updates the site by itself.
 
-- **Testimonials (bottles):** edit the `MESSAGES` list at the top of `main.js`.
-- **Test questions:** in `index.html`, search for `[Question` and `[Answer`.
-- **Monad Room dates:** in `index.html`, search for `[MONTH]` and `[DD]`.
+- Test questions: in `index.html`, search for `[Question` and `[Answer`.
+- Monad Room dates: in `index.html`, search for `[DD]` and `[Month]`.
+- Your portrait: replace the `[Your portrait here]` box with `<img src="mona.jpg" alt="Mona">`
+  and upload `mona.jpg` to the repository.
+
+## Photos and video
+
+Free stock media, linked from their sites:
+- Opening video: Mixkit ("Beautiful aerial shot of beach shore", free Mixkit licence).
+- Photos: Unsplash (free Unsplash licence). Nature and sea scenes only, no people.
+
+To use your own, upload a file to the repository and replace the link in the HTML
+(for example `src="hero.mp4"`). Keeping files in the repository is also more reliable
+than linking to other sites.
 
 ## Deploying on Render
 
-1. On [render.com](https://render.com), click **New → Static Site** and connect this repository.
-2. Leave **Build Command** empty and set **Publish Directory** to `.`
-3. Click **Create Static Site**. The site goes live at a `….onrender.com` address.
-4. To use monadtherapy.com, open the site's **Settings → Custom Domains**, add the
-   domain, then update the DNS records at your domain provider as Render shows.
+New → Static Site → choose this repository. Build Command: leave empty.
+Publish Directory: `.` — then add monadtherapy.com under Settings → Custom Domains.
 
-## Still to connect
-
-- The **contact form** and **"Save my spot"** buttons need a form service (for
-  example Formspree or Tally) or a booking link, because a static site has no server.
-- The **[Book button]** links should point to the real booking page.
+## Beach videos
+Further down the pages, the photos are now looping beach videos from Mixkit (free Mixkit licence), loaded only when they scroll into view: 4119, 38948, 4999, 44496, 1086, 44498. Each one keeps the old photo as its still image while it loads.
