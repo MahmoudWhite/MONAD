@@ -672,3 +672,33 @@ video.lazyv.is-playing,.hero-media video.is-playing{opacity:1}
 .faq button:hover{color:var(--blue-ink);padding-left:8px}
 @media (prefers-reduced-motion: reduce){.step::after,.timeline>div::after{animation:none}}
 .vband .h2 em,.vcards .h2 em{color:#fff}
+
+/* ===== Boat: sits inside the bar from start to finish ===== */
+.pboat{transform:none!important;left:30px}
+@supports (animation-timeline: scroll()){@keyframes boatGo{from{left:30px}to{left:calc(100% - 56px)}}}
+
+/* ===== Hero titles: calmer size and contrast, like the preview ===== */
+.hero .display,.phero .display{font-size:clamp(42px,5.6vw,88px);line-height:1.02;letter-spacing:-.022em;font-optical-sizing:none;font-variation-settings:"opsz" 48}
+.footer .display{font-size:clamp(40px,5vw,80px);font-optical-sizing:none;font-variation-settings:"opsz" 48}
+
+/* ===== Buttons fill with water on hover ===== */
+.btn,.nav-cta{position:relative;overflow:hidden;isolation:isolate;transition:color .5s var(--ease),border-color .5s,transform .6s var(--ease)}
+.btn::before,.nav-cta::before{content:"";position:absolute;left:-10%;width:120%;top:0;height:calc(100% + 16px);z-index:-1;border-radius:0;
+  background:var(--fill,var(--blue-dark));
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7 Q30 0 60 7 T120 7 V14 H0Z'/%3E%3C/svg%3E") repeat-x 0 0/90px 14px,linear-gradient(#000,#000) no-repeat 0 13px/100% 100%;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 14' preserveAspectRatio='none'%3E%3Cpath d='M0 7 Q30 0 60 7 T120 7 V14 H0Z'/%3E%3C/svg%3E") repeat-x 0 0/90px 14px,linear-gradient(#000,#000) no-repeat 0 13px/100% 100%;
+  transform:translateY(105%);transition:transform .75s cubic-bezier(.3,.7,.2,1);animation:btnWave 1.6s linear infinite paused}
+.btn:hover::before,.nav-cta:hover::before,.btn:focus-visible::before{transform:translateY(-14px);animation-play-state:running}
+@keyframes btnWave{to{-webkit-mask-position:90px 0,0 13px;mask-position:90px 0,0 13px}}
+.btn-solid,.nav-cta{--fill:var(--blue-dark)}
+.btn-solid:hover,.nav-cta:hover{background:var(--blue)}
+.btn-light{--fill:var(--blue)}.btn-light:hover{color:#fff;background:#fff}
+.btn-ghost{--fill:#fff}.btn-ghost:hover{color:var(--blue-ink);border-color:#fff;background:transparent}
+.btn-line{--fill:var(--blue)}.btn-line:hover{color:#fff;border-color:var(--blue)}
+.btn:hover{transform:none}
+@media (prefers-reduced-motion: reduce){.btn::before,.nav-cta::before{animation:none}}
+/* ===== Match the preview ===== */
+.hero-in{padding-bottom:clamp(110px,15vh,170px)!important}
+.phero .hero-in{padding-bottom:clamp(100px,13vh,150px)!important}
+.grain{display:none!important}
+.quote .tag{display:none}
