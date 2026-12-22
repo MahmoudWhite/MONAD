@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='16' fill='none' stroke='%231E8FD5' stroke-width='4'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%231E8FD5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="style.css">
 <style>
 body{margin:0;background:#FFFFFF}
 a{color:#0A5C99}a:hover{color:#0A3D62}
@@ -95,9 +95,9 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div class="navLinks" style="display: flex; flex-wrap: nowrap; justify-content: center; gap: 0; font-weight: 600; font-size: 15px; min-width: 0">
 <a class="navlink" href="#test">Take the test <span style="background: #FFD66B; color: #0A3D62; font-size: 11px; padding: 2px 7px; border-radius: 999px; margin-left: 4px">5 min</span></a>
 <a class="navlink" href="#room">Monad Room</a>
-<a class="navlink" href="#reset">Personal Reset</a>
-<a class="navlink" href="#teams">Companies</a>
-<a class="navlink" href="#teams">Universities</a>
+<a class="navlink" href="personal-reset.html">Personal Reset</a>
+<a class="navlink" href="companies.html">Companies</a>
+<a class="navlink" href="universities.html">Universities</a>
 <a class="navlink" href="about.html">About</a>
 </div>
 <a class="navBook" href="#book" style="background: #1E8FD5; color: #FFFFFF; text-decoration: none; padding: 13px 22px; border-radius: 999px; font-weight: 700; font-size: 15px; white-space: nowrap; flex-shrink: 0">[Book button]</a>
@@ -107,9 +107,9 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div id="menuSheet" class="sheet" hidden>
 <a href="index.html#test">Take the test <span class="badge">5 min</span></a>
 <a href="index.html#room">Monad Room</a>
-<a href="index.html#reset">Personal Reset</a>
-<a href="index.html#teams">Companies</a>
-<a href="index.html#teams">Universities</a>
+<a href="personal-reset.html">Personal Reset</a>
+<a href="companies.html">Companies</a>
+<a href="universities.html">Universities</a>
 <a href="about.html">About</a>
 <a class="sheetCta" href="#book">[Book button]</a>
 </div>
@@ -375,7 +375,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
 <a href="#book" style="background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 18px 30px; border-radius: 999px; font-weight: 700">[Book your reset]</a>
-<span style="font-weight: 600; color: #4D4A3F">[Length] · Online or in person · [Price]</span>
+<a href="personal-reset.html" style="color: #0A3D62; font-weight: 700">More about Personal Reset →</a>
 </div>
 </div>
 </div>
@@ -393,7 +393,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">[Title for teams &amp; companies]</h3>
 <p style="margin: 0; font-size: 18px; font-weight: 500">[What you offer companies and why it matters.]</p>
 <p style="margin: 0; font-weight: 600">• [Offer one] &nbsp; • [Offer two] &nbsp; • [Offer three]</p>
-<a href="#book" style="align-self: flex-start; margin-top: 8px; background: #FFFFFF; color: #0A3D62; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">[Bring MONAD to your team]</a>
+<a href="companies.html" style="align-self: flex-start; margin-top: 8px; background: #FFFFFF; color: #0A3D62; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">[Bring MONAD to your team]</a>
 </article>
 <article class="lift reveal" style="background: #F2DDB4; color: #0A3D62; border-radius: 36px; padding: 48px; display: flex; flex-direction: column; gap: 18px; transform: rotate(0.6deg)">
 <div style="width: 72px; height: 72px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0A3D62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5Z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6"></path></svg></div>
@@ -401,7 +401,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">[Title for universities &amp; students]</h3>
 <p style="margin: 0; font-size: 18px; font-weight: 500">[What you offer students and universities.]</p>
 <p style="margin: 0; font-weight: 600">• [Offer one] &nbsp; • [Offer two] &nbsp; • [Offer three]</p>
-<a href="#book" style="align-self: flex-start; margin-top: 8px; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">[Bring MONAD to campus]</a>
+<a href="universities.html" style="align-self: flex-start; margin-top: 8px; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">[Bring MONAD to campus]</a>
 </article>
 </div>
 </div>
@@ -433,7 +433,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 </div>
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; font-weight: 600; font-size: 15px; border-top: 1px solid rgba(255,255,255,0.35); padding-top: 28px">
 <span>+961 79 16 42 49 · Awkar, Lebanon · Online worldwide</span>
-<span class="footLinks" style="display: flex; gap: 22px"><a href="#test" style="color: #FFFFFF">Test</a><a href="#room" style="color: #FFFFFF">Monad Room</a><a href="#reset" style="color: #FFFFFF">Personal Reset</a><a href="about.html" style="color: #FFFFFF">About</a><a href="https://instagram.com/monadism" style="color: #FFFFFF">Instagram</a></span>
+<span class="footLinks" style="display: flex; gap: 22px"><a href="#test" style="color: #FFFFFF">Test</a><a href="#room" style="color: #FFFFFF">Monad Room</a><a href="personal-reset.html" style="color: #FFFFFF">Personal Reset</a><a href="about.html" style="color: #FFFFFF">About</a><a href="https://instagram.com/monadism" style="color: #FFFFFF">Instagram</a></span>
 </div>
 <svg aria-hidden="true" width="100%" viewBox="0 0 418 74" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="2.4" style="display: block"><path d="M62 2.5H3L39 37 3 71.5H62"></path><circle cx="131" cy="37" r="34.5"></circle><circle cx="131" cy="37" r="5.5" fill="#FFFFFF" fill-opacity=".22" stroke="none"></circle><path d="M191 73V2.5L241 71.5V1"></path><path d="M266 71.5L303 2.5 341 71.5Z"></path><path d="M361 1V73M368 2.5H386A31 34.5 0 0 1 386 71.5H368"></path></svg>
 <p style="margin: 0; font-size: 13px; opacity: .85">Sessions complement, and do not replace, medical or psychiatric care. · <a href="#hero" style="color: #FFFFFF">Privacy</a> · <a href="#hero" style="color: #FFFFFF">Terms</a></p>
@@ -441,6 +441,6 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 </footer>
 </div>
 
-<script src="js/main.js"></script>
+<script src="main.js"></script>
 </body>
 </html>

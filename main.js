@@ -91,4 +91,14 @@
     a.addEventListener('click', function () { step += 1; renderTest(); });
   });
   renderTest();
+
+  // ---------- FAQ (new pages) ----------
+  document.querySelectorAll('.faq button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var open = b.getAttribute('aria-expanded') === 'true';
+      b.setAttribute('aria-expanded', String(!open));
+      var panel = document.getElementById(b.getAttribute('aria-controls'));
+      if (panel) panel.hidden = open;
+    });
+  });
 })();
