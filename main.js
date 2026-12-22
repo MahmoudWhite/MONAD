@@ -236,4 +236,28 @@
       b.addEventListener('mouseleave', function () { b.style.transform = ''; });
     });
   }
+
+  // ================= SPEED =================
+  // Boat + line fallback for browsers without scroll-linked CSS: one value drives both
+  if (!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()'))) {
+    var root = document.documentElement, pt = false;
+    var setP = function () {
+      var max = root.scrollHeight - innerHeight;
+      root.style.setProperty('--p', max > 0 ? Math.min(1, Math.max(0, scrollY / max)).toFixed(4) : 0);
+      pt = false;
+    };
+    addEventListener('scroll', function () { if (!pt) { pt = true; requestAnimationFrame(setP); } }, { passive: true });
+    addEventListener('resize', setP); setP();
+  }
+  // Pause every animation in sections that are off screen
+  if ('IntersectionObserver' in window) {
+    var off = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target.classList.toggle('is-off', !e.isIntersecting); });
+    }, { rootMargin: '250px 0px' });
+    document.querySelectorAll('main > section, .marquee, .footer').forEach(function (el) { off.observe(el); });
+  }
+  // Phones get the lighter video files
+  if (innerWidth < 760) {
+    document.querySelectorAll('video.lazyv').forEach(function (v) { if (v.dataset.src) v.dataset.src = v.dataset.src.replace('-720.mp4', '-360.mp4'); });
+  }
 })();

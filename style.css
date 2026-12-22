@@ -702,3 +702,35 @@ video.lazyv.is-playing,.hero-media video.is-playing{opacity:1}
 .phero .hero-in{padding-bottom:clamp(100px,13vh,150px)!important}
 .grain{display:none!important}
 .quote .tag{display:none}
+
+/* ===== Boat + progress line: one track, perfectly in sync ===== */
+.progress{left:44px!important;right:44px!important;width:auto;transform-origin:0 50%;transform:scaleX(var(--p,0));animation:none!important}
+.pboat-track{position:absolute;left:44px;right:44px;bottom:1px;height:0;pointer-events:none;transform:translateX(calc(var(--p,0) * 100%));will-change:transform}
+.pboat{position:absolute!important;left:-11px!important;bottom:0;width:22px;transform:none!important;animation:none!important;color:var(--blue)}
+@supports (animation-timeline: scroll()){
+  .progress{animation:pGrow linear both!important;animation-timeline:scroll(root)!important}
+  .pboat-track{animation:pMove linear both;animation-timeline:scroll(root)}
+  @keyframes pGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @keyframes pMove{from{transform:translateX(0)}to{transform:translateX(100%)}}
+}
+
+/* ===== No visible scrollbar (the boat shows progress) ===== */
+html{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* ===== Speed: lighter effects, nothing busy off screen ===== */
+.wave .w1 path,.wave .w2 path{animation:none!important}          /* no per-frame path repaint */
+.caustic{display:none!important}
+.test-card{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(251,244,230,.97)}
+.f-card,.vcards .card{-webkit-backdrop-filter:none;backdrop-filter:none}
+.f-card{background:rgba(255,255,255,.12)}
+.vcards .card{background:rgba(10,60,90,.35)}
+.nav{-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.wave svg,.ripples i,.sbottle,.marquee-track,.hero-media video{will-change:transform}
+.wavy{animation-duration:14s}
+.is-off,.is-off *{animation-play-state:paused!important}
+@media (max-width:900px),(hover:none){
+  .wavy{animation:none}
+  .wave .w1{display:none}
+  .ripples i:nth-child(3){display:none}
+}
