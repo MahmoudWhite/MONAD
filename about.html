@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1E8FD5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='16' fill='none' stroke='%231E8FD5' stroke-width='4'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%231E8FD5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
 body{margin:0;background:#FFFFFF}
@@ -53,8 +53,57 @@ section>div[style*="padding: 260px 40px"]{padding:240px 40px 100px!important}
 .facts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important}.facts>div{transform:none!important}
 }
 </style>
+<style id="cine">
+/* ---------- Cinematic layer ---------- */
+body{font-size:18px}
+h1,h2,.h2{font-weight:400!important;letter-spacing:-0.025em!important}
+h3{font-weight:500!important}
+h1 em,h2 em,.h2 em,h2 span[style*="color"]{font-style:italic}
+/* letterbox opening (first visit per session) */
+.letterbox i{position:fixed;left:0;right:0;height:12vh;background:#05111A;z-index:300;pointer-events:none}
+.letterbox i:first-child{top:0;animation:lbTop 1.8s cubic-bezier(.75,0,.2,1) .4s both}
+.letterbox i:last-child{bottom:0;animation:lbBot 1.8s cubic-bezier(.75,0,.2,1) .4s both}
+@keyframes lbTop{to{transform:translateY(-100%)}}@keyframes lbBot{to{transform:translateY(100%)}}
+.lb-seen .letterbox{display:none}
+/* film grain */
+.grain{position:fixed;inset:-60%;z-index:250;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.4s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+/* title: words emerge from blur */
+.cine-title .w{display:inline-block;animation:wordIn 1.6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 120ms + var(--d, 1.2s))}
+@keyframes wordIn{from{opacity:0;filter:blur(16px);transform:translateY(30px)}}
+.cine-late{animation:fadeUp 1.6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d, 2s)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}}
+.lb-seen .cine-title .w{--d:.2s}.lb-seen .cine-late{--d:.9s}
+/* slow camera drift + light on water */
+.camera{animation:camera 26s ease-in-out infinite alternate;transform-origin:50% 30%}
+@keyframes camera{from{transform:scale(1)}to{transform:scale(1.08) translateY(-12px)}}
+.caustics{position:absolute;left:0;right:0;top:0;pointer-events:none;mix-blend-mode:screen;opacity:.55;
+ background:radial-gradient(ellipse 22% 12% at 20% 30%,rgba(255,255,255,.22),transparent 70%),radial-gradient(ellipse 18% 10% at 70% 22%,rgba(255,255,255,.18),transparent 70%),radial-gradient(ellipse 26% 14% at 45% 60%,rgba(255,255,255,.14),transparent 70%),radial-gradient(ellipse 16% 9% at 85% 70%,rgba(255,255,255,.16),transparent 70%);
+ animation:caustic 16s ease-in-out infinite alternate}
+@keyframes caustic{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-3%,2%) scale(1.08)}100%{transform:translate(2%,-2%) scale(1.02)}}
+.glint{position:absolute;width:4px;height:4px;border-radius:50%;background:#FFFFFF;box-shadow:0 0 12px 4px rgba(255,255,255,.7);opacity:0;animation:glint 5s ease-in-out infinite;pointer-events:none}
+@keyframes glint{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,transparent 52%,rgba(5,17,26,.38) 100%)}
+/* softer, slower scroll reveals */
+@keyframes rise{from{opacity:0;transform:translateY(48px);filter:blur(8px)}}
+.reveal{animation-range:entry 0% cover 42%!important}
+/* full-screen title card between scenes */
+.chapter{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:120px 40px;text-align:center;background:linear-gradient(180deg,#F2DDB4 0%,#FAF1DF 35%)}
+.chapter .line{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:300;font-size:clamp(44px,7vw,116px);line-height:1.02;letter-spacing:-0.03em;color:#0A3D62;max-width:1100px}
+.chapter .line em{color:#1E8FD5}
+.chapter .small{margin:0;font-size:14px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#1E8FD5}
+@supports (animation-timeline: view()){
+.chapter .line{animation:chapterIn linear both;animation-timeline:view();animation-range:cover 5% cover 95%}
+@keyframes chapterIn{0%{opacity:0;filter:blur(18px);transform:scale(.9)}38%,62%{opacity:1;filter:blur(0);transform:scale(1)}100%{opacity:0;filter:blur(10px);transform:scale(1.06)}}
+}
+@media (max-width:640px){body{font-size:17px}.letterbox i{height:9vh}.chapter{min-height:80vh;padding:90px 22px}}
+@media (prefers-reduced-motion:reduce){.letterbox,.grain{display:none}}
+</style>
+<script>try{if(sessionStorage.getItem('monad-lb'))document.documentElement.classList.add('lb-seen');sessionStorage.setItem('monad-lb','1')}catch(e){}</script>
 </head>
 <body>
+<div class="letterbox" aria-hidden="true"><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
 <div style="font-family: Urbanist, system-ui, sans-serif; color: #0A3D62; background: #FFFFFF; font-size: 17px; line-height: 1.6; overflow: clip">
 
 <!-- nav -->
@@ -89,7 +138,7 @@ section>div[style*="padding: 260px 40px"]{padding:240px 40px 100px!important}
 <div class="herowrap" style="max-width: 1240px; margin: 0 auto; padding: 170px 40px 120px; display: flex; flex-wrap: wrap; gap: 72px; align-items: center">
 <div style="flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
 <p style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #1E8FD5">About</p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 108px; line-height: 0.88; letter-spacing: -0.045em">[About page title]</h1>
+<h1 class="cine-title" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 108px; line-height: 0.88; letter-spacing: -0.045em"><span class="w" style="--i: 0">[About</span> <span class="w" style="--i: 1">page</span> <span class="w" style="--i: 2">title]</span></h1>
 <p style="margin: 0; font-size: 21px; font-weight: 500; color: #4D4A3F; max-width: 540px">[An opening paragraph in your own voice: who you are and why you do this work.]</p>
 </div>
 <div class="portrait" style="flex: 0 1 460px; min-width: 0; position: relative">
@@ -108,29 +157,29 @@ section>div[style*="padding: 260px 40px"]{padding:240px 40px 100px!important}
 <!-- story timeline -->
 <section style="background: linear-gradient(180deg, #FAF1DF 0px, #FFFFFF 300px)">
 <div style="max-width: 1240px; margin: 0 auto; padding: 140px 40px; display: flex; flex-direction: column; gap: 56px">
-<h2 class="reveal" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">My story, <span style="color: #1E8FD5">so far</span></h2>
+<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">My story, <span style="color: #1E8FD5">so far</span></h2>
 <div class="story" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; position: relative">
 <div style="display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: center; gap: 12px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 4px solid #1E8FD5; background: #FFFFFF; flex-shrink: 0"></span><span style="flex-grow: 1; height: 3px; background: #D6ECFA"></span></div>
-<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
+<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
 <h3 style="margin: 0; font-size: 21px; font-weight: 700">[Milestone 1]</h3>
 <p style="margin: 0; color: #5A6B74">[A line or two about this moment.]</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: center; gap: 12px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 4px solid #1E8FD5; background: #FFFFFF; flex-shrink: 0"></span><span style="flex-grow: 1; height: 3px; background: #D6ECFA"></span></div>
-<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
+<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
 <h3 style="margin: 0; font-size: 21px; font-weight: 700">[Milestone 2]</h3>
 <p style="margin: 0; color: #5A6B74">[A line or two about this moment.]</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: center; gap: 12px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 4px solid #1E8FD5; background: #FFFFFF; flex-shrink: 0"></span><span style="flex-grow: 1; height: 3px; background: #D6ECFA"></span></div>
-<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
+<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
 <h3 style="margin: 0; font-size: 21px; font-weight: 700">[Milestone 3]</h3>
 <p style="margin: 0; color: #5A6B74">[A line or two about this moment.]</p>
 </div>
 <div style="display: flex; flex-direction: column; gap: 14px">
 <div style="display: flex; align-items: center; gap: 12px"><span style="width: 22px; height: 22px; border-radius: 50%; border: 4px solid #1E8FD5; background: #FFFFFF; flex-shrink: 0"></span><span style="flex-grow: 1; height: 3px; background: #D6ECFA"></span></div>
-<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
+<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 40px; color: #1E8FD5">[Year]</span>
 <h3 style="margin: 0; font-size: 21px; font-weight: 700">[Milestone 4]</h3>
 <p style="margin: 0; color: #5A6B74">[A line or two about this moment.]</p>
 </div>
@@ -141,21 +190,21 @@ section>div[style*="padding: 260px 40px"]{padding:240px 40px 100px!important}
 <!-- beliefs -->
 <section style="background: linear-gradient(180deg, #FFFFFF 0px, #8ECDF0 140px, #1E8FD5 320px); color: #FFFFFF">
 <div style="max-width: 1240px; margin: 0 auto; padding: 260px 40px 140px; display: flex; flex-direction: column; gap: 56px">
-<h2 class="reveal" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">What I believe</h2>
+<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">What I believe</h2>
 <div class="beliefs" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
 <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 30px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 56px; line-height: 1; color: #FFE8A8">01</span>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 30px; line-height: 1.1">[Belief title]</h3>
+<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 56px; line-height: 1; color: #FFE8A8">01</span>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 30px; line-height: 1.1">[Belief title]</h3>
 <p style="margin: 0; font-weight: 500">[A short explanation of this belief.]</p>
 </div>
 <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 30px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 56px; line-height: 1; color: #FFE8A8">02</span>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 30px; line-height: 1.1">[Belief title]</h3>
+<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 56px; line-height: 1; color: #FFE8A8">02</span>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 30px; line-height: 1.1">[Belief title]</h3>
 <p style="margin: 0; font-weight: 500">[A short explanation of this belief.]</p>
 </div>
 <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); border-radius: 30px; padding: 36px; display: flex; flex-direction: column; gap: 14px">
-<span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 56px; line-height: 1; color: #FFE8A8">03</span>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 30px; line-height: 1.1">[Belief title]</h3>
+<span style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 56px; line-height: 1; color: #FFE8A8">03</span>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 30px; line-height: 1.1">[Belief title]</h3>
 <p style="margin: 0; font-weight: 500">[A short explanation of this belief.]</p>
 </div>
 </div>
@@ -166,25 +215,25 @@ section>div[style*="padding: 260px 40px"]{padding:240px 40px 100px!important}
 <section style="background: linear-gradient(180deg, #1E8FD5 0px, #8ECDF0 120px, #FAF1DF 340px)">
 <div style="max-width: 1240px; margin: 0 auto; padding: 140px 40px; display: flex; flex-direction: column; gap: 56px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
-<h2 class="reveal" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">Off the clock</h2>
+<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">Off the clock</h2>
 <p style="margin: 0; color: #5A6B74; font-weight: 500; max-width: 340px">A few things about me that aren't on any certificate.</p>
 </div>
 <div class="facts" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px">
 <div class="lift reveal" style="background: #BFE6FA; border-radius: 8px; padding: 30px; min-height: 220px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 14px 34px rgba(154,119,64,0.18); transform: rotate(-2.5deg)">
 <span style="font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: .7">Fun fact 1</span>
-<p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
+<p style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
 </div>
 <div class="lift reveal" style="background: #FFFFFF; border-radius: 8px; padding: 30px; min-height: 220px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 14px 34px rgba(154,119,64,0.18); transform: rotate(1.5deg)">
 <span style="font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: .7">Fun fact 2</span>
-<p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
+<p style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
 </div>
 <div class="lift reveal" style="background: #FFD66B; border-radius: 8px; padding: 30px; min-height: 220px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 14px 34px rgba(154,119,64,0.18); transform: rotate(-1deg)">
 <span style="font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: .7">Fun fact 3</span>
-<p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
+<p style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
 </div>
 <div class="lift reveal" style="background: #F2DDB4; border-radius: 8px; padding: 30px; min-height: 220px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 14px 34px rgba(154,119,64,0.18); transform: rotate(2.5deg)">
 <span style="font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; opacity: .7">Fun fact 4</span>
-<p style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
+<p style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 26px; line-height: 1.15; font-weight: 600">[Something fun about you]</p>
 </div>
 </div>
 </div>
@@ -193,7 +242,7 @@ section>div[style*="padding: 260px 40px"]{padding:240px 40px 100px!important}
 <!-- credentials -->
 <section style="background: linear-gradient(180deg, #FAF1DF 0px, #FFFFFF 260px)">
 <div style="max-width: 1240px; margin: 0 auto; padding: 120px 40px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
-<h2 class="reveal" style="margin: 0; flex: 1 1 320px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 56px; line-height: 0.95; letter-spacing: -0.03em">Training &amp; credentials</h2>
+<h2 class="reveal" style="margin: 0; flex: 1 1 320px; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 56px; line-height: 0.95; letter-spacing: -0.03em">Training &amp; credentials</h2>
 <div style="flex: 2 1 560px; display: flex; flex-wrap: wrap; gap: 12px">
 <span style="border: 2px solid #D6ECFA; padding: 12px 22px; border-radius: 999px; font-weight: 600">[Certification 1]</span>
 <span style="border: 2px solid #D6ECFA; padding: 12px 22px; border-radius: 999px; font-weight: 600">[Certification 2]</span>
@@ -207,7 +256,7 @@ section>div[style*="padding: 260px 40px"]{padding:240px 40px 100px!important}
 <!-- CTA -->
 <section id="book" style="background: linear-gradient(180deg, #FFFFFF 0px, #1E8FD5 220px, #0A3D62 520px); color: #FFFFFF">
 <div style="max-width: 1240px; margin: 0 auto; padding: 260px 40px 120px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 40px">
-<h2 class="reveal" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 80px; line-height: 0.92; letter-spacing: -0.04em; max-width: 720px">[Closing line inviting people to reach out]</h2>
+<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 80px; line-height: 0.92; letter-spacing: -0.04em; max-width: 720px">[Closing line inviting people to reach out]</h2>
 <div style="display: flex; flex-direction: column; gap: 12px">
 <a href="#book" style="background: #FFFFFF; color: #0A3D62; text-decoration: none; padding: 18px 30px; border-radius: 999px; font-weight: 700; text-align: center">[Book button]</a>
 <a href="index.html#test" style="color: #FFFFFF; text-align: center; font-weight: 600">or take the 5-min test</a>

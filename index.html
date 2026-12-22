@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#1E8FD5">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='16' fill='none' stroke='%231E8FD5' stroke-width='4'/%3E%3Ccircle cx='20' cy='20' r='5' fill='%231E8FD5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
 body{margin:0;background:#FFFFFF}
@@ -82,8 +82,57 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 .pBuoy{right:8%!important;top:470px!important}
 }
 </style>
+<style id="cine">
+/* ---------- Cinematic layer ---------- */
+body{font-size:18px}
+h1,h2,.h2{font-weight:400!important;letter-spacing:-0.025em!important}
+h3{font-weight:500!important}
+h1 em,h2 em,.h2 em,h2 span[style*="color"]{font-style:italic}
+/* letterbox opening (first visit per session) */
+.letterbox i{position:fixed;left:0;right:0;height:12vh;background:#05111A;z-index:300;pointer-events:none}
+.letterbox i:first-child{top:0;animation:lbTop 1.8s cubic-bezier(.75,0,.2,1) .4s both}
+.letterbox i:last-child{bottom:0;animation:lbBot 1.8s cubic-bezier(.75,0,.2,1) .4s both}
+@keyframes lbTop{to{transform:translateY(-100%)}}@keyframes lbBot{to{transform:translateY(100%)}}
+.lb-seen .letterbox{display:none}
+/* film grain */
+.grain{position:fixed;inset:-60%;z-index:250;pointer-events:none;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1.4s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+/* title: words emerge from blur */
+.cine-title .w{display:inline-block;animation:wordIn 1.6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 120ms + var(--d, 1.2s))}
+@keyframes wordIn{from{opacity:0;filter:blur(16px);transform:translateY(30px)}}
+.cine-late{animation:fadeUp 1.6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d, 2s)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}}
+.lb-seen .cine-title .w{--d:.2s}.lb-seen .cine-late{--d:.9s}
+/* slow camera drift + light on water */
+.camera{animation:camera 26s ease-in-out infinite alternate;transform-origin:50% 30%}
+@keyframes camera{from{transform:scale(1)}to{transform:scale(1.08) translateY(-12px)}}
+.caustics{position:absolute;left:0;right:0;top:0;pointer-events:none;mix-blend-mode:screen;opacity:.55;
+ background:radial-gradient(ellipse 22% 12% at 20% 30%,rgba(255,255,255,.22),transparent 70%),radial-gradient(ellipse 18% 10% at 70% 22%,rgba(255,255,255,.18),transparent 70%),radial-gradient(ellipse 26% 14% at 45% 60%,rgba(255,255,255,.14),transparent 70%),radial-gradient(ellipse 16% 9% at 85% 70%,rgba(255,255,255,.16),transparent 70%);
+ animation:caustic 16s ease-in-out infinite alternate}
+@keyframes caustic{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-3%,2%) scale(1.08)}100%{transform:translate(2%,-2%) scale(1.02)}}
+.glint{position:absolute;width:4px;height:4px;border-radius:50%;background:#FFFFFF;box-shadow:0 0 12px 4px rgba(255,255,255,.7);opacity:0;animation:glint 5s ease-in-out infinite;pointer-events:none}
+@keyframes glint{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,transparent 52%,rgba(5,17,26,.38) 100%)}
+/* softer, slower scroll reveals */
+@keyframes rise{from{opacity:0;transform:translateY(48px);filter:blur(8px)}}
+.reveal{animation-range:entry 0% cover 42%!important}
+/* full-screen title card between scenes */
+.chapter{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:120px 40px;text-align:center;background:linear-gradient(180deg,#F2DDB4 0%,#FAF1DF 35%)}
+.chapter .line{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:300;font-size:clamp(44px,7vw,116px);line-height:1.02;letter-spacing:-0.03em;color:#0A3D62;max-width:1100px}
+.chapter .line em{color:#1E8FD5}
+.chapter .small{margin:0;font-size:14px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#1E8FD5}
+@supports (animation-timeline: view()){
+.chapter .line{animation:chapterIn linear both;animation-timeline:view();animation-range:cover 5% cover 95%}
+@keyframes chapterIn{0%{opacity:0;filter:blur(18px);transform:scale(.9)}38%,62%{opacity:1;filter:blur(0);transform:scale(1)}100%{opacity:0;filter:blur(10px);transform:scale(1.06)}}
+}
+@media (max-width:640px){body{font-size:17px}.letterbox i{height:9vh}.chapter{min-height:80vh;padding:90px 22px}}
+@media (prefers-reduced-motion:reduce){.letterbox,.grain{display:none}}
+</style>
+<script>try{if(sessionStorage.getItem('monad-lb'))document.documentElement.classList.add('lb-seen');sessionStorage.setItem('monad-lb','1')}catch(e){}</script>
 </head>
 <body>
+<div class="letterbox" aria-hidden="true"><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
 <div style="font-family: Urbanist, system-ui, sans-serif; color: #0A3D62; background: #FFFFFF; font-size: 17px; line-height: 1.6; overflow: clip">
 
 <!-- nav: sticky glass pill -->
@@ -118,26 +167,29 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <section id="hero" class="hero" style="position: relative; height: 980px; overflow: hidden; background-color: #F2DDB4; background-image: radial-gradient(#E4C68E 1.2px, transparent 1.4px), radial-gradient(#FBEBCB 1px, transparent 1.2px); background-size: 22px 22px, 31px 31px; background-position: 0 0, 11px 7px">
 
 <!-- sea (ends above the lowest wave so the shoreline is always the moving wave) -->
-<div aria-hidden="true" class="sea" style="position: absolute; left: 0; right: 0; top: 0; height: 560px; background: linear-gradient(180deg, #0B63A3 0%, #1478BD 38%, #1E8FD5 74%, #3FA4E0 100%)"></div>
+<div aria-hidden="true" class="sea camera" style="position: absolute; left: 0; right: 0; top: 0; height: 560px; background: linear-gradient(180deg, #0B63A3 0%, #1478BD 38%, #1E8FD5 74%, #3FA4E0 100%)"></div>
+<div aria-hidden="true" class="caustics" style="height: 560px"></div>
+<div aria-hidden="true" style="position: absolute; inset: 0 0 auto 0; height: 560px; pointer-events: none"><span class="glint" style="left: 14%; top: 120px; animation-delay: 0s"></span><span class="glint" style="left: 31%; top: 260px; animation-delay: 1.6s"></span><span class="glint" style="left: 48%; top: 90px; animation-delay: 3.1s"></span><span class="glint" style="left: 63%; top: 330px; animation-delay: 0.8s"></span><span class="glint" style="left: 77%; top: 180px; animation-delay: 2.4s"></span><span class="glint" style="left: 88%; top: 400px; animation-delay: 4.0s"></span><span class="glint" style="left: 22%; top: 440px; animation-delay: 3.6s"></span><span class="glint" style="left: 56%; top: 470px; animation-delay: 1.2s"></span></div>
+
 <!-- wet sand the water leaves behind -->
 <div aria-hidden="true" class="wet" style="position: absolute; left: 0; right: 0; top: 580px; height: 190px; background: linear-gradient(180deg, #CFAE74 0%, #DDBF88 45%, rgba(242,221,180,0) 100%)"></div>
 
 <!-- wave 1: the deep water edge -->
 <div aria-hidden="true" class="wA" style="position: absolute; left: 0; right: 0; top: 530px; height: 130px; transform: translate(calc(var(--mx, 0) * 6px), calc(var(--my, 0) * 3px))">
-<div class="wash" style="position: absolute; inset: 0; animation-duration: 8s">
-<svg class="drift" style="animation-duration: 28s; height: 130px" viewBox="0 0 2880 130" preserveAspectRatio="none"><defs><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FA4E0" stop-opacity="0"></stop><stop offset=".3" stop-color="#3FA4E0"></stop></linearGradient></defs><path d="M0 72 Q180 102 360 72 T720 72 T1080 72 T1440 72 T1800 72 T2160 72 T2520 72 T2880 72 V0 H0 Z" fill="url(#wa)"></path><path d="M0 72 Q180 102 360 72 T720 72 T1080 72 T1440 72 T1800 72 T2160 72 T2520 72 T2880 72" fill="none" stroke="#BFE6FA" stroke-width="4"></path></svg>
+<div class="wash" style="position: absolute; inset: 0; animation-duration: 11s">
+<svg class="drift" style="animation-duration: 42s; height: 130px" viewBox="0 0 2880 130" preserveAspectRatio="none"><defs><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FA4E0" stop-opacity="0"></stop><stop offset=".3" stop-color="#3FA4E0"></stop></linearGradient></defs><path d="M0 72 Q180 102 360 72 T720 72 T1080 72 T1440 72 T1800 72 T2160 72 T2520 72 T2880 72 V0 H0 Z" fill="url(#wa)"></path><path d="M0 72 Q180 102 360 72 T720 72 T1080 72 T1440 72 T1800 72 T2160 72 T2520 72 T2880 72" fill="none" stroke="#BFE6FA" stroke-width="4"></path></svg>
 </div>
 </div>
 <!-- wave 2: shallow water washing onto the sand -->
 <div aria-hidden="true" class="wB" style="position: absolute; left: 0; right: 0; top: 572px; height: 130px; transform: translate(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * 5px))">
-<div class="wash" style="position: absolute; inset: 0; animation-duration: 8s; animation-delay: -1.4s">
-<svg class="drift" style="animation-duration: 17s; height: 130px; animation-direction: reverse" viewBox="0 0 2880 130" preserveAspectRatio="none"><defs><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FA4E0" stop-opacity="0"></stop><stop offset=".45" stop-color="#5DB8EA" stop-opacity=".85"></stop><stop offset="1" stop-color="#9ED9F6" stop-opacity=".9"></stop></linearGradient></defs><path d="M0 72 Q120 94 240 72 T480 72 T720 72 T960 72 T1200 72 T1440 72 T1680 72 T1920 72 T2160 72 T2400 72 T2640 72 T2880 72 V0 H0 Z" fill="url(#wb)"></path><path d="M0 72 Q120 94 240 72 T480 72 T720 72 T960 72 T1200 72 T1440 72 T1680 72 T1920 72 T2160 72 T2400 72 T2640 72 T2880 72" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 15"></path><path d="M0 72 Q120 94 240 72 T480 72 T720 72 T960 72 T1200 72 T1440 72 T1680 72 T1920 72 T2160 72 T2400 72 T2640 72 T2880 72" fill="none" stroke="#FFFFFF" stroke-width="4"></path></svg>
+<div class="wash" style="position: absolute; inset: 0; animation-duration: 11s; animation-delay: -1.4s">
+<svg class="drift" style="animation-duration: 26s; height: 130px; animation-direction: reverse" viewBox="0 0 2880 130" preserveAspectRatio="none"><defs><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FA4E0" stop-opacity="0"></stop><stop offset=".45" stop-color="#5DB8EA" stop-opacity=".85"></stop><stop offset="1" stop-color="#9ED9F6" stop-opacity=".9"></stop></linearGradient></defs><path d="M0 72 Q120 94 240 72 T480 72 T720 72 T960 72 T1200 72 T1440 72 T1680 72 T1920 72 T2160 72 T2400 72 T2640 72 T2880 72 V0 H0 Z" fill="url(#wb)"></path><path d="M0 72 Q120 94 240 72 T480 72 T720 72 T960 72 T1200 72 T1440 72 T1680 72 T1920 72 T2160 72 T2400 72 T2640 72 T2880 72" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 15"></path><path d="M0 72 Q120 94 240 72 T480 72 T720 72 T960 72 T1200 72 T1440 72 T1680 72 T1920 72 T2160 72 T2400 72 T2640 72 T2880 72" fill="none" stroke="#FFFFFF" stroke-width="4"></path></svg>
 </div>
 </div>
 <!-- wave 3: thin foam line that reaches furthest -->
 <div aria-hidden="true" class="wC" style="position: absolute; left: 0; right: 0; top: 598px; height: 130px; transform: translate(calc(var(--mx, 0) * 18px), calc(var(--my, 0) * 7px))">
-<div class="wash" style="position: absolute; inset: 0; animation-duration: 8s; animation-delay: -2.4s">
-<svg class="drift" style="animation-duration: 12s; height: 130px" viewBox="0 0 2880 130" preserveAspectRatio="none"><path d="M0 80 Q90 96 180 80 T360 80 T540 80 T720 80 T900 80 T1080 80 T1260 80 T1440 80 T1620 80 T1800 80 T1980 80 T2160 80 T2340 80 T2520 80 T2700 80 T2880 80 V0 H0 Z" fill="#BFE6FA" fill-opacity=".35"></path><path d="M0 80 Q90 96 180 80 T360 80 T540 80 T720 80 T900 80 T1080 80 T1260 80 T1440 80 T1620 80 T1800 80 T1980 80 T2160 80 T2340 80 T2520 80 T2700 80 T2880 80" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="3"></path></svg>
+<div class="wash" style="position: absolute; inset: 0; animation-duration: 11s; animation-delay: -2.4s">
+<svg class="drift" style="animation-duration: 19s; height: 130px" viewBox="0 0 2880 130" preserveAspectRatio="none"><path d="M0 80 Q90 96 180 80 T360 80 T540 80 T720 80 T900 80 T1080 80 T1260 80 T1440 80 T1620 80 T1800 80 T1980 80 T2160 80 T2340 80 T2520 80 T2700 80 T2880 80 V0 H0 Z" fill="#BFE6FA" fill-opacity=".35"></path><path d="M0 80 Q90 96 180 80 T360 80 T540 80 T720 80 T900 80 T1080 80 T1260 80 T1440 80 T1620 80 T1800 80 T1980 80 T2160 80 T2340 80 T2520 80 T2700 80 T2880 80" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="3"></path></svg>
 </div>
 </div>
 
@@ -145,24 +197,16 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div aria-hidden="true" class="pBuoy" style="position: absolute; right: 12%; top: 250px; transform: translate(calc(var(--mx, 0) * -22px), calc(var(--my, 0) * -14px))">
 <svg class="spin" width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="40" fill="none" stroke="#FFFFFF" stroke-width="20"></circle><circle cx="55" cy="55" r="40" fill="none" stroke="#FF7A59" stroke-width="20" stroke-dasharray="31.4 31.4"></circle><circle cx="55" cy="55" r="5" fill="#FFFFFF"></circle></svg>
 </div>
-<div aria-hidden="true" class="pBall" style="position: absolute; left: 9%; top: 820px; transform: translate(calc(var(--mx, 0) * 26px), calc(var(--my, 0) * 12px))">
-<svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="42" fill="#FFFFFF"></circle><path d="M46 4a42 42 0 0 1 36 21L46 46Z" fill="#1E8FD5"></path><path d="M10 25A42 42 0 0 1 46 4V46Z" fill="#FFD66B"></path><path d="M82 67a42 42 0 0 1-36 21V46Z" fill="#FF7A59"></path><circle cx="46" cy="46" r="42" fill="none" stroke="#0A3D62" stroke-opacity=".15" stroke-width="2"></circle></svg>
-</div>
-<div aria-hidden="true" class="pStar" style="position: absolute; right: 18%; top: 850px; transform: translate(calc(var(--mx, 0) * 26px), calc(var(--my, 0) * 12px))">
-<svg width="70" height="70" viewBox="0 0 70 70"><path d="M35 4l8 22 23 1-18 14 7 23-20-13-20 13 7-23L4 27l23-1z" fill="#FF9B7A" stroke="#E86E4C" stroke-width="2" stroke-linejoin="round"></path></svg>
-</div>
-<div aria-hidden="true" class="pFeet" style="position: absolute; left: 40%; top: 800px; display: flex; gap: 26px; opacity: .35; transform: rotate(-14deg)">
-<span style="width: 14px; height: 22px; border-radius: 50%; background: #B8955A; margin-top: 18px"></span><span style="width: 14px; height: 22px; border-radius: 50%; background: #B8955A"></span><span style="width: 14px; height: 22px; border-radius: 50%; background: #B8955A; margin-top: 18px"></span><span style="width: 14px; height: 22px; border-radius: 50%; background: #B8955A"></span><span style="width: 14px; height: 22px; border-radius: 50%; background: #B8955A; margin-top: 18px"></span>
-</div>
 
 
+<div class="vignette" aria-hidden="true"></div>
 <!-- hero copy -->
 <div class="heroOut" style="position: relative; z-index: 3">
 <div class="heroCopy" style="max-width: 1240px; margin: 0 auto; padding: 150px 40px 0; display: flex; flex-direction: column; gap: 22px; transform: translate(calc(var(--mx, 0) * -8px), calc(var(--my, 0) * -5px))">
-<p style="margin: 0; align-self: flex-start; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); color: #FFFFFF; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; letter-spacing: 0.04em">[Small line above the title]</p>
-<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 96px; line-height: 0.92; letter-spacing: -0.035em; color: #FFFFFF; max-width: 980px">[Here goes the main title of MONAD]</h1>
-<p style="margin: 0; color: #FFFFFF; font-size: 21px; font-weight: 500; max-width: 560px">[One or two lines on what MONAD does and who it's for.]</p>
-<div class="heroBtns" style="display: flex; flex-wrap: wrap; gap: 14px">
+<p class="cine-late" style="--d: .6s; margin: 0; align-self: flex-start; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35); color: #FFFFFF; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; letter-spacing: 0.04em">[Small line above the title]</p>
+<h1 class="cine-title" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 96px; line-height: 0.92; letter-spacing: -0.035em; color: #FFFFFF; max-width: 980px"><span class="w" style="--i: 0">[Here</span> <span class="w" style="--i: 1">goes</span> <span class="w" style="--i: 2">the</span> <span class="w" style="--i: 3">main</span> <span class="w" style="--i: 4">title</span> <span class="w" style="--i: 5">of</span> <span class="w" style="--i: 6">MONAD]</span></h1>
+<p class="cine-late" style="--d: 2.1s; margin: 0; color: #FFFFFF; font-size: 21px; font-weight: 500; max-width: 560px">[One or two lines on what MONAD does and who it's for.]</p>
+<div class="heroBtns cine-late" style="--d: 2.5s; display: flex; flex-wrap: wrap; gap: 14px">
 <a href="#book" style="background: #FFFFFF; color: #0A3D62; text-decoration: none; padding: 18px 30px; border-radius: 999px; font-weight: 700">[Main button]</a>
 <a href="#test" style="color: #FFFFFF; text-decoration: none; padding: 18px 28px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.7); font-weight: 700">Take the 5-min test →</a>
 </div>
@@ -171,13 +215,19 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <p aria-hidden="true" class="scrollcap" style="position: absolute; z-index: 3; left: 50%; bottom: 36px; transform: translateX(-50%); margin: 0; font-weight: 700; font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: #9A7740">Scroll · the tide is coming in</p>
 </section>
 
+<!-- ================= TITLE CARD ================= -->
+<section class="chapter" aria-label="Introduction">
+<p class="small">[Small line, e.g. a question to the visitor]</p>
+<p class="line">[One powerful line that speaks to <em>your visitor</em>]</p>
+</section>
+
 <!-- ================= MESSAGES IN BOTTLES ================= -->
-<section style="background: linear-gradient(180deg, #F2DDB4 0px, #FAF1DF 520px); position: relative">
+<section style="background: #FAF1DF; position: relative">
 <div style="max-width: 1240px; margin: 0 auto; padding: 120px 40px 80px; display: flex; flex-direction: column; gap: 48px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 12px; max-width: 720px">
 <p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #1E8FD5">Messages in a bottle</p>
-<h2 class="reveal" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">[Title for what people say about MONAD]</h2>
+<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">[Title for what people say about MONAD]</h2>
 </div>
 <p style="margin: 0; max-width: 340px; color: #5A6B74; font-weight: 500">Tap a bottle to read what washed up. [Optional intro line]</p>
 </div>
@@ -204,7 +254,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 </div>
 <figure id="note" class="popin" aria-live="polite" style="flex: 1 1 380px; min-width: 0; margin: 0; background: #FFFDF7; border-radius: 6px; padding: 40px; box-shadow: 0 18px 50px rgba(154,119,64,0.25); transform: rotate(-2deg); display: flex; flex-direction: column; gap: 18px; background-image: repeating-linear-gradient(transparent 0 33px, #F1E3C6 33px 34px)">
 <p style="margin: 0; font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #1E8FD5">Bottle <span id="noteNum">1</span> of 6</p>
-<blockquote style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 30px; line-height: 1.2; font-weight: 600">“<span id="noteText">[What person 1 says about MONAD]</span>”</blockquote>
+<blockquote style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 30px; line-height: 1.2; font-weight: 600">“<span id="noteText">[What person 1 says about MONAD]</span>”</blockquote>
 <figcaption style="font-weight: 600; color: #5A6B74">— <span id="noteWho">[Name 1], [city or online]</span></figcaption>
 </figure>
 </div>
@@ -239,7 +289,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div style="position: relative; max-width: 1240px; margin: 0 auto; padding: 140px 40px; display: flex; flex-wrap: wrap; gap: 64px; align-items: center">
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
 <p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #FFE8A8">Take the test</p>
-<h2 class="reveal" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 76px; line-height: 0.95; letter-spacing: -0.03em">[Title of the test]</h2>
+<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 76px; line-height: 0.95; letter-spacing: -0.03em">[Title of the test]</h2>
 <p style="margin: 0; font-size: 19px; font-weight: 500; max-width: 460px">[What the test helps you discover about yourself.]</p>
 <div style="display: flex; gap: 10px; flex-wrap: wrap">
 <span style="background: rgba(255,255,255,0.18); padding: 8px 16px; border-radius: 999px; font-weight: 600">5 minutes</span>
@@ -254,13 +304,13 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <svg id="testBoat" aria-hidden="true" width="34" height="26" viewBox="0 0 34 26" style="position: absolute; top: 0; left: calc(4% - 17px); transition: left .5s"><path d="M3 17h28l-5 7H8Z" fill="#1E8FD5"></path><path d="M16 1v15M16 2l10 12H16" fill="#FFD66B" stroke="#0A3D62" stroke-width="1.5" stroke-linejoin="round"></path></svg>
 </div>
 <div id="tIntro" style="display: flex; flex-direction: column; gap: 18px; flex-grow: 1">
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 40px; line-height: 1; font-weight: 800">Ready to set sail?</h3>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 40px; line-height: 1; font-weight: 800">Ready to set sail?</h3>
 <p style="margin: 0; color: #5A6B74; font-size: 18px">[Short intro: how the test works and what you get at the end.]</p>
 <button id="startTest" type="button" style="align-self: flex-start; margin-top: auto; background: #1E8FD5; color: #FFFFFF; border: none; padding: 18px 32px; border-radius: 999px; font-weight: 700; font-size: 17px">Start the test</button>
 </div>
 <div id="tQuestion" hidden style="display: flex; flex-direction: column; gap: 14px">
 <p style="margin: 0; font-weight: 700; color: #1E8FD5; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">Question <span class="qNum">1</span> of 5</p>
-<h3 style="margin: 0 0 6px; font-family: 'Bricolage Grotesque', sans-serif; font-size: 32px; line-height: 1.1; font-weight: 700">[Question <span class="qNum">1</span> goes here]</h3>
+<h3 style="margin: 0 0 6px; font-family: 'Fraunces', Georgia, serif; font-size: 32px; line-height: 1.1; font-weight: 700">[Question <span class="qNum">1</span> goes here]</h3>
 <button type="button" class="answer" style="text-align: left; background: #F5FAFE; border: 2px solid #D6ECFA; color: #0A3D62; padding: 16px 20px; border-radius: 18px; font-size: 17px; font-weight: 600">[Answer A]</button>
 <button type="button" class="answer" style="text-align: left; background: #F5FAFE; border: 2px solid #D6ECFA; color: #0A3D62; padding: 16px 20px; border-radius: 18px; font-size: 17px; font-weight: 600">[Answer B]</button>
 <button type="button" class="answer" style="text-align: left; background: #F5FAFE; border: 2px solid #D6ECFA; color: #0A3D62; padding: 16px 20px; border-radius: 18px; font-size: 17px; font-weight: 600">[Answer C]</button>
@@ -268,7 +318,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 </div>
 <div id="tResult" hidden style="display: flex; flex-direction: column; gap: 16px">
 <p style="margin: 0; font-weight: 700; color: #1E8FD5; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase">Land ahoy! Your result</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 44px; line-height: 1; font-weight: 800">[Your result title]</h3>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 44px; line-height: 1; font-weight: 800">[Your result title]</h3>
 <p style="margin: 0; color: #5A6B74; font-size: 18px">[What this result means and what could help next.]</p>
 <div style="display: flex; gap: 12px; flex-wrap: wrap">
 <a href="#reset" style="background: #1E8FD5; color: #FFFFFF; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">[Suggested next step]</a>
@@ -286,7 +336,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 32px">
 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 760px">
 <p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #1E8FD5">Community · every month</p>
-<h2 class="slide" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 120px; line-height: 0.88; letter-spacing: -0.04em; white-space: nowrap">Monad <span style="color: #1E8FD5">Room</span></h2>
+<h2 class="slide" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 120px; line-height: 0.88; letter-spacing: -0.04em; white-space: nowrap">Monad <span style="color: #1E8FD5">Room</span></h2>
 <p style="margin: 0; font-size: 19px; color: #5A6B74; font-weight: 500; max-width: 560px">[What Monad Room is, who it's for, and what happens there.]</p>
 </div>
 <a href="#book" style="background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 18px 30px; border-radius: 999px; font-weight: 700">[Join the room]</a>
@@ -296,12 +346,12 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div style="display: flex; justify-content: space-between; align-items: flex-start">
 <div style="display: flex; flex-direction: column; line-height: 1">
 <span style="font-weight: 700; font-size: 14px; letter-spacing: 0.14em; color: #1E8FD5">[MONTH]</span>
-<span class="day" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
+<span class="day" style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
 </div>
 <span style="background: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">Next up</span>
 </div>
 <div style="border-top: 2px dashed rgba(10,61,98,0.25); padding-top: 18px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
 <p style="margin: 0; color: #5A6B74; font-weight: 500; font-size: 15px">[Place or online] · [Time]</p>
 </div>
 <a href="#book" style="margin-top: auto; text-align: center; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 999px; font-weight: 700; font-size: 15px">Save my spot</a>
@@ -310,12 +360,12 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div style="display: flex; justify-content: space-between; align-items: flex-start">
 <div style="display: flex; flex-direction: column; line-height: 1">
 <span style="font-weight: 700; font-size: 14px; letter-spacing: 0.14em; color: #1E8FD5">[MONTH]</span>
-<span class="day" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
+<span class="day" style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
 </div>
 <span style="background: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">[Tag]</span>
 </div>
 <div style="border-top: 2px dashed rgba(10,61,98,0.25); padding-top: 18px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
 <p style="margin: 0; color: #5A6B74; font-weight: 500; font-size: 15px">[Place or online] · [Time]</p>
 </div>
 <a href="#book" style="margin-top: auto; text-align: center; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 999px; font-weight: 700; font-size: 15px">Save my spot</a>
@@ -324,12 +374,12 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div style="display: flex; justify-content: space-between; align-items: flex-start">
 <div style="display: flex; flex-direction: column; line-height: 1">
 <span style="font-weight: 700; font-size: 14px; letter-spacing: 0.14em; color: #1E8FD5">[MONTH]</span>
-<span class="day" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
+<span class="day" style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
 </div>
 <span style="background: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">[Tag]</span>
 </div>
 <div style="border-top: 2px dashed rgba(10,61,98,0.25); padding-top: 18px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
 <p style="margin: 0; color: #5A6B74; font-weight: 500; font-size: 15px">[Place or online] · [Time]</p>
 </div>
 <a href="#book" style="margin-top: auto; text-align: center; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 999px; font-weight: 700; font-size: 15px">Save my spot</a>
@@ -338,12 +388,12 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div style="display: flex; justify-content: space-between; align-items: flex-start">
 <div style="display: flex; flex-direction: column; line-height: 1">
 <span style="font-weight: 700; font-size: 14px; letter-spacing: 0.14em; color: #1E8FD5">[MONTH]</span>
-<span class="day" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
+<span class="day" style="font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; letter-spacing: -0.04em">[DD]</span>
 </div>
 <span style="background: #FFFFFF; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700">[Tag]</span>
 </div>
 <div style="border-top: 2px dashed rgba(10,61,98,0.25); padding-top: 18px; display: flex; flex-direction: column; gap: 6px">
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-size: 24px; line-height: 1.1; font-weight: 700">[Event name]</h3>
 <p style="margin: 0; color: #5A6B74; font-weight: 500; font-size: 15px">[Place or online] · [Time]</p>
 </div>
 <a href="#book" style="margin-top: auto; text-align: center; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 12px; border-radius: 999px; font-weight: 700; font-size: 15px">Save my spot</a>
@@ -366,7 +416,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 </div>
 <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
 <p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #0A5C99">1 : 1 with Mona</p>
-<h2 class="slide" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 92px; line-height: 0.9; letter-spacing: -0.04em">Personal Reset</h2>
+<h2 class="slide" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 92px; line-height: 0.9; letter-spacing: -0.04em">Personal Reset</h2>
 <p style="margin: 0; font-size: 19px; font-weight: 500; color: #4D4A3F">[What the Personal Reset is and what it feels like — Mona to write.]</p>
 <div style="display: flex; flex-direction: column; gap: 12px">
 <div class="reveal" style="display: flex; gap: 14px; align-items: center; background: #FAF1DF; border-radius: 18px; padding: 14px 18px"><span style="width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; background: #1E8FD5; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800">1</span><span style="font-weight: 600">[What you get — point one]</span></div>
@@ -385,12 +435,12 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div aria-hidden="true" style="position: relative; height: 100px; overflow: hidden; background: #F2DDB4; margin-bottom: -1px"><svg class="drift" style="animation-duration: 24s; height: 100px" viewBox="0 0 2880 100" preserveAspectRatio="none"><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60 V100 H0 Z" fill="#FFFFFF"></path><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="4"></path></svg></div>
 <section id="teams" style="background: #FFFFFF">
 <div style="max-width: 1240px; margin: 0 auto; padding: 140px 40px; display: flex; flex-direction: column; gap: 48px">
-<h2 class="reveal" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em; max-width: 820px">[Title: MONAD for groups]</h2>
+<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em; max-width: 820px">[Title: MONAD for groups]</h2>
 <div class="teams" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px">
 <article class="lift reveal" style="background: #1E8FD5; color: #FFFFFF; border-radius: 36px; padding: 48px; display: flex; flex-direction: column; gap: 18px; transform: rotate(-0.6deg)">
 <div style="width: 72px; height: 72px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1E8FD5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"></path></svg></div>
 <p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #FFE8A8">For companies</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">[Title for teams &amp; companies]</h3>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 44px; line-height: 1">[Title for teams &amp; companies]</h3>
 <p style="margin: 0; font-size: 18px; font-weight: 500">[What you offer companies and why it matters.]</p>
 <p style="margin: 0; font-weight: 600">• [Offer one] &nbsp; • [Offer two] &nbsp; • [Offer three]</p>
 <a href="companies.html" style="align-self: flex-start; margin-top: 8px; background: #FFFFFF; color: #0A3D62; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">[Bring MONAD to your team]</a>
@@ -398,7 +448,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <article class="lift reveal" style="background: #F2DDB4; color: #0A3D62; border-radius: 36px; padding: 48px; display: flex; flex-direction: column; gap: 18px; transform: rotate(0.6deg)">
 <div style="width: 72px; height: 72px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#0A3D62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5Z"></path><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6"></path></svg></div>
 <p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #0A5C99">For universities</p>
-<h3 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; line-height: 1">[Title for universities &amp; students]</h3>
+<h3 style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 44px; line-height: 1">[Title for universities &amp; students]</h3>
 <p style="margin: 0; font-size: 18px; font-weight: 500">[What you offer students and universities.]</p>
 <p style="margin: 0; font-weight: 600">• [Offer one] &nbsp; • [Offer two] &nbsp; • [Offer three]</p>
 <a href="universities.html" style="align-self: flex-start; margin-top: 8px; background: #0A3D62; color: #FFFFFF; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">[Bring MONAD to campus]</a>
@@ -413,7 +463,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div data-picture-slot class="popin" style="flex: 0 1 440px; min-width: 0; aspect-ratio: 1 / 1; background: #BFE6FA; border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%; display: flex; align-items: center; justify-content: center; color: #0A5C99; font-weight: 600">Photo of Mona</div>
 <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
 <p class="reveal" style="margin: 0; font-weight: 700; font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #1E8FD5">Hi, I'm Mona</p>
-<h2 class="reveal" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">[A short, warm line about you]</h2>
+<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 72px; line-height: 0.95; letter-spacing: -0.03em">[A short, warm line about you]</h2>
 <p style="margin: 0; font-size: 19px; font-weight: 500; color: #3E5662">[Two or three sentences introducing yourself.]</p>
 <a href="about.html" style="align-self: flex-start; background: #1E8FD5; color: #FFFFFF; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-weight: 700">More about me →</a>
 </div>
@@ -425,7 +475,7 @@ section>div[style*="max-width: 1240px"],footer>div[style*="max-width: 1240px"]{p
 <div aria-hidden="true" style="position: relative; height: 100px; overflow: hidden; background: #EAF6FD; margin-bottom: -1px"><svg class="drift" style="animation-duration: 20s; height: 100px; animation-direction: reverse" viewBox="0 0 2880 100" preserveAspectRatio="none"><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60 V100 H0 Z" fill="#1E8FD5"></path><path d="M0 60 Q180 34 360 60 T720 60 T1080 60 T1440 60 T1800 60 T2160 60 T2520 60 T2880 60" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="4"></path></svg></div>
 <div style="max-width: 1240px; margin: 0 auto; padding: 80px 40px 40px; display: flex; flex-direction: column; gap: 56px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 40px">
-<h2 class="reveal" style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 96px; line-height: 0.9; letter-spacing: -0.04em; max-width: 760px">[Final call to action title]</h2>
+<h2 class="reveal" style="margin: 0; font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 96px; line-height: 0.9; letter-spacing: -0.04em; max-width: 760px">[Final call to action title]</h2>
 <div style="display: flex; flex-direction: column; gap: 12px; min-width: 280px">
 <a href="https://wa.me/96179164249" style="background: #FFFFFF; color: #0A3D62; text-decoration: none; padding: 18px 28px; border-radius: 999px; font-weight: 700; text-align: center">Message on WhatsApp</a>
 <a href="mailto:hello@monadtherapy.com" style="color: #FFFFFF; text-align: center; font-weight: 600">hello@monadtherapy.com</a>
