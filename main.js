@@ -278,7 +278,12 @@
       });
       var stop = first ? first.getBoundingClientRect().left - 14 : r.left + r.width / 2;
       if (logo) stop = Math.max(stop, logo.getBoundingClientRect().right + 8);
+      var narrow = !navEl.querySelector('.nav-links') || navEl.querySelector('.nav-links').offsetParent === null;
+      var start = narrow && logo ? logo.getBoundingClientRect().right - r.left + 14 : 20;
+      navEl.style.setProperty('--seaL', Math.round(start) + 'px');
       navEl.style.setProperty('--seaR', Math.max(0, Math.round(r.right - stop)) + 'px');
+      var sea = navEl.querySelector('.nav-sea');
+      if (sea) sea.classList.toggle('too-small', (r.width - start - (r.right - stop)) < 56);
     };
     seaEnd(); addEventListener('resize', seaEnd);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(seaEnd);

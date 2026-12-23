@@ -1015,3 +1015,54 @@ body{color:#2B4A5C}
 .mona-teaser{background:var(--sea-light);padding-top:var(--sec)!important}
 body:has(.mona-teaser:not([hidden])) .footer>.wave-top{--wc:var(--sea-light)!important}
 .sandband{background:var(--sea-light)!important}
+
+/* ===== Clean transitions (no dead strips, no muddy waves) ===== */
+/* waves that meet a video: one clean solid layer, no see-through bands */
+.room-band>.wave .w1,.room-band>.wave .w2,.biz-band>.wave .w1,.biz-band>.wave .w2,.footer>.wave .w1,.footer>.wave .w2{display:none}
+.room-band>.wave .w0,.biz-band>.wave .w0,.footer>.wave .w0{height:70%}
+/* Monad Room tucks up under Personal Reset so no strip is left between them */
+.room-band{margin-top:calc(-1 * clamp(40px,5vw,70px));z-index:2}
+.reset-split{z-index:1}
+/* test strip + Mona: compact, joined by a soft wave */
+.test-invite{padding:clamp(56px,6vw,84px) 0 clamp(40px,4vw,60px)!important}
+.mona-teaser{position:relative;padding-top:calc(clamp(54px,7vw,110px) + 40px)!important;padding-bottom:clamp(70px,8vw,120px)!important;overflow:hidden}
+.mona-teaser>.wave{z-index:1}
+.mona-teaser .teaser{position:relative;z-index:2;align-items:center;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)!important}
+.mona-teaser .portrait{max-width:360px;width:100%;justify-self:center}
+@media (max-width:1100px){.mona-teaser .teaser{grid-template-columns:1fr!important}.mona-teaser .portrait{max-width:300px;justify-self:start}}
+
+/* ===== Test page: the test flows straight into the footer, no sand band ===== */
+.test-page>.wave-bottom{display:none}
+body:has(.test-page) .footer>.wave-top{display:none}
+body:has(.test-page) .footer{
+  margin-top:calc(-1 * clamp(160px,18vw,240px));position:relative;z-index:2;
+  padding-top:calc(clamp(160px,18vw,240px) + clamp(60px,7vw,100px));
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(160px,18vw,240px));
+  mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(160px,18vw,240px))}
+.test-page{padding-bottom:calc(var(--sec) + clamp(160px,18vw,240px))}
+
+/* ===== Your original MONAD logo, pixel for pixel (the logo file itself, coloured by CSS) ===== */
+.logo-img{display:block;aspect-ratio:1048/198;background:currentColor;
+  -webkit-mask:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=1500w") 49.78% 57.56%/143.13% auto no-repeat;mask:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=1500w") 49.78% 57.56%/143.13% auto no-repeat}
+.logo .logo-img{width:124px}
+.logo svg{display:none}
+.loader-logo{width:min(280px,58vw);color:var(--blue);clip-path:inset(0 100% 0 0);animation:logoWipe 1.15s cubic-bezier(.65,0,.35,1) .15s forwards}
+@keyframes logoWipe{to{clip-path:inset(0 0 0 0)}}
+.f-mark .f-logo{width:100%;color:#fff}
+@supports (animation-timeline: view()){@media (prefers-reduced-motion: no-preference){
+  .f-mark .f-logo{clip-path:inset(0 100% 0 0);animation:logoWipe linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
+}}
+@media (max-width:360px){.logo .logo-img{width:100px}}
+
+/* ===== Boat on phones: sails in the free space between the logo and the buttons ===== */
+.nav-sea{left:var(--seaL,20px)!important}
+.nav-sea.too-small{display:none}
+
+/* crisp logo at every size: each place loads a copy sized for it, so the browser never shrinks a huge image (no jagged edges) */
+.logo .logo-img{-webkit-mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=500w");mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=500w")}
+.loader-logo{-webkit-mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=1000w");mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=1000w")}
+.f-mark .f-logo{-webkit-mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=2500w");mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=2500w")}
+.logo-img{transform:translateZ(0);backface-visibility:hidden}
+
+/* ===== Logo now lives in the site itself (logo.svg, traced from the original): sharp at every size, no outside dependency ===== */
+.logo-img,.logo .logo-img,.loader-logo,.f-mark .f-logo{aspect-ratio:1765/349;-webkit-mask:url("logo.svg") center/100% 100% no-repeat!important;mask:url("logo.svg") center/100% 100% no-repeat!important}
