@@ -54,6 +54,7 @@
     intro.hidden = step >= 0;
     question.hidden = !(step >= 0 && step < QUESTIONS);
     result.hidden = step < QUESTIONS;
+    if (step >= QUESTIONS) { try { localStorage.setItem('monad-test-done', '1'); } catch (e) {} }
     var pct = step < 0 ? 4 : Math.min(100, Math.round((step / QUESTIONS) * 100));
     fill.style.width = pct + '%';
     boat.style.left = 'calc(' + pct + '% - 15px)';
@@ -64,6 +65,11 @@
   if (again) again.addEventListener('click', function () { step = -1; render(); });
   document.querySelectorAll('.answer').forEach(function (a) { a.addEventListener('click', function () { step += 1; render(); }); });
   render();
+
+  // ---------- Homepage test invite: only while the test isn't done ----------
+  var invite = document.getElementById('test-invite'), testDone = false;
+  try { testDone = localStorage.getItem('monad-test-done') === '1'; } catch (e) {}
+  if (invite && testDone) invite.remove();
 
   // ---------- FAQ ----------
   document.querySelectorAll('.faq button').forEach(function (b) {

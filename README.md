@@ -7,11 +7,11 @@ Hypnotherapy & RTT® with Mona, in Beirut and online. A plain static site
 
 | File | What it is |
 | --- | --- |
-| `index.html` | Home: video opening, intro, messages in a bottle, the 5-minute test, Monad Room, Personal Reset, companies & universities, about Mona |
+| `index.html` | Home: video opening, messages in a bottle, Personal Reset, Monad Room, MONAD Business, about Mona, test invite (hidden once the test is done) |
+| `test.html` | The 5-minute test |
 | `about.html` | About Mona |
 | `personal-reset.html` | Personal Reset |
 | `companies.html` | MONAD for companies |
-| `universities.html` | MONAD for universities |
 | `style.css` | All the styling |
 | `main.js` | Menu, video fallback, bottle-message slider, the test, FAQs |
 | `render.yaml` | Settings for Render |
@@ -43,3 +43,10 @@ Publish Directory: `.` — then add monadtherapy.com under Settings → Custom D
 
 ## Beach videos
 Further down the pages, the photos are now looping beach videos from Mixkit (free Mixkit licence), loaded only when they scroll into view: 4119, 38948, 4999, 44496, 1086, 44498. Each one keeps the old photo as its still image while it loads.
+
+## Theme videos (Pexels, free Pexels licence)
+- Personal Reset, homepage: mirror on the beach at sunset (pexels.com/video/34076518)
+- Personal Reset page: mirror on the sand reflecting the waves (pexels.com/video/34076517)
+- Monad Room: beach gathering, white tables and umbrellas at sunset (pexels.com/video/38591835)
+- MONAD Business, homepage: meeting room with sea view (pexels.com/video/11385038)
+- Companies page: empty glass meeting room (pexels.com/video/5716999)

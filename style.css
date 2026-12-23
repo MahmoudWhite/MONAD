@@ -879,3 +879,60 @@ body{color:#2B4A5C}
 /* at the very end the line simply completes; no layout animation fights the scroll */
 .sea-full .nav-reveal{transform:none!important;animation:none!important}
 .sea-full .nav-reveal .nav-wave{transform:none!important;animation:navWave 3.2s linear infinite!important}
+
+/* ===== Logo: original MONAD proportions ===== */
+.logo svg{width:124px;height:25px}
+.loader svg .dot,.f-mark .dot{transform-origin:334px 98px}
+
+/* ===== Test page ===== */
+.test-page{min-height:100svh;display:flex;align-items:center;padding-top:clamp(120px,16vh,170px)}
+.test-page .test-in{width:100%}
+
+/* ===== MONAD Business: one wide card ===== */
+.duo.solo{grid-template-columns:1fr}
+.duo.solo .aud{min-height:min(560px,70vw)}
+
+/* ===== Test invite at the end of the homepage ===== */
+.test-invite{padding-top:0}
+.invite-card{position:relative;display:flex;align-items:center;min-height:min(460px,80vw);overflow:hidden;color:#fff;text-decoration:none;background:var(--blue) center/cover;--wh:28px;--ww:300px}
+.invite-card>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.invite-card::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(14,80,118,.88) 0%,rgba(27,141,197,.55) 60%,rgba(27,141,197,.25) 100%)}
+.invite-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding:clamp(48px,6vw,80px) clamp(26px,5vw,72px);max-width:760px}
+.invite-in .h2{color:#fff}.invite-in .h2 em{color:#fff}.invite-in .lead{color:rgba(255,255,255,.88)}
+
+/* ===== Mirror, gathering and business videos ===== */
+/* homepage Personal Reset: a tall mirror frame beside the text */
+.vband-mirror{grid-column:2;grid-row:1;position:relative;display:flex;align-items:center;justify-content:center;min-height:420px}
+.mirror-frame{position:relative;z-index:1;width:min(340px,78%);aspect-ratio:9/14;overflow:hidden;background:rgba(255,255,255,.12);--wh:18px;--ww:200px}
+.mirror-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (max-width:900px){
+  .vband-mirror{grid-column:1;grid-row:2;min-height:0;margin-top:34px}
+  .mirror-frame{width:min(320px,72vw)}
+  .vband-mirror .ripples{display:none}
+}
+/* homepage Monad Room: the gathering is filmed upright, so the frame is tall */
+.room-side .room-frame{aspect-ratio:4/5}
+@media (max-width:1100px){.room-side .room-frame{aspect-ratio:4/5;max-width:520px}}
+/* Personal Reset page: mirror frame on wide screens ... */
+.hero-mirror{position:absolute;z-index:2;right:clamp(24px,7vw,120px);top:50%;transform:translateY(-44%);width:min(24vw,330px);aspect-ratio:9/14;overflow:hidden;background:rgba(255,255,255,.12);--wh:18px;--ww:200px}
+.hero-mirror video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phero.has-mirror .hero-copy{max-width:min(58%,760px)}
+/* ... and the whole opening on upright screens (phones, upright tablets, folds) */
+@media (max-aspect-ratio:4/5),(max-width:760px){
+  .phero.has-mirror .hero-media{display:none}
+  .hero-mirror{inset:0;right:0;top:0;transform:none;width:auto;aspect-ratio:auto;z-index:0;-webkit-mask:none!important;mask:none!important;animation:none!important}
+  .phero.has-mirror .hero-copy{max-width:none}
+}
+@media (min-aspect-ratio:4/5) and (max-width:1000px) and (min-width:761px){
+  .hero-mirror{width:min(28vw,260px)}
+}
+
+/* ===== Refinement pass ===== */
+/* readable titles on the blue video band (Companies formats) */
+.vcards .card h3,.vcards .card .h3,.vcards .card strong{color:#fff}
+.vcards .card .n{color:rgba(255,255,255,.85)}
+/* Monad Room dates never run into the event name */
+.event{grid-template-columns:auto minmax(0,1fr) auto}
+.event .date{min-width:84px}
+@media (max-width:700px){.event .date{min-width:0}.event .date b{font-size:38px}}
+.mona-teaser[hidden]{display:none!important}
