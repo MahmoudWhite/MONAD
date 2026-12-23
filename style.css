@@ -860,3 +860,22 @@ body{color:#2B4A5C}
 /* end of page: the water line only stretches across the full width, it does not rise */
 .sea-full .nav-sea{height:22px!important}
 .sea-full .nav-wave{height:9px!important;opacity:.32!important}
+/* water line: one wave layer only, so the moving animation can never flatten it */
+.nav-wave{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q10 0 20 4 T40 4 V10 H0Z' fill='%231B8DC5'/%3E%3C/svg%3E")!important;background-repeat:repeat-x!important;background-size:40px 9px!important;background-color:transparent!important}
+@keyframes navWave{from{background-position:0 0}to{background-position:40px 0}}
+
+/* ===== Boat + water: both moved by the same scroll value, on the GPU, frame-perfect ===== */
+.nav-reveal{position:absolute;left:0;right:0;bottom:0;height:9px;overflow:hidden;will-change:transform;
+  transform:translateX(calc((var(--p,0) - 1) * 100%))}
+.nav-reveal .nav-wave{position:absolute;inset:0;height:9px!important;clip-path:none!important;will-change:transform;
+  transform:translateX(calc((1 - var(--p,0)) * 100%));animation:navWave 3.2s linear infinite!important}
+.nav-sea .pboat-track{will-change:transform}
+@supports (animation-timeline: scroll()){
+  .nav-reveal{animation:revOut linear both;animation-timeline:scroll(root)}
+  .nav-reveal .nav-wave{animation:navWave 3.2s linear infinite,revIn linear both!important;animation-timeline:auto,scroll(root)!important}
+  @keyframes revOut{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+  @keyframes revIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+}
+/* at the very end the line simply completes; no layout animation fights the scroll */
+.sea-full .nav-reveal{transform:none!important;animation:none!important}
+.sea-full .nav-reveal .nav-wave{transform:none!important;animation:navWave 3.2s linear infinite!important}
