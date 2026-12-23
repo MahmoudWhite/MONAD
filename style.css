@@ -1196,3 +1196,34 @@ body:has(.test-page) .footer{background:#1676A9!important}
 }
 /* phones: events never slide sideways (no half-cut card), they just appear */
 @media (max-width:760px){.event.slide-in{animation:none!important;transform:none!important;opacity:1!important;translate:none!important}}
+
+
+
+/* Enter MONAD: the video now lives inside the rounded card itself */
+.me-backdrop{background:rgba(8,40,60,.45)!important}
+.me-backdrop::after{content:none!important}
+.me-card{overflow:hidden;isolation:isolate;background:linear-gradient(160deg,#cfe6f3,#eaf4fa)!important;border:1px solid rgba(255,255,255,.7)}
+.me-card .me-bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:none;z-index:-2;opacity:0;transition:opacity .8s ease}
+.me-card .me-bgv.on{opacity:1}
+.me-veil{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.78) 45%,rgba(255,255,255,.86));-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.me-form input{background:rgba(255,255,255,.92)}
+.me-veil{background:linear-gradient(180deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.42) 40%,rgba(255,255,255,.6) 100%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.me-card .me-title{color:#0b2536;text-shadow:0 1px 12px rgba(255,255,255,.7)}
+.me-card .me-sub,.me-card .me-form label{color:#173547;text-shadow:0 1px 8px rgba(255,255,255,.75)}
+
+/* Homepage MONAD Business on phones: calmer, one clean scene between Monad Room and Mona (no cream stripes, less stacking) */
+@media (max-width:760px){
+  .room-band>.wave-bottom,.biz-band>.wave-top,.biz-band>.wave-bottom,.mona-teaser>.wave-top{display:none!important}
+  .room-band{padding-bottom:calc(var(--sec) + 40px)!important}
+  .biz-band{min-height:0!important;margin-top:-90px;position:relative;z-index:3;padding:150px 0 calc(54px + var(--wh))!important;
+    -webkit-mask:linear-gradient(to bottom,transparent 0,#000 90px);mask:linear-gradient(to bottom,transparent 0,#000 90px)}
+  .biz-band .eyebrow{margin-bottom:10px}
+  .mona-teaser{margin-top:calc(-1 * var(--wh));z-index:4;padding-top:calc(var(--wh) + 36px)!important;
+    -webkit-mask:var(--wmask) top/100% var(--wh) no-repeat,linear-gradient(#000,#000) 0 calc(var(--wh) - 1px)/100% 100% no-repeat;
+            mask:var(--wmask) top/100% var(--wh) no-repeat,linear-gradient(#000,#000) 0 calc(var(--wh) - 1px)/100% 100% no-repeat}
+}
+/* phones: short, simple fade between the Monad Room video and the Business video, each keeps its own scene */
+@media (max-width:760px){
+  .biz-band{margin-top:-48px!important;padding-top:110px!important;
+    -webkit-mask:linear-gradient(to bottom,transparent 0,#000 48px)!important;mask:linear-gradient(to bottom,transparent 0,#000 48px)!important}
+}

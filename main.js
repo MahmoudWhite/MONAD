@@ -81,6 +81,23 @@
     });
   });
 
+  // ---------- Faster videos: lighter files on phones, page-top videos start at once ----------
+  (function () {
+    var phone = innerWidth < 760 || (navigator.connection && /2g|3g/.test(navigator.connection.effectiveType || ''));
+    // Pexels gives each clip several sizes with consecutive file numbers: 1280x720 is n, 960x540 is n-1
+    var smaller = function (s) {
+      s = s.replace(/\/(\d+)_1280_720_(\d+fps)\.mp4/, function (m, n, f) { return '/' + (+n - 1) + '_960_540_' + f + '.mp4'; });
+      s = s.replace('-hd_1280_720_', '-sd_960_540_');
+      return s.replace('-720.mp4', '-360.mp4');
+    };
+    document.querySelectorAll('video.lazyv').forEach(function (v) {
+      var s = v.dataset.src || ''; if (!s) return;
+      var orig = s; v.addEventListener('error', function once() { if (v.src && v.src !== orig) { v.removeEventListener('error', once); v.dataset.src = orig; v.src = orig; v.load(); } });
+      if (phone) { s = smaller(s); v.dataset.src = s; }
+      if (v.closest('.phero, .hero')) { v.preload = 'auto'; v.src = s; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+  })();
+
   // ---------- Beach videos: load when near the screen, pause when off it ----------
   var vids = document.querySelectorAll('video.lazyv');
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,7 +110,7 @@
           var p = v.play(); if (p && p.catch) p.catch(function () {});
         } else if (v.src) { v.pause(); }
       });
-    }, { rootMargin: '200px 0px' });
+    }, { rootMargin: '1400px 0px' });
     vids.forEach(function (v) { v.addEventListener('error', function () { v.removeAttribute('src'); v.load(); }); io.observe(v); });
   }
 
@@ -263,8 +280,8 @@
     document.querySelectorAll('main > section, .marquee, .footer').forEach(function (el) { off.observe(el); });
   }
   // Phones get the lighter video files
-  if (innerWidth < 760) {
-    document.querySelectorAll('video.lazyv').forEach(function (v) { if (v.dataset.src) v.dataset.src = v.dataset.src.replace('-720.mp4', '-360.mp4'); });
+  if (false) {
+    document.querySelectorAll('video.lazyv').forEach(function (v) {});
   }
 
   // ---------- The wave + boat stop before the first menu item or button ----------
@@ -314,8 +331,9 @@
   var modal = document.createElement('div');
   modal.className = 'me-modal'; modal.hidden = true;
   modal.innerHTML =
-    '<div class="me-backdrop" data-close><video class="me-bgv" muted loop playsinline preload="none" aria-hidden="true"></video></div>' +
+    '<div class="me-backdrop" data-close></div>' +
     '<div class="me-card" role="dialog" aria-modal="true" aria-labelledby="meTitle">' +
+      '<video class="me-bgv" muted loop playsinline preload="auto" aria-hidden="true"></video><span class="me-veil" aria-hidden="true"></span>' +
       '<button class="me-x" type="button" aria-label="Close" data-close>&times;</button>' +
       '<span class="logo-img me-logo" aria-hidden="true"></span>' +
       '<h2 id="meTitle" class="me-title">Enter MONAD</h2>' +
@@ -331,6 +349,12 @@
       '</form>' +
     '</div>';
   document.body.appendChild(modal);
+  (function warm(){ var v = modal.querySelector('.me-bgv'); var go = function(){ if (!v.src) { v.src = innerWidth < 760 ? 'https://videos.pexels.com/video-files/35040292/14844047_960_540_30fps.mp4' : 'https://videos.pexels.com/video-files/35040292/14844048_1280_720_30fps.mp4'; v.load(); } };
+    v.addEventListener('playing', function(){ v.classList.add('on'); });
+    v.addEventListener('error', function(){ if (v.src.indexOf('14844047') > -1) { v.src = 'https://videos.pexels.com/video-files/35040292/14844048_1280_720_30fps.mp4'; v.load(); } });
+    if ('requestIdleCallback' in window) requestIdleCallback(function(){ setTimeout(go, 1500); }); else setTimeout(go, 2500);
+    document.addEventListener('pointerover', function(e){ if (e.target.closest && e.target.closest('.me-btn')) go(); }, {passive:true});
+    document.addEventListener('touchstart', function(e){ if (e.target.closest && e.target.closest('.me-btn')) go(); }, {passive:true}); })();
   var form = modal.querySelector('form'), err = modal.querySelector('.me-err');
   var lastFocus = null;
 
