@@ -260,4 +260,33 @@
   if (innerWidth < 760) {
     document.querySelectorAll('video.lazyv').forEach(function (v) { if (v.dataset.src) v.dataset.src = v.dataset.src.replace('-720.mp4', '-360.mp4'); });
   }
+
+  // ---------- The wave + boat stop before the first menu item or button ----------
+  var navEl = document.querySelector('.nav');
+  if (navEl) {
+    var seaEnd = function () {
+      var r = navEl.getBoundingClientRect(), logo = navEl.querySelector('.logo'), first = null;
+      [].slice.call(navEl.querySelectorAll('.nav-links, .nav-cta, .menu-btn')).some(function (el) {
+        if (el.offsetParent !== null && el.getBoundingClientRect().width > 0) { first = el; return true; }
+        return false;
+      });
+      var stop = first ? first.getBoundingClientRect().left - 14 : r.left + r.width / 2;
+      if (logo) stop = Math.max(stop, logo.getBoundingClientRect().right + 8);
+      navEl.style.setProperty('--seaR', Math.max(0, Math.round(r.right - stop)) + 'px');
+    };
+    seaEnd(); addEventListener('resize', seaEnd);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(seaEnd);
+  }
+
+  // ---------- At the very end: boat sinks, the water fills the bar ----------
+  if (navEl) {
+    var endTick = false;
+    var atEnd = function () {
+      var max = document.documentElement.scrollHeight - innerHeight;
+      navEl.classList.toggle('sea-full', max > 0 && scrollY >= max - 40);
+      endTick = false;
+    };
+    addEventListener('scroll', function () { if (!endTick) { endTick = true; requestAnimationFrame(atEnd); } }, { passive: true });
+    addEventListener('resize', atEnd); atEnd();
+  }
 })();

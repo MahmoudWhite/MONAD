@@ -831,3 +831,32 @@ main,.footer,#room,.events,.duo,.grid3,.grid2,.steps,.timeline,.fun{overflow-x:c
 .hero .lead,.phero .lead,.test .lead,.vband .lead,.footer .lead{color:rgba(255,255,255,.88)}
 .quote footer b{color:#2B4A5C}
 body{color:#2B4A5C}
+
+/* ===== Boat option C + D: a wave fills the bar bottom, the boat rides its front, logo side only ===== */
+.nav-water{display:none!important}
+.nav-sea{position:absolute;left:20px;right:var(--seaR,50%);bottom:0;height:22px;pointer-events:none;z-index:0!important}
+.nav-wave{position:absolute;left:0;right:0;bottom:0;height:9px;opacity:.32;border-radius:0 0 0 12px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q10 0 20 4 T40 4 V10 H0Z' fill='%231B8DC5'/%3E%3C/svg%3E") repeat-x 0 0/40px 9px;animation:navWave 3.2s linear infinite;
+  clip-path:inset(0 calc((1 - var(--p,0)) * 100%) 0 0)}
+@keyframes navWave{to{background-position:40px 0}}
+.nav-sea .pboat-track{position:absolute;left:0;right:0;bottom:6px;top:auto;height:0;transform:translateX(calc(var(--p,0) * 100%))}
+.nav-sea .pboat{position:absolute!important;left:-10px!important;bottom:0;width:20px;color:var(--blue);transform:none!important;filter:none}
+.nav-sea .pboat svg{display:block;width:100%;animation:sail 2.4s ease-in-out infinite;transform-origin:50% 90%}
+@supports (animation-timeline: scroll()){
+  .nav-wave{animation:navWave 3.2s linear infinite,seaFill linear both;animation-timeline:auto,scroll(root)}
+  .nav-sea .pboat-track{animation:pMove linear both;animation-timeline:scroll(root)}
+  @keyframes seaFill{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+}
+@media (max-width:360px){.nav-sea{left:14px}}
+
+/* ===== End of the page: boat sinks away, water fills the whole bar ===== */
+.nav-sea{transition:left .9s cubic-bezier(.4,0,.2,1),right .9s cubic-bezier(.4,0,.2,1),height .9s cubic-bezier(.4,0,.2,1),bottom .9s}
+.nav-wave{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q10 0 20 4 T40 4 V10 H0Z' fill='%231B8DC5'/%3E%3C/svg%3E") repeat-x 0 0/40px 9px,linear-gradient(#1B8DC5,#1B8DC5) no-repeat 0 8px/100% 100%;
+  transition:height .9s cubic-bezier(.4,0,.2,1),opacity .9s}
+.nav-sea .pboat{transition:opacity .5s ease,transform .7s ease}
+.sea-full .nav-sea{left:0;right:0!important;height:100%}
+.sea-full .nav-wave{height:100%;opacity:.26;clip-path:none!important;animation:navWave 3.2s linear infinite!important}
+.sea-full .nav-sea .pboat{opacity:0;transform:translateY(10px) rotate(14deg)!important}
+/* end of page: the water line only stretches across the full width, it does not rise */
+.sea-full .nav-sea{height:22px!important}
+.sea-full .nav-wave{height:9px!important;opacity:.32!important}
