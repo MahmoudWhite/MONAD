@@ -1115,3 +1115,84 @@ html.me-open{overflow:hidden}
 .test-pop-x{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(27,141,197,.1);color:#1B8DC5;font-size:22px;line-height:1;cursor:pointer}
 @media (max-width:760px){.test-pop .test-strip{padding:16px 16px 16px;gap:12px}.test-pop-x{top:10px;transform:none;right:10px}.test-pop .ts-text{padding-right:34px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.test-pop{transition:opacity .3s}}
+
+/* ===== Homepage transitions, rebuilt: each section's own edge is shaped, so nothing paints a stripe over the section before it ===== */
+:root{--wh:clamp(46px,5.5vw,84px);
+  --wmask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 34C240 78 480 4 720 38S1200 2 1440 30V80H0Z'/%3E%3C/svg%3E")}
+@media (min-width:761px){
+/* Personal Reset -> Monad Room: the room's top edge is a wave cut-out, so the mirror video runs right into it */
+.room-band>.wave-top{display:none!important}
+.room-band{margin-top:calc(-1 * var(--wh))!important;padding-top:calc(var(--wh) + clamp(48px,6vw,84px))!important;
+  -webkit-mask:var(--wmask) top/100% var(--wh) no-repeat,linear-gradient(#000,#000) 0 calc(var(--wh) - 1px)/100% 100% no-repeat;
+          mask:var(--wmask) top/100% var(--wh) no-repeat,linear-gradient(#000,#000) 0 calc(var(--wh) - 1px)/100% 100% no-repeat}
+.rs-copy{padding-bottom:calc(var(--wh) + clamp(40px,5vw,80px))!important}
+/* Monad Room -> MONAD Business: two dark video scenes melt into each other, no stripe */
+.room-band>.wave-bottom,.biz-band>.wave-top{display:none!important}
+.room-band{padding-bottom:calc(var(--sec) + 120px)!important}
+.biz-band{margin-top:-160px;position:relative;z-index:3;padding-top:calc(var(--sec) + 150px)!important;
+  -webkit-mask:linear-gradient(to bottom,transparent 0,#000 160px);mask:linear-gradient(to bottom,transparent 0,#000 160px)}
+/* MONAD Business -> Hi, I'm Mona: Mona's section rises in one clean wave over the business video */
+.biz-band>.wave-bottom,.mona-teaser>.wave-top{display:none!important}
+.biz-band{padding-bottom:calc(var(--sec) + var(--wh) + 40px)!important}
+.mona-teaser{margin-top:calc(-1 * var(--wh));z-index:4;padding-top:calc(var(--wh) + clamp(48px,6vw,90px))!important;
+  -webkit-mask:var(--wmask) top/100% var(--wh) no-repeat,linear-gradient(#000,#000) 0 calc(var(--wh) - 1px)/100% 100% no-repeat;
+          mask:var(--wmask) top/100% var(--wh) no-repeat,linear-gradient(#000,#000) 0 calc(var(--wh) - 1px)/100% 100% no-repeat}
+
+/* Enter MONAD: calm sea video behind the glass card (loads only when opened) */
+.me-backdrop{background:#0d3a55;overflow:hidden}
+.me-bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04)}
+.me-backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,40,60,.25),rgba(8,40,60,.45))}
+.me-card{background:linear-gradient(160deg,rgba(255,255,255,.82),rgba(234,244,250,.74))}
+.me-note:has(.me-forget[hidden]){display:none}
+
+}
+/* Test page: more breathing room under the menu bar */
+.test-page{padding-top:clamp(150px,16vw,220px)!important}
+@media (max-width:760px){.test-page{padding-top:clamp(120px,32vw,150px)!important}}
+.test-page .test-in{align-items:center}
+
+/* Test page: the test scene dissolves slowly into the footer scene (two videos, one continuous piece) */
+body:has(.test-page){--tx:clamp(280px,42vh,460px)}
+body:has(.test-page) .footer{margin-top:calc(-1 * var(--tx))!important;padding-top:calc(var(--tx) + clamp(40px,5vw,80px))!important;background:transparent!important;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.08) calc(var(--tx)*.2),rgba(0,0,0,.35) calc(var(--tx)*.45),rgba(0,0,0,.75) calc(var(--tx)*.72),#000 var(--tx))!important;
+          mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.08) calc(var(--tx)*.2),rgba(0,0,0,.35) calc(var(--tx)*.45),rgba(0,0,0,.75) calc(var(--tx)*.72),#000 var(--tx))!important}
+body:has(.test-page) .test-page{padding-bottom:calc(var(--sec) + var(--tx))!important}
+body:has(.test-page) .test-page>.wave,body:has(.test-page) .footer>.wave-top{display:none!important}
+body:has(.test-page) .footer{position:relative!important;z-index:6!important}body:has(.test-page) .test-page{z-index:1!important}
+body:has(.test-page) .footer{background:#1676A9!important}
+
+/* About timeline on phones & tablets: a line down the left, each year and its moment to the right */
+@media (max-aspect-ratio:1/1),(max-width:600px){
+  .timeline{display:flex!important;flex-direction:column;grid-template-columns:none!important;gap:34px;border-top:0;position:relative;padding:6px 0 0 34px;overflow:visible!important}
+  .timeline::before{content:"";position:absolute;left:4px;top:14px;bottom:10px;width:1px;background:var(--line)}
+  .timeline>div{padding:0!important}
+  .timeline>div::before{top:10px!important;left:-34px!important}
+  .timeline>div::after{top:5px!important;left:-39px!important}
+}
+/* timeline dots: the pulsing ring is never cut off */
+.timeline{overflow:visible!important}
+.timeline>div::after{z-index:1}
+
+/* Steps (Companies and others) on phones & tablets: same as the timeline, line down the left, content to the right */
+.steps{overflow:visible!important}
+@media (max-aspect-ratio:1/1),(max-width:600px){
+  .steps{display:flex!important;flex-direction:column;grid-template-columns:none!important;gap:34px;border-top:0;position:relative;padding:6px 0 0 34px}
+  .steps::before{content:"";position:absolute;left:4px;top:14px;bottom:10px;width:1px;background:var(--line)}
+  .step{padding:0!important}
+  .step::before{top:10px!important;left:-34px!important}
+  .step::after{top:5px!important;left:-39px!important}
+}
+@media (max-aspect-ratio:1/1),(max-width:600px){
+  .step::before{top:22px!important}.step::after{top:17px!important}.steps::before{top:26px}
+  .timeline>div::before{top:17px!important}.timeline>div::after{top:12px!important}.timeline::before{top:21px}
+}
+/* wide screens of any size (laptops, landscape tablets & phones): always one row along the line */
+@media (min-aspect-ratio:1/1) and (min-width:601px){
+  .timeline{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .steps{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (min-aspect-ratio:1/1) and (min-width:601px) and (max-width:1000px){
+  .timeline>div,.step{padding-right:16px!important}.timeline b{font-size:34px}.step .n{font-size:42px}
+}
+/* phones: events never slide sideways (no half-cut card), they just appear */
+@media (max-width:760px){.event.slide-in{animation:none!important;transform:none!important;opacity:1!important;translate:none!important}}

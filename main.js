@@ -314,7 +314,7 @@
   var modal = document.createElement('div');
   modal.className = 'me-modal'; modal.hidden = true;
   modal.innerHTML =
-    '<div class="me-backdrop" data-close></div>' +
+    '<div class="me-backdrop" data-close><video class="me-bgv" muted loop playsinline preload="none" aria-hidden="true"></video></div>' +
     '<div class="me-card" role="dialog" aria-modal="true" aria-labelledby="meTitle">' +
       '<button class="me-x" type="button" aria-label="Close" data-close>&times;</button>' +
       '<span class="logo-img me-logo" aria-hidden="true"></span>' +
@@ -327,7 +327,7 @@
         '<label><span>Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+961"></label>' +
         '<p class="me-err" role="alert"></p>' +
         '<button class="btn btn-solid me-save" type="submit">Enter MONAD</button>' +
-        '<p class="me-note">Saved only on this device. <button type="button" class="me-forget">Forget me</button></p>' +
+        '<p class="me-note"><button type="button" class="me-forget">Forget me</button></p>' +
       '</form>' +
     '</div>';
   document.body.appendChild(modal);
@@ -350,12 +350,16 @@
     lastFocus = document.activeElement;
     ['first','last','email','phone'].forEach(function (k) { form[k].value = me ? (me[k] || '') : ''; });
     err.textContent = '';
+    var bgv = modal.querySelector('.me-bgv');
+    if (bgv && !bgv.src) bgv.src = 'https://videos.pexels.com/video-files/35040292/14844048_1280_720_30fps.mp4';
+    if (bgv) { var pr = bgv.play(); if (pr && pr.catch) pr.catch(function () {}); }
     modal.hidden = false; document.documentElement.classList.add('me-open');
     requestAnimationFrame(function () { modal.classList.add('show'); });
     setTimeout(function () { form.first.focus({preventScroll:true}); }, 60);
   }
   function close() {
     modal.classList.remove('show'); document.documentElement.classList.remove('me-open');
+    var bv = modal.querySelector('.me-bgv'); if (bv) setTimeout(function () { bv.pause(); }, 360);
     setTimeout(function () { modal.hidden = true; }, 350);
     if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
   }
