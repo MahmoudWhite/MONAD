@@ -88,6 +88,7 @@
     var smaller = function (s) {
       s = s.replace(/\/(\d+)_1280_720_(\d+fps)\.mp4/, function (m, n, f) { return '/' + (+n - 1) + '_960_540_' + f + '.mp4'; });
       s = s.replace('-hd_1280_720_', '-sd_960_540_');
+      s = s.replace('4908399-hd_1366_720_', '4908399-sd_960_506_');
       return s.replace('-720.mp4', '-360.mp4');
     };
     document.querySelectorAll('video.lazyv').forEach(function (v) {

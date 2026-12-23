@@ -1227,3 +1227,11 @@ body:has(.test-page) .footer{background:#1676A9!important}
   .biz-band{margin-top:-48px!important;padding-top:110px!important;
     -webkit-mask:linear-gradient(to bottom,transparent 0,#000 48px)!important;mask:linear-gradient(to bottom,transparent 0,#000 48px)!important}
 }
+/* Enter MONAD card: soft dark veil so everything reads on the sea video */
+.me-veil{background:linear-gradient(180deg,rgba(8,40,60,.55) 0%,rgba(8,40,60,.32) 45%,rgba(8,40,60,.5) 100%)!important}
+.me-card .me-logo{color:#fff!important}
+.me-card .me-title{color:#fff!important;text-shadow:0 2px 14px rgba(0,0,0,.35)!important}
+.me-card .me-sub,.me-card .me-form label,.me-card .me-note,.me-card .me-forget{color:rgba(255,255,255,.94)!important;text-shadow:0 1px 8px rgba(0,0,0,.4)!important}
+.me-card .me-x{background:rgba(255,255,255,.9)!important;color:#1B8DC5!important;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.me-card .me-err{color:#ffd9d6!important;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.me-card .me-save{border:0!important;box-shadow:0 10px 26px -10px rgba(0,0,0,.45)}
