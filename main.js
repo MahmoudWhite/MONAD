@@ -272,7 +272,7 @@
   if (navEl) {
     var seaEnd = function () {
       var r = navEl.getBoundingClientRect(), logo = navEl.querySelector('.logo'), first = null;
-      [].slice.call(navEl.querySelectorAll('.nav-links, .nav-cta, .menu-btn')).some(function (el) {
+      [].slice.call(navEl.querySelectorAll('.nav-links, .nav-cta, .me-btn, .menu-btn')).some(function (el) {
         if (el.offsetParent !== null && el.getBoundingClientRect().width > 0) { first = el; return true; }
         return false;
       });
@@ -301,3 +301,163 @@
     addEventListener('resize', atEnd); atEnd();
   }
 })();
+
+/* ===== Enter MONAD: details stay on this device only; personal greeting; booking prefill ===== */
+(function () {
+  // Paste your Acuity scheduling link here when you have it, e.g. 'https://app.acuityscheduling.com/schedule.php?owner=12345678'
+  var BOOK_URL = '';
+  var KEY = 'monad-me';
+  var me = null;
+  try { me = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+
+  var modal = document.createElement('div');
+  modal.className = 'me-modal'; modal.hidden = true;
+  modal.innerHTML =
+    '<div class="me-backdrop" data-close></div>' +
+    '<div class="me-card" role="dialog" aria-modal="true" aria-labelledby="meTitle">' +
+      '<button class="me-x" type="button" aria-label="Close" data-close>&times;</button>' +
+      '<span class="logo-img me-logo" aria-hidden="true"></span>' +
+      '<h2 id="meTitle" class="me-title">Enter MONAD</h2>' +
+      '<p class="me-sub">So we can greet you by name and fill your booking for you.</p>' +
+      '<form class="me-form" novalidate>' +
+        '<div class="me-row"><label><span>First name</span><input name="first" autocomplete="given-name" required></label>' +
+        '<label><span>Last name</span><input name="last" autocomplete="family-name" required></label></div>' +
+        '<label><span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" required></label>' +
+        '<label><span>Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+961"></label>' +
+        '<p class="me-err" role="alert"></p>' +
+        '<button class="btn btn-solid me-save" type="submit">Enter MONAD</button>' +
+        '<p class="me-note">Saved only on this device. <button type="button" class="me-forget">Forget me</button></p>' +
+      '</form>' +
+    '</div>';
+  document.body.appendChild(modal);
+  var form = modal.querySelector('form'), err = modal.querySelector('.me-err');
+  var lastFocus = null;
+
+  function paint() {
+    document.querySelectorAll('.me-btn').forEach(function (b) {
+      var n = b.querySelector('.me-name');
+      n.textContent = me ? me.first : '';
+      b.classList.toggle('is-in', !!me);
+      b.setAttribute('aria-label', me ? 'Your details, ' + me.first : 'Enter MONAD');
+    });
+    modal.querySelector('.me-title').textContent = me ? 'Hi, ' + me.first : 'Enter MONAD';
+    modal.querySelector('.me-save').textContent = me ? 'Save' : 'Enter MONAD';
+    modal.querySelector('.me-forget').hidden = !me;
+    prefill();
+  }
+  function open() {
+    lastFocus = document.activeElement;
+    ['first','last','email','phone'].forEach(function (k) { form[k].value = me ? (me[k] || '') : ''; });
+    err.textContent = '';
+    modal.hidden = false; document.documentElement.classList.add('me-open');
+    requestAnimationFrame(function () { modal.classList.add('show'); });
+    setTimeout(function () { form.first.focus({preventScroll:true}); }, 60);
+  }
+  function close() {
+    modal.classList.remove('show'); document.documentElement.classList.remove('me-open');
+    setTimeout(function () { modal.hidden = true; }, 350);
+    if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.me-btn')) { e.preventDefault(); open(); }
+    else if (e.target.closest('[data-close]')) close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'Tab') { // keep focus inside the pop-up
+      var f = [].slice.call(modal.querySelectorAll('button:not([hidden]),input')).filter(function (x) { return x.offsetParent; });
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length-1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length-1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = {}; ['first','last','email','phone'].forEach(function (k) { d[k] = form[k].value.trim().slice(0, 80); });
+    if (!d.first || !d.last) { err.textContent = 'Please add your first and last name.'; return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { err.textContent = 'Please check your email.'; return; }
+    if (d.phone && !/^[+\d][\d\s()-]{5,}$/.test(d.phone)) { err.textContent = 'Please check your phone number.'; return; }
+    var isNew = !me; me = d;
+    try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (x) {}
+    paint(); close();
+    toast(isNew ? 'Welcome to MONAD, ' + me.first + '.' : 'Saved, ' + me.first + '.');
+  });
+  modal.querySelector('.me-forget').addEventListener('click', function () {
+    me = null; try { localStorage.removeItem(KEY); } catch (x) {}
+    paint(); close(); toast('Done. Your details are removed from this device.');
+  });
+
+  // a different, warm greeting on each return visit (once per visit)
+  var LINES = [
+    'Welcome back, {n}. How is your day going?',
+    'Hello again, {n}. Take a slow breath, you are here.',
+    'Good to see you, {n}.',
+    '{n}, welcome back. What are you making space for today?',
+    'Hi {n}. The sea is calm today, and so can you be.',
+    'Welcome back, {n}. One small step at a time.',
+    'Hello {n}. Glad you came back.'
+  ];
+  function partOfDay() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
+  function toast(text) {
+    var t = document.createElement('div'); t.className = 'me-toast'; t.setAttribute('role', 'status');
+    t.innerHTML = '<span class="me-wave" aria-hidden="true"></span><span>' + esc(text) + '</span>';
+    document.body.appendChild(t);
+    requestAnimationFrame(function () { t.classList.add('show'); });
+    setTimeout(function () { t.classList.remove('show'); setTimeout(function () { t.remove(); }, 600); }, 4800);
+  }
+  if (me) {
+    var seen = false; try { seen = sessionStorage.getItem('monad-greeted'); sessionStorage.setItem('monad-greeted', '1'); } catch (x) {}
+    if (!seen) {
+      var last = -1; try { last = +localStorage.getItem('monad-line'); } catch (x) {}
+      var i = Math.floor(Math.random() * (LINES.length + 1));
+      if (i === last) i = (i + 1) % (LINES.length + 1);
+      try { localStorage.setItem('monad-line', i); } catch (x) {}
+      var line = i === LINES.length ? partOfDay() + ', {n}.' : LINES[i];
+      setTimeout(function () { toast(line.replace('{n}', me.first)); }, document.documentElement.classList.contains('lb-seen') ? 700 : 2600);
+    }
+  }
+
+  // booking buttons open Acuity with the details already filled in
+  function bookHref() {
+    if (!BOOK_URL) return '';
+    var u = BOOK_URL + (BOOK_URL.indexOf('?') < 0 ? '?' : '&');
+    if (!me) return BOOK_URL;
+    return u + 'firstName=' + encodeURIComponent(me.first) + '&lastName=' + encodeURIComponent(me.last) +
+      '&email=' + encodeURIComponent(me.email) + (me.phone ? '&phone=' + encodeURIComponent(me.phone) : '');
+  }
+  function prefill() {
+    var h = bookHref(); if (!h) return;
+    document.querySelectorAll('a').forEach(function (a) {
+      if (/\bbook\b/i.test(a.textContent) && !/wa\.me|whatsapp|mailto:/i.test(a.href)) { a.href = h; a.target = '_blank'; a.rel = 'noopener'; }
+    });
+  }
+  paint();
+})();
+
+/* ===== Test invite: slides up from the bottom after "Hi, I'm Mona" (only while the test isn't done) ===== */
+(function () {
+  var sec = document.getElementById('test-invite'); if (!sec) return;
+  var strip = sec.querySelector('.test-strip'); var teaser = document.querySelector('.mona-teaser');
+  var pop = document.createElement('div'); pop.className = 'test-pop'; pop.setAttribute('role', 'complementary'); pop.setAttribute('aria-label', 'Take the test');
+  var x = document.createElement('button'); x.type = 'button'; x.className = 'test-pop-x'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '&times;';
+  strip.classList.remove('reveal'); pop.appendChild(strip); pop.appendChild(x); document.body.appendChild(pop); sec.remove();
+  var closed = false; try { closed = sessionStorage.getItem('monad-testpop') === '1'; } catch (e) {}
+  if (closed) { pop.remove(); return; }
+  x.addEventListener('click', function () { pop.classList.remove('show'); closed = true; try { sessionStorage.setItem('monad-testpop', '1'); } catch (e) {} setTimeout(function () { pop.remove(); }, 600); });
+  function check() {
+    if (closed) return;
+    var anchor = teaser || document.querySelector('.footer'); if (!anchor) return;
+    var r = anchor.getBoundingClientRect();
+    // shows once the Mona introduction has been read and you scroll a little further
+    pop.classList.toggle('show', r.bottom < innerHeight * 0.85);
+  }
+  addEventListener('scroll', check, {passive: true}); addEventListener('resize', check); check();
+})();
+
+/* ===== Monad Room events open their own page (only reachable from here) ===== */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a.event[data-ev]');
+  if (a) { try { sessionStorage.setItem('monad-ev', a.getAttribute('data-ev')); } catch (x) {} }
+});

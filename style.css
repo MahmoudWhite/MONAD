@@ -1066,3 +1066,52 @@ body:has(.test-page) .footer{
 
 /* ===== Logo now lives in the site itself (logo.svg, traced from the original): sharp at every size, no outside dependency ===== */
 .logo-img,.logo .logo-img,.loader-logo,.f-mark .f-logo{aspect-ratio:1765/349;-webkit-mask:url("logo.svg") center/100% 100% no-repeat!important;mask:url("logo.svg") center/100% 100% no-repeat!important}
+
+/* ===== Enter MONAD button + pop-up + greeting ===== */
+.me-btn{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;min-width:44px;padding:0 13px;margin-left:8px;border-radius:999px;border:1px solid rgba(27,141,197,.28);background:rgba(255,255,255,.55);color:#1B8DC5;font:500 14px/1 inherit;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .3s,border-color .3s,transform .3s}
+.me-btn:hover{background:rgba(255,255,255,.85);border-color:#1B8DC5}
+.me-btn:focus-visible{outline:2px solid #1B8DC5;outline-offset:3px}
+.me-name{max-width:9ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-name:empty{display:none}
+.me-btn:not(.is-in){padding:0;width:44px;justify-content:center}
+@media (max-width:420px){.me-name{display:none}.me-btn{padding:0;width:40px;height:40px;justify-content:center;margin-left:6px}}
+@media (max-width:300px){.me-btn{width:36px;height:36px;margin-left:4px}}
+html.me-open{overflow:hidden}
+.me-modal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.me-modal[hidden]{display:none}
+.me-backdrop{position:absolute;inset:0;background:rgba(8,40,60,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s}
+.me-card{position:relative;width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:none;padding:clamp(24px,5vw,38px);border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(234,244,250,.86));border:1px solid rgba(255,255,255,.9);box-shadow:0 30px 80px -20px rgba(8,50,80,.45),inset 0 1px 0 #fff;-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);color:#123;opacity:0;transform:translateY(24px) scale(.97);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.me-card::-webkit-scrollbar{display:none}
+.me-modal.show .me-backdrop{opacity:1}
+.me-modal.show .me-card{opacity:1;transform:none}
+.me-x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(27,141,197,.08);color:#1B8DC5;font-size:24px;line-height:1;cursor:pointer}
+.me-logo{width:96px;color:#1B8DC5;margin-bottom:18px}
+.me-title{font-family:inherit;font-weight:400;font-size:clamp(26px,6vw,32px);margin:0 0 6px;color:#0f2a3a}
+.me-sub{margin:0 0 22px;color:#3d5868;font-size:15px;line-height:1.5}
+.me-form{display:grid;gap:14px}
+.me-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:360px){.me-row{grid-template-columns:1fr}}
+.me-form label{display:grid;gap:6px;font-size:13px;color:#3d5868;letter-spacing:.02em}
+.me-form input{width:100%;box-sizing:border-box;height:48px;padding:0 16px;border-radius:14px;border:1px solid rgba(27,141,197,.25);background:rgba(255,255,255,.8);font:16px/1 inherit;color:#0f2a3a;transition:border-color .25s,box-shadow .25s}
+.me-form input:focus{outline:0;border-color:#1B8DC5;box-shadow:0 0 0 4px rgba(27,141,197,.15)}
+.me-err{min-height:1em;margin:0;color:#b4413a;font-size:14px}
+.me-err:empty{display:none}
+.me-save{width:100%;justify-content:center;margin-top:4px}
+.me-note{margin:2px 0 0;text-align:center;font-size:13px;color:#5b7484}
+.me-forget{border:0;background:none;padding:0 0 0 6px;color:#1B8DC5;text-decoration:underline;cursor:pointer;font:inherit}
+.me-toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));z-index:190;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px);padding:14px 22px;border-radius:999px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.95);box-shadow:0 18px 50px -14px rgba(8,50,80,.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:#0f2a3a;font-size:15px;opacity:0;transform:translate(-50%,20px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.me-toast.show{opacity:1;transform:translate(-50%,0)}
+.me-wave{flex:none;width:22px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 10'%3E%3Cpath d='M1 6c3-4 5-4 7 0s4 4 6 0 5-4 7 0' fill='none' stroke='%231B8DC5' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (prefers-reduced-motion:reduce){.me-card,.me-toast,.me-backdrop{transition:none}}
+
+/* ===== Tighter join: Personal Reset -> Monad Room (no dead space) ===== */
+.room-band{padding-top:calc(clamp(40px,5vw,70px) + clamp(48px,6vw,84px))!important}
+@media (max-width:900px){.rs-copy{padding-bottom:calc(clamp(40px,5vw,70px) + 36px)!important}}
+
+/* ===== Test invite pop-up (from the bottom) ===== */
+.test-pop{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));z-index:150;width:min(760px,calc(100vw - 24px));transform:translate(-50%,calc(100% + 40px));opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s;pointer-events:none}
+.test-pop.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.test-pop .test-strip{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 24px 60px -18px rgba(8,50,80,.45);padding-right:56px}
+.test-pop-x{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(27,141,197,.1);color:#1B8DC5;font-size:22px;line-height:1;cursor:pointer}
+@media (max-width:760px){.test-pop .test-strip{padding:16px 16px 16px;gap:12px}.test-pop-x{top:10px;transform:none;right:10px}.test-pop .ts-text{padding-right:34px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.test-pop{transition:opacity .3s}}
