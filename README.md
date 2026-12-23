@@ -50,3 +50,6 @@ Further down the pages, the photos are now looping beach videos from Mixkit (fre
 - Monad Room: beach gathering, white tables and umbrellas at sunset (pexels.com/video/38591835)
 - MONAD Business, homepage: meeting room with sea view (pexels.com/video/11385038)
 - Companies page: empty glass meeting room (pexels.com/video/5716999)
+- Homepage opening: drone shot of a sunset over wet sand (pexels.com/video/13512568)
+- Footer: silhouettes walking along the shore at sunset (pexels.com/video/31472062)
+- Monad Room: bonfire by the shore (pexels.com/video/7147510)
