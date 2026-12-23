@@ -734,3 +734,100 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
   .wave .w1{display:none}
   .ripples i:nth-child(3){display:none}
 }
+
+/* ===== Every device: phones, minis, flips, folds, iPads, tablets, any ratio ===== */
+/* nothing may ever widen the page sideways (iOS/Android swipe wobble) */
+html,body{max-width:100%}
+main,.footer,#room,.events,.duo,.grid3,.grid2,.steps,.timeline,.fun{overflow-x:clip}
+/* hero content never slides under the menu bar, whatever the screen height */
+.hero,.phero{padding-top:clamp(96px,14vh,130px)}
+.hero{min-height:max(100svh,560px)}
+/* short screens: phones sideways, foldables, small laptops */
+@media (max-height:560px){
+  .hero,.phero{min-height:auto;padding-top:104px}
+  .hero-in,.phero .hero-in{padding-bottom:96px!important}
+  .hero .display,.phero .display{font-size:clamp(30px,5.2vw,52px)}
+  .hero-copy{gap:16px}
+  .hero .lead,.phero .lead{font-size:16px}
+  .btn{padding:13px 22px;font-size:15px}
+  .nav-wrap{top:10px}
+  .room-side{position:static}
+  .vband,.vcards{padding:calc(var(--sec) + 30px) 0}
+}
+/* very narrow: Galaxy Fold cover screen, flip cover screens, iPhone SE (1st gen) */
+@media (max-width:360px){
+  :root{--pad:16px}
+  .nav{padding:8px 8px 8px 16px;gap:10px}
+  .logo svg{width:96px;height:17px}
+  .menu-btn{width:40px;height:40px}
+  .hero .display,.phero .display{font-size:clamp(30px,10vw,40px)}
+  .h2{font-size:clamp(30px,9vw,38px)}
+  .statement{font-size:26px}
+  .btn{padding:14px 20px;font-size:15px}
+  .hero-btns .btn{width:100%;justify-content:center}
+  .event{grid-template-columns:64px minmax(0,1fr) auto;gap:12px}
+  .event .date{min-width:0;padding:6px}
+  .event .date b{font-size:34px}
+  .event .go{width:40px;height:40px}
+  .shore{gap:2px}
+  .quote{padding:24px;min-height:0}
+  .slider{grid-auto-columns:88%}
+  .f-grid{grid-template-columns:1fr}
+  .f-big{font-size:20px;word-break:break-word}
+  .pboat-track,.progress{left:28px!important;right:28px!important}
+}
+/* foldables open & small tablets (square-ish screens) */
+@media (min-width:600px) and (max-width:900px) and (min-aspect-ratio:3/4){
+  .test-in{gap:40px}
+  .duo{grid-template-columns:1fr 1fr}
+  .aud{min-height:420px}
+}
+/* huge & ultra-wide screens: keep everything centred and readable */
+@media (min-width:1800px){
+  :root{--wrap:1480px}
+  .hero .display,.phero .display{font-size:96px}
+}
+@media (min-aspect-ratio:21/9){ .hero{min-height:max(100svh,720px)} }
+
+/* ===== Apple-style liquid glass menu bar ===== */
+.nav{
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.14))!important;
+  -webkit-backdrop-filter:blur(26px) saturate(185%) brightness(1.06)!important;
+  backdrop-filter:blur(26px) saturate(185%) brightness(1.06)!important;
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -1px 0 rgba(255,255,255,.18),
+    inset 0 0 22px rgba(255,255,255,.12),
+    0 10px 34px rgba(10,50,74,.14),
+    0 1px 2px rgba(10,50,74,.08)!important;
+}
+.nav::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,rgba(255,255,255,.16) 100%)}
+.nav-wrap.compact .nav{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.3))!important}
+.nav>*{position:relative;z-index:1}
+.nav-links a{color:var(--ink);transition:background .35s,box-shadow .35s,color .35s}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 10px rgba(10,50,74,.08);color:var(--blue-ink)}
+.nav-links .badge{background:rgba(27,141,197,.14);color:var(--blue-ink)}
+.nav-cta{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(27,141,197,.35)}
+.menu-btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(27,141,197,.3)}
+.sheet{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.35))!important;-webkit-backdrop-filter:blur(26px) saturate(185%);backdrop-filter:blur(26px) saturate(185%);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 20px 50px rgba(10,50,74,.18)}
+
+/* ===== The boat sails on its own water line under the bar ===== */
+.nav-water{position:relative;max-width:var(--wrap);margin:0 auto;height:0;pointer-events:none}
+.nav-water .progress{position:absolute;top:12px;bottom:auto;left:34px!important;right:34px!important;height:1.5px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(27,141,197,.25),var(--blue))}
+.nav-water::before{content:"";position:absolute;top:12px;left:34px;right:34px;height:1px;background:rgba(255,255,255,.35);border-radius:2px}
+.nav-water .pboat-track{top:13px;bottom:auto;left:34px;right:34px}
+.nav-water .pboat{bottom:-1px;width:24px;left:-12px!important;color:var(--blue);filter:drop-shadow(0 1px 2px rgba(255,255,255,.7))}
+@media (max-width:360px){.nav-water .progress,.nav-water::before,.nav-water .pboat-track{left:24px!important;right:24px!important}}
+
+/* ===== Softer, lighter text in the sections ===== */
+:root{--ink:#2B4A5C;--muted:#6E8089}
+.display,.h2,.h3,.statement,.quote blockquote,.event h3{color:#2B4A5C}
+.hero .display,.phero .display,.test .h2,.vband .h2,.vcards .h2,.footer .display,.aud .h2,.aud h3{color:#fff}
+.test-card .h3,.test-card h3{color:#2B4A5C}
+.lead,.small,.event p,.quote footer{color:#6E8089}
+.hero .lead,.phero .lead,.test .lead,.vband .lead,.footer .lead{color:rgba(255,255,255,.88)}
+.quote footer b{color:#2B4A5C}
+body{color:#2B4A5C}
