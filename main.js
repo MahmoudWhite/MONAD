@@ -123,6 +123,7 @@
       b.addEventListener('click', function () {
         var i = +b.dataset.q, card = slider.children[i];
         if (card) slider.scrollTo({ left: card.offsetLeft - slider.offsetLeft, behavior: 'smooth' });
+        if (card) { card.classList.remove('unroll'); void card.offsetWidth; card.classList.add('unroll'); }
         mark(i);
       });
     });
@@ -490,3 +491,25 @@ document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a.event[data-ev]');
   if (a) { try { sessionStorage.setItem('monad-ev', a.getAttribute('data-ev')); } catch (x) {} }
 });
+
+/* ===== Cinema mode: chapter numbers + chapter guide on laptops ===== */
+(function () {
+  var list = [['#top', 'Welcome'], ['#messages', 'Messages'], ['#reset', 'Personal Reset'], ['#room', 'Monad Room'], ['#business', 'MONAD Business'], ['.mona-teaser', 'Mona']];
+  var found = list.map(function (x) { return [document.querySelector(x[0]), x[1]]; }).filter(function (x) { return x[0] && !x[0].hidden; });
+  if (found.length < 4) return;
+  found.forEach(function (x, i) { if (i) x[0].setAttribute('data-chapter', ('0' + i).slice(-2) + ' — ' + x[1].toUpperCase()); });
+  var nav = document.createElement('nav'); nav.className = 'chapters'; nav.setAttribute('aria-label', 'Chapters');
+  nav.innerHTML = found.map(function (x, i) { return '<a href="#" data-i="' + i + '" aria-label="' + x[1] + '"><span>' + x[1] + '</span></a>'; }).join('');
+  document.body.appendChild(nav);
+  var dots = [].slice.call(nav.querySelectorAll('a'));
+  nav.addEventListener('click', function (e) { var a = e.target.closest('a'); if (!a) return; e.preventDefault(); found[+a.dataset.i][0].scrollIntoView({ behavior: 'smooth' }); });
+  var tick = function () { var mid = innerHeight * .45, on = 0; found.forEach(function (x, i) { if (x[0].getBoundingClientRect().top <= mid) on = i; }); dots.forEach(function (d, i) { d.classList.toggle('on', i === on); }); };
+  addEventListener('scroll', tick, { passive: true }); tick();
+})();
+
+/* phone chapters: "02 / 05 · Personal Reset" line on each section */
+(function () {
+  var L = [['#messages', 'Messages'], ['#reset', 'Personal Reset'], ['#room', 'Monad Room'], ['#business', 'MONAD Business'], ['.mona-teaser', 'Mona']]
+    .map(function (x) { return [document.querySelector(x[0]), x[1]]; }).filter(function (x) { return x[0] && !x[0].hidden; });
+  L.forEach(function (x, i) { x[0].setAttribute('data-chapter-m', ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + L.length).slice(-2) + ' · ' + x[1]); });
+})();
