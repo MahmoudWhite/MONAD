@@ -1404,3 +1404,146 @@ body:has(.test-page) .footer{background:#1676A9!important}
   #messages .slider{grid-auto-columns:calc(100% - 2px)!important}
   #messages .quote{padding:30px 20px!important}
 }
+
+/* =====================================================================
+   POLISH: the "doesn't look AI-made" pass
+   ===================================================================== */
+/* 1. left-aligned reading everywhere (no centred blocks of text) */
+#business .biz-in{text-align:left!important;align-items:flex-start!important;margin-left:0}
+#business .biz-in .h2,#business .biz-in .lead{margin-left:0!important;margin-right:auto!important}
+#messages .quote,#messages .quote footer{text-align:left!important;justify-content:flex-start!important}
+#messages .quote blockquote{margin:0!important}
+.sec-head.center,.center{text-align:left}
+.sec-head.center .eyebrow,.sec-head.center .h2{margin-left:0!important}
+
+/* 2. one card style: same radius, same quiet border, same soft shadow */
+:root{--card-r:20px;--card-b:1px solid rgba(15,42,58,.08);--card-sh:0 24px 48px -28px rgba(10,50,74,.35)}
+.card,.event,.quote,.me-card,.test-strip,.ev-facts>div,.page,.biz-card,.vcards .card,#reset .rs-copy{border-radius:var(--card-r)!important}
+.card,.quote:not(#messages .quote),.test-strip{border:var(--card-b)!important;box-shadow:var(--card-sh)!important}
+.event{border:1px solid rgba(255,255,255,.16)!important;box-shadow:none!important;background:rgba(255,255,255,.07)!important}
+#messages .quote{border-radius:var(--card-r)!important}
+#messages .quote::before,#messages .quote::after{display:none!important}
+
+/* 3. fewer lines, no gradients */
+.points li{border:0!important;padding-top:10px!important;padding-bottom:10px!important}
+.points{border:0!important}
+#messages .shore::before{display:none!important}
+.btn,.btn-solid,.nav-cta,.me-save,.sheet-cta{background-image:none!important}
+#messages::after{background:rgba(8,30,46,.62)!important}
+.me-veil{background:rgba(8,40,60,.5)!important}
+#messages .quote{background:#f5ecda!important}
+.sheet{background:rgba(250,247,240,.94)!important}
+
+/* 4. events read like real dates: Fri / 16 / Jan */
+.event .date{display:grid;justify-items:start;line-height:1.05}
+.event .date span:first-child{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
+.event .date b{font-size:30px}
+
+/* 5. pressed states: everything you can tap answers your finger */
+.btn,.nav-cta,.round,.menu-btn,.me-btn,.event,.card,.sbottle,.test-strip,.link,.chapters a{transition:transform .15s ease,filter .15s ease}
+.btn:active,.nav-cta:active,.round:active,.menu-btn:active,.me-btn:active,.sheet-cta:active{transform:scale(.96)!important;filter:brightness(.92)}
+.event:active,.card:active,.test-strip:active{transform:scale(.985)!important;filter:brightness(.96)}
+.link:active{opacity:.7}
+@media (hover:none){.btn,.event,.card{-webkit-tap-highlight-color:transparent}}
+
+/* 6. keyboard-safe pop-up on phones: sits at the top and scrolls, never hidden under the keyboard */
+@media (max-width:760px){
+  .me-modal{align-items:start!important;overflow-y:auto;padding-top:max(14px,env(safe-area-inset-top))!important}
+  .me-card{max-height:none!important;margin-bottom:calc(var(--kb,0px) + 24px)}
+}
+
+/* 7. phone menu grows out of the button instead of popping in */
+@media (max-width:1024px){
+  .sheet{transform-origin:calc(100% - 26px) 0;clip-path:circle(0 at calc(100% - 26px) 0);transition:clip-path .55s cubic-bezier(.7,0,.2,1)}
+  .sheet.grow{clip-path:circle(150% at calc(100% - 26px) 0)}
+  .sheet a{opacity:0;transform:translateY(8px);transition:opacity .3s,transform .35s}
+  .sheet.grow a{opacity:1;transform:none}
+  .sheet.grow a:nth-child(2){transition-delay:.05s}.sheet.grow a:nth-child(3){transition-delay:.1s}.sheet.grow a:nth-child(4){transition-delay:.15s}.sheet.grow a:nth-child(5){transition-delay:.2s}.sheet.grow a:nth-child(6){transition-delay:.25s}
+}
+
+/* 8. inner pages: the big title collapses into the menu bar as you scroll */
+.nav-title{position:absolute;left:50%;top:50%;transform:translate(-50%,-30%);opacity:0;pointer-events:none;font-family:var(--serif);font-size:18px;white-space:nowrap;color:#0f2a3a;transition:opacity .35s,transform .35s}
+.nav.title-in .nav-title{opacity:1;transform:translate(-50%,-50%)}
+@media (min-width:1025px){.nav.title-in .nav-links{opacity:0;pointer-events:none;transition:opacity .3s}.nav:hover .nav-links{opacity:1;pointer-events:auto}.nav:hover .nav-title{opacity:0}}
+@media (max-width:420px){.nav-title{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet a,.nav-title{transition:none!important}}
+@media (max-width:760px){.nav-title{display:none!important}}
+
+/* phones: scrolling down, the bar slowly folds itself into the round menu button (with a little "click" as it lands);
+   scrolling up, it unfolds back out and the logo and profile drift back in */
+@media (max-width:760px){
+  .nav-wrap .nav{max-width:calc(100vw - 24px);margin-left:auto;overflow:hidden;
+    transition:max-width .8s cubic-bezier(.65,0,.25,1),padding .8s cubic-bezier(.65,0,.25,1),box-shadow .6s,background .6s}
+  .nav-wrap .nav .logo,.nav-wrap .nav .me-btn,.nav-wrap .nav .nav-sea{
+    transition:opacity .45s ease .25s,transform .7s cubic-bezier(.2,.8,.2,1) .15s,filter .45s ease .25s}
+  .nav-wrap.shrink .nav{max-width:60px;padding-left:6px!important;padding-right:6px!important;justify-content:flex-end!important;
+    box-shadow:0 14px 34px -12px rgba(10,50,74,.5)}
+  .nav-wrap.shrink .nav .logo,.nav-wrap.shrink .nav .me-btn,.nav-wrap.shrink .nav .nav-sea{
+    opacity:0;transform:translateX(-28px) scale(.85);filter:blur(4px);pointer-events:none;
+    transition:opacity .3s ease,transform .6s cubic-bezier(.65,0,.25,1),filter .3s ease}
+  .nav-wrap .nav .menu-btn{flex:none;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+  .nav-wrap.shrink .nav .menu-btn{animation:navClick .55s cubic-bezier(.3,1.6,.5,1) .7s both}
+  .nav-wrap.unshrink .nav .menu-btn{animation:navOpen .5s cubic-bezier(.3,1.6,.5,1) both}
+  @keyframes navClick{0%{transform:scale(1)}45%{transform:scale(.82)}100%{transform:scale(1)}}
+  @keyframes navOpen{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){.nav-wrap .nav,.nav-wrap .nav *{transition:none!important;animation:none!important}}
+@media (max-width:760px){.nav-wrap .nav{margin-left:auto!important;margin-right:0!important}}
+
+/* every text wraps neatly, on every screen: long words break instead of spilling, titles balance their lines, paragraphs avoid lonely last words */
+h1,h2,h3,h4,p,li,blockquote,a,span,label,button,small,b,em{overflow-wrap:break-word;word-break:normal;hyphens:manual}
+h1,h2,h3,.h2,.display,.ttl{text-wrap:balance}
+p,li,blockquote,.lead{text-wrap:pretty}
+.btn,.nav-cta,.sheet-cta{white-space:normal;text-align:center}
+input,textarea{min-width:0}
+
+/* =====================================================================
+   PROPER SPACING: one rhythm everywhere (8-point scale)
+   label → title 12 · title → text 16 · text → content 32 · between items 16 · between cards 16–24
+   ===================================================================== */
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--sec-y:clamp(72px,9vw,128px)}
+.eyebrow{margin:0 0 var(--s3)!important}
+.h2,.ttl,.display,h1,h2{margin-top:0!important;margin-bottom:var(--s4)!important}
+.lead{margin-top:0!important;margin-bottom:var(--s6)!important}
+.lead:last-child,.h2:last-child{margin-bottom:0!important}
+.actions,.hero-btns{gap:var(--s4)!important;margin-top:var(--s6)!important}
+.points{display:grid;gap:var(--s2)!important;margin:0!important}
+.points li{display:grid!important;grid-template-columns:44px minmax(0,1fr)!important;gap:var(--s4)!important;align-items:baseline}
+.events,.grid3,.steps,.cards{gap:var(--s4)!important}
+@media (min-width:761px){.events{gap:var(--s4)!important}.grid3,.cards{gap:var(--s5)!important}}
+.card,.quote,.event,.test-strip{padding:var(--s5)!important}
+@media (min-width:761px){.card,.quote{padding:var(--s6)!important}#messages .quote{padding:var(--s7) var(--s8)!important}}
+.card>*+*{margin-top:var(--s3)}
+.event{gap:var(--s4)!important}
+.room-head>*+*,.biz-in>*+*,.rs-copy>*+*{margin-top:0}
+.sec{padding-top:var(--sec-y);padding-bottom:var(--sec-y)}
+.footer .f-grid{gap:var(--s6)!important}
+.me-form{gap:var(--s4)!important}
+@media (max-width:760px){
+  .card,.quote,.event,.test-strip{padding:var(--s5)!important}
+  #reset .rs-copy{padding:var(--s6) var(--s5)!important}
+  .points li{grid-template-columns:36px minmax(0,1fr)!important;gap:var(--s3)!important}
+}
+
+/* TYPE RHYTHM (from web typography guidance): body lines 1.6, titles tight 1.1,
+   label sits close to its title, title sits closer to its text than to the block above it,
+   paragraphs separated by about one line, more space above a title than below it */
+body{line-height:1.6}
+p,li,.lead,blockquote,label{line-height:1.6}
+.lead{line-height:1.55}
+h1,h2,.display,.h2,.ttl{line-height:1.08!important;letter-spacing:-.015em}
+h3,.card h3,.event h3{line-height:1.25!important;margin:0 0 var(--s2)!important}
+p+p{margin-top:var(--s4)!important}
+.card p,.event p,.points li{line-height:1.55}
+.eyebrow+.h2,.eyebrow+h2,.eyebrow+h1{margin-top:0!important}
+.h2+.lead,h2+.lead,h1+.lead,h2+p,.h2+p{margin-top:0!important}
+.sec-head{margin-bottom:var(--s7)!important}
+* + .sec-head,* + .eyebrow{margin-top:var(--s7)}
+.sec-head .eyebrow,.room-head .eyebrow,.biz-in .eyebrow,.rs-copy .eyebrow,.teaser .eyebrow,.head .eyebrow,.hero-in .eyebrow{margin-top:0!important}
+@media (max-width:760px){
+  .rs-copy,.room-head,.biz-in,.teaser>div{gap:0!important;row-gap:0!important}
+  .lead{margin-bottom:var(--s5)!important}
+  .h2,h2{margin-bottom:var(--s3)!important}
+  .points{gap:0!important}.points li{padding:var(--s2) 0!important}
+  .actions{margin-top:var(--s5)!important}
+}

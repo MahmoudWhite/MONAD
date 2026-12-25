@@ -210,6 +210,7 @@
     if (navWrap) {
       navWrap.classList.toggle('compact', y > window.innerHeight * 0.6);
       var down = y > lastY + 4, up = y < lastY - 4;
+      if (innerWidth <= 760 && !(sheetEl && !sheetEl.hidden)) { if (down && y > 120) { navWrap.classList.add('shrink'); navWrap.classList.remove('unshrink'); } else if ((up || y < 60) && navWrap.classList.contains('shrink')) { navWrap.classList.remove('shrink'); navWrap.classList.add('unshrink'); setTimeout(function () { navWrap.classList.remove('unshrink'); }, 600); } } else navWrap.classList.remove('shrink');
     }
     lastY = y; ticking = false;
   }
@@ -512,4 +513,27 @@ document.addEventListener('click', function (e) {
   var L = [['#messages', 'Messages'], ['#reset', 'Personal Reset'], ['#room', 'Monad Room'], ['#business', 'MONAD Business'], ['.mona-teaser', 'Mona']]
     .map(function (x) { return [document.querySelector(x[0]), x[1]]; }).filter(function (x) { return x[0] && !x[0].hidden; });
   L.forEach(function (x, i) { x[0].setAttribute('data-chapter-m', ('0' + (i + 1)).slice(-2) + ' / ' + ('0' + L.length).slice(-2) + ' · ' + x[1]); });
+})();
+
+/* ===== Polish: menu grows from the button, keyboard-safe pop-up, collapsing page title ===== */
+(function () {
+  var btn = document.querySelector('.menu-btn'), sheet = document.getElementById('menuSheet');
+  if (btn && sheet) {
+    new MutationObserver(function () {
+      if (!sheet.hidden && !sheet.classList.contains('grow')) requestAnimationFrame(function () { requestAnimationFrame(function () { sheet.classList.add('grow'); }); });
+      if (sheet.hidden) sheet.classList.remove('grow');
+    }).observe(sheet, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  if (window.visualViewport) {
+    var kb = function () { document.documentElement.style.setProperty('--kb', Math.max(0, innerHeight - visualViewport.height) + 'px'); };
+    visualViewport.addEventListener('resize', kb); kb();
+    document.addEventListener('focusin', function (e) { if (e.target.closest && e.target.closest('.me-card') && innerWidth < 760) setTimeout(function () { e.target.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 250); });
+  }
+  var h = document.querySelector('.phero h1'), nav = document.querySelector('.nav');
+  if (h && nav) {
+    var t = document.createElement('span'); t.className = 'nav-title'; t.setAttribute('aria-hidden', 'true'); t.textContent = h.textContent.replace(/[\[\]]/g, '');
+    (nav.querySelector('.nav-in') || nav).appendChild(t);
+    var on = function () { nav.classList.toggle('title-in', h.getBoundingClientRect().bottom < 70); };
+    addEventListener('scroll', on, { passive: true }); on();
+  }
 })();
