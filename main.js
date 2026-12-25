@@ -209,8 +209,8 @@
     var y = window.scrollY;
     if (navWrap) {
       navWrap.classList.toggle('compact', y > window.innerHeight * 0.6);
-      var down = y > lastY + 4, up = y < lastY - 4;
-      if (innerWidth <= 760 && !(sheetEl && !sheetEl.hidden)) { if (down && y > 120) { navWrap.classList.add('shrink'); navWrap.classList.remove('unshrink'); } else if ((up || y < 60) && navWrap.classList.contains('shrink')) { navWrap.classList.remove('shrink'); navWrap.classList.add('unshrink'); setTimeout(function () { navWrap.classList.remove('unshrink'); }, 600); } } else navWrap.classList.remove('shrink');
+      var down = y > lastY + 2, up = y < lastY - 4;
+      if (innerWidth <= 760 && !(sheetEl && !sheetEl.hidden)) { if (down && y > 70) { navWrap.classList.add('shrink'); navWrap.classList.remove('unshrink'); } else if ((up || y < 60) && navWrap.classList.contains('shrink')) { navWrap.classList.remove('shrink'); navWrap.classList.add('unshrink'); setTimeout(function () { navWrap.classList.remove('unshrink'); }, 600); } } else navWrap.classList.remove('shrink');
     }
     lastY = y; ticking = false;
   }
@@ -536,4 +536,47 @@ document.addEventListener('click', function (e) {
     var on = function () { nav.classList.toggle('title-in', h.getBoundingClientRect().bottom < 70); };
     addEventListener('scroll', on, { passive: true }); on();
   }
+})();
+
+/* phones: show the dots pill once past the opening, and briefly name the chapter you arrive in */
+(function () {
+  var nav = document.querySelector('.chapters'); if (!nav) return;
+  var last = null, t;
+  var tick = function () {
+    document.body.classList.toggle('chap-on', scrollY > innerHeight * .6);
+    var on = nav.querySelector('a.on');
+    if (on && on !== last) { last = on; nav.querySelectorAll('a').forEach(function (a) { a.classList.remove('say'); }); on.classList.add('say'); clearTimeout(t); t = setTimeout(function () { on.classList.remove('say'); }, 1400); }
+  };
+  addEventListener('scroll', tick, { passive: true }); tick();
+})();
+
+/* phones: dots strip shows while you scroll and slides away after; press and hold to open the list and slide to a section */
+(function () {
+  var nav = document.querySelector('.chapters'); if (!nav) return;
+  var idle;
+  addEventListener('scroll', function () { document.body.classList.add('chap-moving'); clearTimeout(idle); idle = setTimeout(function () { document.body.classList.remove('chap-moving'); }, 1400); }, { passive: true });
+  var hold, big = false, links = function () { return [].slice.call(nav.querySelectorAll('a')); };
+  var pick = function (x, y) { var el = document.elementFromPoint(x, y); var a = el && el.closest && el.closest('.chapters a'); links().forEach(function (l) { l.classList.toggle('hov', l === a); }); return a; };
+  nav.addEventListener('pointerdown', function (e) {
+    if (innerWidth > 760) return;
+    clearTimeout(idle); document.body.classList.add('chap-moving');
+    hold = setTimeout(function () { big = true; nav.classList.add('big'); if (navigator.vibrate) navigator.vibrate(8); }, 280);
+    nav.setPointerCapture && nav.setPointerCapture(e.pointerId);
+  });
+  nav.addEventListener('pointermove', function (e) { if (big) pick(e.clientX, e.clientY); });
+  var end = function (e) {
+    clearTimeout(hold);
+    if (big) { var a = pick(e.clientX, e.clientY); big = false; nav.classList.remove('big'); links().forEach(function (l) { l.classList.remove('hov'); }); if (a) { e.preventDefault(); a.click(); } }
+    idle = setTimeout(function () { document.body.classList.remove('chap-moving'); }, 1400);
+  };
+  nav.addEventListener('pointerup', end); nav.addEventListener('pointercancel', end);
+})();
+
+/* phones: work out how wide the closed circle should be (the menu button plus its frame) */
+(function () {
+  var nav = document.querySelector('.nav'), btn = document.querySelector('.menu-btn'); if (!nav || !btn) return;
+  var fit = function () { var n = nav.getBoundingClientRect(), b = btn.getBoundingClientRect(); if (!n.width) return;
+    var g = 0; nav.style.setProperty('--fl', Math.round(b.left - n.left - g) + 'px'); nav.style.setProperty('--fr', Math.max(0, Math.round(n.right - b.right - g)) + 'px');
+    nav.style.setProperty('--ft', Math.max(0, Math.round(b.top - n.top - g)) + 'px'); nav.style.setProperty('--fb', Math.max(0, Math.round(n.bottom - b.bottom - g)) + 'px'); };
+  addEventListener('resize', fit); setTimeout(fit, 300); fit();
 })();
