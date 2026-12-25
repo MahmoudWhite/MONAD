@@ -209,8 +209,16 @@
     var y = window.scrollY;
     if (navWrap) {
       navWrap.classList.toggle('compact', y > window.innerHeight * 0.6);
-      var down = y > lastY + 2, up = y < lastY - 4;
-      if (innerWidth <= 760 && !(sheetEl && !sheetEl.hidden)) { if (down && y > 70) { navWrap.classList.add('shrink'); navWrap.classList.remove('unshrink'); } else if ((up || y < 60) && navWrap.classList.contains('shrink')) { navWrap.classList.remove('shrink'); navWrap.classList.add('unshrink'); setTimeout(function () { navWrap.classList.remove('unshrink'); }, 600); } } else navWrap.classList.remove('shrink');
+      var maxY = document.documentElement.scrollHeight - innerHeight;
+      if (y < 0 || y > maxY) { lastY = Math.max(0, Math.min(y, maxY)); ticking = false; return; }   /* iPhone bounce at the top/bottom: ignore */
+      if ((y - lastY) * (window.__navDir || 0) < 0) window.__navRun = 0;                               /* direction changed: start counting again */
+      window.__navDir = y > lastY ? 1 : y < lastY ? -1 : (window.__navDir || 0);
+      window.__navRun = (window.__navRun || 0) + Math.abs(y - lastY);
+      var down = window.__navDir > 0 && window.__navRun > 24, up = window.__navDir < 0 && window.__navRun > 70;
+      if (innerWidth <= 760 && !(sheetEl && !sheetEl.hidden)) {
+        if (down && y > 70 && !navWrap.classList.contains('shrink')) { navWrap.classList.add('shrink'); navWrap.classList.remove('unshrink'); }
+        else if ((up || y < 60) && navWrap.classList.contains('shrink')) { navWrap.classList.remove('shrink'); navWrap.classList.add('unshrink'); setTimeout(function () { navWrap.classList.remove('unshrink'); }, 600); }
+      } else navWrap.classList.remove('shrink');
     }
     lastY = y; ticking = false;
   }
@@ -473,6 +481,8 @@
   var strip = sec.querySelector('.test-strip'); var teaser = document.querySelector('.mona-teaser');
   var pop = document.createElement('div'); pop.className = 'test-pop'; pop.setAttribute('role', 'complementary'); pop.setAttribute('aria-label', 'Take the test');
   var x = document.createElement('button'); x.type = 'button'; x.className = 'test-pop-x'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '&times;';
+  var tt = strip.querySelector('.ts-text'); if (tt) { var b = tt.querySelector('b'); var sub = document.createElement('span'); sub.className = 'ts-sub';
+    while (b && b.nextSibling) sub.appendChild(b.nextSibling); if (sub.textContent.trim()) { tt.appendChild(document.createTextNode(' ')); tt.appendChild(sub); } }
   strip.classList.remove('reveal'); pop.appendChild(strip); pop.appendChild(x); document.body.appendChild(pop); sec.remove();
   var closed = false; try { closed = sessionStorage.getItem('monad-testpop') === '1'; } catch (e) {}
   if (closed) { pop.remove(); return; }
@@ -500,7 +510,7 @@ document.addEventListener('click', function (e) {
   if (found.length < 4) return;
   found.forEach(function (x, i) { if (i) x[0].setAttribute('data-chapter', ('0' + i).slice(-2) + ' — ' + x[1].toUpperCase()); });
   var nav = document.createElement('nav'); nav.className = 'chapters'; nav.setAttribute('aria-label', 'Chapters');
-  nav.innerHTML = found.map(function (x, i) { return '<a href="#" data-i="' + i + '" aria-label="' + x[1] + '"><span>' + x[1] + '</span></a>'; }).join('');
+  nav.innerHTML = found.map(function (x, i) { return '<a role="button" tabindex="0" data-i="' + i + '" aria-label="' + x[1] + '"><span>' + x[1] + '</span></a>'; }).join('');
   document.body.appendChild(nav);
   var dots = [].slice.call(nav.querySelectorAll('a'));
   nav.addEventListener('click', function (e) { var a = e.target.closest('a'); if (!a) return; e.preventDefault(); found[+a.dataset.i][0].scrollIntoView({ behavior: 'smooth' }); });
@@ -588,8 +598,16 @@ document.addEventListener('click', function (e) {
     if (innerWidth > 760) { nav.style.removeProperty('--navw'); return; }
     var shut = wrap.classList.contains('shrink'); nav.style.transition = 'none'; wrap.classList.remove('shrink'); nav.style.setProperty('--navw', 'none');
     var w = Math.min(nav.scrollWidth, innerWidth - 24); nav.style.setProperty('--navw', w + 'px');
-    nav.style.setProperty('--navc', Math.round(btn.offsetWidth + 16) + 'px');
+    var h = nav.offsetHeight, b = btn.offsetWidth; nav.style.setProperty('--navh', h + 'px');
+    nav.style.setProperty('--navc', h + 'px'); nav.style.setProperty('--navpr', ((h - b) / 2) + 'px');
     if (shut) wrap.classList.add('shrink'); void nav.offsetWidth; nav.style.transition = '';
   };
-  addEventListener('resize', fit); addEventListener('load', fit); setTimeout(fit, 400); fit();
+  var lw = innerWidth; addEventListener('resize', function () { if (innerWidth !== lw) { lw = innerWidth; fit(); } }); addEventListener('load', fit); setTimeout(fit, 400); fit();
+})();
+
+/* dots: no link preview on long-press (iPhone), keyboard still works */
+(function () {
+  var nav = document.querySelector('.chapters'); if (!nav) return;
+  nav.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  nav.addEventListener('keydown', function (e) { var a = e.target.closest('a'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); a.click(); } });
 })();
