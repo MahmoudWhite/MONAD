@@ -580,3 +580,16 @@ document.addEventListener('click', function (e) {
     nav.style.setProperty('--ft', Math.max(0, Math.round(b.top - n.top - g)) + 'px'); nav.style.setProperty('--fb', Math.max(0, Math.round(n.bottom - b.bottom - g)) + 'px'); };
   addEventListener('resize', fit); setTimeout(fit, 300); fit();
 })();
+
+/* phones: exact open width and closed size for the bar, so it narrows smoothly on every browser */
+(function () {
+  var wrap = document.querySelector('.nav-wrap'), nav = document.querySelector('.nav'), btn = document.querySelector('.menu-btn'); if (!wrap || !nav || !btn) return;
+  var fit = function () {
+    if (innerWidth > 760) { nav.style.removeProperty('--navw'); return; }
+    var shut = wrap.classList.contains('shrink'); nav.style.transition = 'none'; wrap.classList.remove('shrink'); nav.style.setProperty('--navw', 'none');
+    var w = Math.min(nav.scrollWidth, innerWidth - 24); nav.style.setProperty('--navw', w + 'px');
+    nav.style.setProperty('--navc', Math.round(btn.offsetWidth + 16) + 'px');
+    if (shut) wrap.classList.add('shrink'); void nav.offsetWidth; nav.style.transition = '';
+  };
+  addEventListener('resize', fit); addEventListener('load', fit); setTimeout(fit, 400); fit();
+})();

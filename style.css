@@ -1634,3 +1634,15 @@ p+p{margin-top:var(--s4)!important}
 }
 @media (max-width:760px) and (prefers-reduced-motion:reduce){.nav-wrap .nav{transition:none!important}}
 @media (max-width:760px){.nav-wrap.shrink .nav{clip-path:inset(var(--ft,0) var(--fr,0) var(--fb,0) var(--fl,calc(100% - 62px)) round 999px)!important}}
+
+/* phones, every browser (iPhone Safari included): the bar itself narrows from its exact width to the round button,
+   content stays put and slides out under the left edge. No clip-path (Safari does not clip the glass blur with it). */
+@media (max-width:760px){
+  .nav-wrap .nav,.nav-wrap.shrink .nav{clip-path:none!important;-webkit-clip-path:none!important;margin-left:auto!important;overflow:hidden!important;
+    height:auto!important;padding:8px 8px 8px 16px!important;justify-content:flex-end!important;
+    transition:max-width .7s cubic-bezier(.65,0,.25,1),padding .7s cubic-bezier(.65,0,.25,1),box-shadow .5s!important}
+  .nav-wrap .nav{max-width:var(--navw,calc(100vw - 24px))!important}
+  .nav-wrap.shrink .nav{max-width:var(--navc,60px)!important;padding-left:8px!important}
+  .nav-wrap .nav>*{flex:none!important}
+  .nav-wrap .nav .logo{margin-right:auto!important}
+}
