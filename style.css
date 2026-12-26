@@ -2163,3 +2163,29 @@ body.home #messages.mg{border-radius:30px 30px 0 0}
 .rc-card:not(.on) .rc-mini{opacity:1}
 @media (max-width:420px){.rc-glass h3{font-size:20px}.rc-meta{font-size:12.5px;gap:4px 14px}.rc-glass{padding:14px}}
 @media (max-width:300px){.rc-card.on{width:78vw}.rc-room{display:none}}
+
+/* ---- refinements ---- */
+body.home .tr-lift{transform-origin:50% 0;overflow:hidden;will-change:transform}
+body.home #reset.pr-b{padding-top:clamp(120px,15vh,160px)!important}
+body.home #reset.pr-b .rs-copy .points li{padding:8px 0!important}
+body.home #reset.pr-b .rs-copy .points{margin-top:20px!important}
+body.home #reset.pr-b .rs-copy .actions{margin-top:24px!important}
+/* the boat sits in the water; cards gently up and down again */
+body.home #messages.mg .mg-boat{bottom:calc(100% - 15px)!important}
+body.home #messages.mg .mg-card:nth-child(odd){margin-top:36px!important}
+body.home #messages.mg .mg-card:nth-child(even){margin-top:-36px!important}
+@media (max-width:760px){body.home #messages.mg .mg-card:nth-child(odd){margin-top:24px!important}body.home #messages.mg .mg-card:nth-child(even){margin-top:-24px!important}}
+
+/* inner pages: cards and lifts */
+.ss-card{border-radius:30px 30px 0 0;box-shadow:0 -24px 50px -28px rgba(8,32,47,.45);overflow:hidden}
+.ss-dim{position:absolute;inset:0;z-index:30;pointer-events:none;background:#08202f;opacity:0}
+.tr-lift{transform-origin:50% 0;overflow:hidden}
+/* coming from another page: the page is simply there, no second entrance animation */
+html.came .words .w,html.came .late,html.came .hero-copy-fade,html.came .reveal,html.came .slide-in{animation:none!important;opacity:1!important;transform:none!important;transition:none!important;clip-path:none!important}
+
+/* no fading edges anywhere: the transitions do the work */
+body:not(.home) .phero,body:not(.home) .test-page,body:not(.home) .vband,body:not(.home) .footer{-webkit-mask-image:none!important;mask-image:none!important}
+/* testimonials: a gentle up and down, same spacing */
+body.home #messages.mg .mg-card:nth-child(odd){margin-top:18px!important}
+body.home #messages.mg .mg-card:nth-child(even){margin-top:-18px!important}
+@media (max-width:760px){body.home #messages.mg .mg-card:nth-child(odd){margin-top:12px!important}body.home #messages.mg .mg-card:nth-child(even){margin-top:-12px!important}}

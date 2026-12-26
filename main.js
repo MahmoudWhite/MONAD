@@ -670,7 +670,7 @@ document.addEventListener('click', function (e) {
     return el.querySelector(':scope > .bg, :scope > .hero-media')?'rgb(8, 32, 47)':getComputedStyle(document.body).backgroundColor;}
   function run(){
     var els=[].slice.call(document.querySelectorAll('main > section:not([hidden])'));var ft=document.querySelector('.footer');if(ft)els.push(ft);
-    if(home){els=[];}
+    els=[];
     els.forEach(function(el){el.classList.remove('xf-out','xf-in');[].slice.call(el.querySelectorAll(':scope > .xf-wash')).forEach(function(w){w.remove();});});
     function wash(el,where,col){var w=document.createElement('i');w.className='xf-wash xf-'+where;w.setAttribute('aria-hidden','true');
       var st=[0,6,18,38,62,84,100],at=[0,20,38,55,70,84,100];
@@ -749,27 +749,87 @@ document.addEventListener('click', function (e) {
   go(0);
 })();
 
-/* Homepage transitions: each section rises over the last like a card, lifts and settles, and the one beneath dims softly */
+/* Homepage transitions, a different one at each step (each used at most twice):
+   Testimonials slides over the welcome · Personal Reset lifts and settles · Monad Room melts in softly ·
+   MONAD at Work fades through · The Next Chapter slides over like a card · Hi, I'm Mona melts in softly */
 (function () {
   if (!document.body.classList.contains('home') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var secs = [].slice.call(document.querySelectorAll('main > section:not([hidden])')).filter(function (s) { return !s.classList.contains('hero'); });
-  secs.forEach(function (s, k) {
-    s.style.position = 'sticky'; s.style.zIndex = String(2 + k);
-    if (k > 0) s.classList.add('ss-card');
-    var d = document.createElement('i'); d.className = 'ss-dim'; d.setAttribute('aria-hidden', 'true'); s.appendChild(d); s.__dim = d;
-  });
-  function place() { secs.forEach(function (s) { s.style.top = Math.min(0, innerHeight - s.offsetHeight) + 'px'; }); }
+  var $ = function (s) { return document.querySelector(s); };
+  var reset = $('#reset'), room = $('#room'), biz = $('#business'), next = $('#next'), teaser = $('.mona-teaser');
+  var secs = [].slice.call(document.querySelectorAll('main > section:not(.hero)'));
+  secs.forEach(function (s, k) { s.style.position = 'relative'; s.style.zIndex = String(2 + k); });
+  // lift and settle
+  if (reset) reset.classList.add('tr-lift');
+  // soft melt: a long eased wash of the colour before
+  function melt(el, col) { if (!el) return; var w = document.createElement('i'); w.className = 'xf-wash xf-top'; w.setAttribute('aria-hidden', 'true');
+    var st = [0, 6, 18, 38, 62, 84, 100], at = [0, 20, 38, 55, 70, 84, 100];
+    w.style.background = 'linear-gradient(to top,' + st.map(function (p, i) { return 'color-mix(in srgb,' + col + ' ' + p + '%,transparent) ' + at[i] + '%'; }).join(',') + ')';
+    el.classList.add('xf-in'); el.insertBefore(w, el.firstChild); }
+  melt(room, '#F4ECDF');
+  melt(teaser, '#F4ECDF');
+  // fade-through
+  var fadeKids = biz ? [].slice.call(biz.querySelectorAll('.biz-in > *')) : [];
+  // slide-over card: MONAD at Work stays put while The Next Chapter rises over it
+  if (biz && next) { biz.style.position = 'sticky'; next.classList.add('ss-card');
+    var dim = document.createElement('i'); dim.className = 'ss-dim'; dim.setAttribute('aria-hidden', 'true'); biz.appendChild(dim); biz.__dim = dim; }
+  function place() { if (biz) biz.style.top = Math.min(0, innerHeight - biz.offsetHeight) + 'px'; }
   var tick = false;
   function frame() {
     tick = false; var H = innerHeight;
-    secs.forEach(function (s, k) {
+    if (reset) { var t = reset.getBoundingClientRect().top, p = Math.max(0, Math.min(1, 1 - t / H));
+      reset.style.transform = p < 1 ? 'scale(' + (0.93 + 0.07 * p).toFixed(4) + ')' : ''; reset.style.borderRadius = p < 1 ? Math.round(40 * (1 - p)) + 'px' : ''; }
+    if (biz) { var bt = biz.getBoundingClientRect().top, q = Math.max(0, Math.min(1, 1.15 - bt / H));
+      fadeKids.forEach(function (k, i) { var e = Math.max(0, Math.min(1, q * 1.6 - i * 0.12)); k.style.opacity = e.toFixed(3); k.style.transform = 'translateY(' + Math.round((1 - e) * 26) + 'px)'; });
+      if (next && biz.__dim) { var r = Math.max(0, Math.min(1, 1 - next.getBoundingClientRect().top / H)); biz.__dim.style.opacity = (r * 0.45).toFixed(3); } }
+  }
+  addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(frame); } }, { passive: true });
+  addEventListener('resize', function () { place(); frame(); });
+  addEventListener('load', function () { place(); frame(); });
+  place(); frame();
+})();
+
+
+/* Inner pages: a different chosen transition at each step (card slide-over, lift and settle, fade-through, soft melt), each used at most twice */
+(function () {
+  if (document.body.classList.contains('home') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var secs = [].slice.call(document.querySelectorAll('main > section:not([hidden])')).filter(function (s) { return getComputedStyle(s).display !== 'none'; });
+  if (secs.length < 2) return;
+  function solid(el) { var c = getComputedStyle(el); if (el.querySelector(':scope > .hero-media, :scope > .bg, :scope > .bg-img, :scope > video')) return null;
+    return c.backgroundColor === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.body).backgroundColor : c.backgroundColor; }
+  function lumOf(c) { var n = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); return 0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]; }
+  var order = ['card', 'lift', 'fade', 'melt'], used = { card: 0, lift: 0, fade: 0, melt: 0 }, k = 0, plan = [];
+  secs.forEach(function (s, i) { s.style.position = s.style.position || 'relative'; s.style.zIndex = String(2 + i); });
+  for (var i = 1; i < secs.length; i++) {
+    var a = secs[i - 1], b = secs[i], ca = solid(a), cb = solid(b), pick = null;
+    for (var tries = 0; tries < 4 && !pick; tries++) {
+      var t = order[(k + tries) % 4]; if (used[t] >= 2) continue;
+      if (t === 'melt' && !(ca && cb && ca !== cb && lumOf(ca) > 170 && lumOf(cb) > 170)) continue;
+      if (t === 'card' && plan.some(function (p) { return p.b === a && p.t === 'card'; })) continue;
+      pick = t;
+    }
+    if (!pick) pick = (ca && cb && ca === cb) ? 'none' : 'fade';
+    if (pick !== 'none') used[pick] = (used[pick] || 0) + 1; k++;
+    plan.push({ a: a, b: b, t: pick, ca: ca });
+  }
+  plan.forEach(function (p) {
+    if (p.t === 'card') { p.a.style.position = 'sticky'; p.a.__sticky = true; p.b.classList.add('ss-card');
+      var d = document.createElement('i'); d.className = 'ss-dim'; d.setAttribute('aria-hidden', 'true'); p.a.appendChild(d); p.a.__dim = d; p.a.__next = p.b; }
+    if (p.t === 'lift') { p.b.classList.add('tr-lift'); p.b.__lift = true; }
+    if (p.t === 'fade') { p.b.__fade = [].slice.call(p.b.querySelectorAll(':scope > .wrap > *, :scope > .wrap')).slice(0, 6); }
+    if (p.t === 'melt') { var w = document.createElement('i'); w.className = 'xf-wash xf-top'; w.setAttribute('aria-hidden', 'true');
+      var st = [0, 6, 18, 38, 62, 84, 100], at = [0, 20, 38, 55, 70, 84, 100];
+      w.style.background = 'linear-gradient(to top,' + st.map(function (q, j) { return 'color-mix(in srgb,' + p.ca + ' ' + q + '%,transparent) ' + at[j] + '%'; }).join(',') + ')';
+      p.b.classList.add('xf-in'); p.b.insertBefore(w, p.b.firstChild); }
+  });
+  function place() { secs.forEach(function (s) { if (s.__sticky) s.style.top = Math.min(0, innerHeight - s.offsetHeight) + 'px'; }); }
+  var tick = false;
+  function frame() {
+    tick = false; var H = innerHeight;
+    secs.forEach(function (s) {
       var top = s.getBoundingClientRect().top;
-      if (k > 0 && !s.querySelector('.mg-stage')) {           // lift and settle while it arrives
-        var p = Math.max(0, Math.min(1, 1 - top / H));
-        s.style.transform = p < 1 ? 'scale(' + (0.94 + 0.06 * p).toFixed(4) + ')' : '';
-      }
-      var nx = secs[k + 1];                                     // dim the one being covered
-      if (nx && s.__dim) { var q = Math.max(0, Math.min(1, 1 - nx.getBoundingClientRect().top / H)); s.__dim.style.opacity = (q * 0.45).toFixed(3); }
+      if (s.__lift) { var p = Math.max(0, Math.min(1, 1 - top / H)); s.style.transform = p < 1 ? 'scale(' + (0.93 + 0.07 * p).toFixed(4) + ')' : ''; s.style.borderRadius = p < 1 ? Math.round(40 * (1 - p)) + 'px' : ''; }
+      if (s.__fade) { var q = Math.max(0, Math.min(1, 1.15 - top / H)); s.__fade.forEach(function (el, i) { var e = Math.max(0, Math.min(1, q * 1.6 - i * 0.12)); el.style.opacity = e.toFixed(3); el.style.transform = 'translateY(' + Math.round((1 - e) * 26) + 'px)'; }); }
+      if (s.__dim && s.__next) { var r = Math.max(0, Math.min(1, 1 - s.__next.getBoundingClientRect().top / H)); s.__dim.style.opacity = (r * 0.45).toFixed(3); }
     });
   }
   addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(frame); } }, { passive: true });
