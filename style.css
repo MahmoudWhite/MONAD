@@ -2011,8 +2011,8 @@ body.home #messages.mg .mg-head .eyebrow{font-size:12px!important;letter-spacing
 @media (prefers-reduced-motion:reduce){.mg-boat svg,.mg-glints{animation:none}}
 
 /* ===== Menu bar always readable, over any photo or video ===== */
-.nav-wrap .nav{background:rgba(248,245,238,.9)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important;
-  border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 10px 30px -14px rgba(8,32,47,.35)!important}
+.nav-wrap .nav{background:linear-gradient(135deg,rgba(255,255,255,.52),rgba(255,255,255,.34))!important;-webkit-backdrop-filter:blur(22px) saturate(170%)!important;backdrop-filter:blur(22px) saturate(170%)!important;
+  border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 30px -14px rgba(8,32,47,.35)!important}
 .nav-wrap .nav .nav-links a{color:#24465a!important;text-shadow:none!important}
 .nav-wrap .nav .nav-links a[aria-current="page"]{background:rgba(27,141,197,.12)!important;color:#0f2a3a!important}
 .nav-wrap .nav .logo .logo-img{background:#1B8DC5!important;color:#1B8DC5!important}
@@ -2057,3 +2057,109 @@ html.arriving body::before{animation:pgLine .6s cubic-bezier(.65,0,.35,1) forwar
 .xf-wash.xf-bot{bottom:-1px}.xf-wash.xf-top{top:-1px}
 .xf-out::after,.xf-in::before{content:none!important}
 .xf-out>*:not(.xf-wash):not(.hero-media):not(.bg):not(.bg-img):not(video):not(.rs-media),.xf-in>*:not(.xf-wash):not(.hero-media):not(.bg):not(.bg-img):not(video):not(.rs-media){position:relative;z-index:5}
+
+/* ===== Testimonial cards: closer together, nearly on one line, always above the water ===== */
+body.home #messages.mg .mg-card:nth-child(odd){margin-top:28px!important}
+body.home #messages.mg .mg-card:nth-child(even){margin-top:-28px!important}
+body.home #messages.mg .mg-rail{gap:clamp(16px,2vw,28px)!important;top:clamp(120px,16vh,170px)!important;bottom:calc(clamp(90px,15vh,150px) + 24px)!important;z-index:2}
+body.home #messages.mg .mg-card{width:clamp(220px,26vw,340px)!important}
+body.home #messages.mg .mg-sea{z-index:1}
+@media (max-width:760px){
+  body.home #messages.mg .mg-card{width:64vw!important}
+  body.home #messages.mg .mg-card:nth-child(odd){margin-top:20px!important}
+  body.home #messages.mg .mg-card:nth-child(even){margin-top:-20px!important}
+  body.home #messages.mg .mg-rail{gap:14px!important;top:clamp(110px,15vh,140px)!important;bottom:calc(clamp(90px,15vh,150px) + 16px)!important}
+}
+
+/* ===== Testimonials water: the same soft blue water that used to be in the menu bar; cards on one line ===== */
+body.home #messages.mg .mg-sea{height:clamp(46px,7vh,70px)!important;background:none!important}
+body.home #messages.mg .mg-sea::before{content:"";position:absolute;inset:0;top:auto;height:100%;opacity:.32;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 4 Q10 0 20 4 T40 4 V10 H0Z' fill='%231B8DC5'/%3E%3C/svg%3E") repeat-x 0 0/80px 16px,linear-gradient(#1B8DC5,#1B8DC5) no-repeat 0 15px/100% 100%;animation:mgWater 3.2s linear infinite}
+@keyframes mgWater{to{background-position:80px 0,0 15px}}
+body.home #messages.mg .mg-glints{display:none!important}
+body.home #messages.mg .mg-boat{top:auto!important;bottom:calc(100% - 9px)!important;width:clamp(30px,2.8vw,40px)!important}
+body.home #messages.mg .mg-card:nth-child(odd),body.home #messages.mg .mg-card:nth-child(even){margin-top:0!important}
+body.home #messages.mg .mg-rail{bottom:calc(clamp(46px,7vh,70px) + 40px)!important}
+@media (prefers-reduced-motion:reduce){body.home #messages.mg .mg-sea::before{animation:none}}
+
+/* softer, shorter blends; between pages the screen stays still so it never looks like it loads twice */
+:root{--xfh:clamp(90px,14vh,150px)!important}
+html.arriving body::before{animation:none!important;background-size:120px 1px,120px 1px,auto!important}
+html.arriving body::after{animation:none!important;transform:translate(-50%,-70%)!important;opacity:1}
+
+/* ================= HOMEPAGE PICKS (Dec 26) ================= */
+/* --- Personal Reset B: the whole video, with the words in a glass card beside it --- */
+body.home #reset.pr-b{display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(24px,4vw,64px)!important;
+  min-height:100vh!important;padding:clamp(90px,10vh,120px) var(--pad) clamp(60px,8vh,90px)!important;background:linear-gradient(160deg,#EAF4FA 0%,#F4ECDF 100%)!important;grid-template-columns:none!important}
+body.home #reset.pr-b .rs-media{position:relative!important;inset:auto!important;flex:none;height:min(78vh,760px)!important;width:auto!important;aspect-ratio:9/16;border-radius:28px;overflow:hidden;
+  box-shadow:0 40px 80px -40px rgba(8,32,47,.55);z-index:1!important;-webkit-mask:none!important;mask:none!important}
+body.home #reset.pr-b .rs-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1!important}
+body.home #reset.pr-b .rs-copy{flex:0 1 460px;max-width:460px;padding:clamp(26px,3vw,40px)!important;border-radius:26px!important;background:rgba(255,255,255,.66)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(255,255,255,.7);box-shadow:0 30px 60px -40px rgba(8,32,47,.4)}
+@media (max-width:760px){
+  body.home #reset.pr-b{flex-direction:column!important;padding:90px 18px 56px!important}
+  body.home #reset.pr-b .rs-media{height:auto!important;width:min(74vw,340px)!important}
+  body.home #reset.pr-b .rs-copy{flex:none;width:100%;margin-top:-56px;position:relative;z-index:2!important}
+}
+
+/* --- Monad Room C: one big open card, the next rooms waiting smaller on the right --- */
+.room-c{position:relative;background:linear-gradient(180deg,#EAF4FA,#F4ECDF);padding:clamp(80px,10vh,120px) 0 clamp(40px,6vh,64px);overflow:hidden}
+.rc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
+.rc-head .lead{max-width:520px}
+.rc-nav{display:flex;gap:10px;flex:none}
+.rc-arrow{width:48px;height:48px;border-radius:50%;border:1px solid rgba(27,141,197,.3);background:#fff;color:#1B8DC5;font-size:20px;cursor:pointer;transition:background .2s,color .2s}
+.rc-arrow:hover{background:#1B8DC5;color:#fff}
+.rc-track{display:flex;gap:14px;height:clamp(380px,60vh,560px);padding:0 var(--pad);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.rc-card{position:relative;flex:0 0 auto;width:clamp(110px,13vw,190px);border-radius:24px;overflow:hidden;cursor:pointer;
+  transition:width .75s cubic-bezier(.65,0,.25,1),margin .75s cubic-bezier(.65,0,.25,1),opacity .6s ease;box-shadow:0 30px 60px -40px rgba(8,32,47,.5)}
+.rc-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease}
+.rc-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,32,47,0) 35%,rgba(8,32,47,.82))}
+.rc-card.on{width:min(60vw,780px);cursor:default}
+.rc-card.on img{transform:scale(1.03)}
+.rc-card.past{width:0;margin-right:-14px;opacity:0}
+.rc-info{position:absolute;left:0;right:0;bottom:0;padding:clamp(18px,2.4vw,32px);color:#fff}
+.rc-info h3{font-weight:300;font-size:clamp(24px,2.4vw,34px);margin:6px 0 4px}
+.rc-info p{margin:0 0 18px;opacity:.85}
+.rc-date{display:inline-flex;gap:6px;align-items:baseline;font-size:14px;letter-spacing:.06em;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.rc-date b{font-size:18px;font-weight:500}
+.rc-next{margin-left:8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:#1B8DC5}
+.rc-card:not(.on) .rc-info h3,.rc-card:not(.on) .rc-info p,.rc-card:not(.on) .rc-join,.rc-card:not(.on) .rc-next{opacity:0;pointer-events:none}
+.rc-card:not(.on) .rc-info{padding:14px}
+.rc-card .rc-info h3,.rc-card .rc-info p,.rc-card .rc-join{transition:opacity .45s ease .25s}
+.rc-dots{display:flex;justify-content:center;gap:8px;margin-top:20px}
+.rc-dots i{width:8px;height:8px;border-radius:999px;background:rgba(27,141,197,.25);transition:width .4s,background .4s}
+.rc-dots i.on{width:24px;background:#1B8DC5}
+@media (max-width:760px){
+  .rc-head{flex-direction:column;align-items:flex-start}.rc-nav{display:none}
+  .rc-track{height:clamp(380px,62vh,520px);gap:10px}
+  .rc-card{width:18vw}.rc-card.on{width:72vw}.rc-card.past{margin-right:-10px}
+}
+
+/* --- The Next Chapter B: handwriting photo on the left, words on beige --- */
+.nc-b{display:grid;grid-template-columns:1fr 1fr;min-height:min(86vh,760px);background:#F4ECDF}
+.nc-photo{position:relative;overflow:hidden}
+.nc-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nc-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(56px,7vw,110px) clamp(28px,6vw,96px)}
+.nc-pill{align-self:flex-start;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:7px 14px;border-radius:999px;background:#fff;color:#1B8DC5;margin-bottom:22px}
+@media (max-width:760px){.nc-b{grid-template-columns:1fr}.nc-photo{height:52vh}}
+
+/* --- Transitions mix: sections slide up over each other as cards, lift and settle as they arrive,
+       the one underneath gently dims, edges stay soft --- */
+body.home .ss-card{border-radius:30px 30px 0 0;box-shadow:0 -24px 50px -28px rgba(8,32,47,.45);overflow:hidden;transform-origin:50% 0;will-change:transform}
+body.home .ss-dim{position:absolute;inset:0;z-index:30;pointer-events:none;background:#08202f;opacity:0}
+body.home #messages.mg{border-radius:30px 30px 0 0}
+/* Monad Room card: a dark frosted panel at the bottom with the room's details and Learn more */
+.rc-shade{display:none}
+.rc-info{padding:clamp(12px,1.6vw,18px)!important}
+.rc-glass{padding:clamp(18px,2vw,26px);border-radius:18px;color:#fff;background:rgba(8,26,38,.52);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border:1px solid rgba(255,255,255,.14);transition:opacity .45s ease .25s}
+.rc-room{margin:10px 0 2px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+.rc-glass h3{font-weight:300;font-size:clamp(22px,2.2vw,30px);margin:0 0 10px}
+.rc-meta{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;opacity:.9}
+.rc-meta li+li::before{content:"·";margin:-0 10px 0 -12px;opacity:.6}
+.rc-more{display:inline-flex;gap:8px;align-items:center;padding:9px 16px;border-radius:999px;background:#fff;color:#1B8DC5;text-decoration:none;font-size:14px;font-weight:500}
+.rc-next{margin-left:0!important}
+.rc-mini{position:absolute;left:12px;bottom:12px;padding:6px 10px;border-radius:999px;background:rgba(8,26,38,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:13px;opacity:0;transition:opacity .4s}
+.rc-mini b{font-weight:500}
+.rc-card:not(.on) .rc-glass{opacity:0;pointer-events:none}
+.rc-card:not(.on) .rc-mini{opacity:1}
+@media (max-width:420px){.rc-glass h3{font-size:20px}.rc-meta{font-size:12.5px;gap:4px 14px}.rc-glass{padding:14px}}
+@media (max-width:300px){.rc-card.on{width:78vw}.rc-room{display:none}}
