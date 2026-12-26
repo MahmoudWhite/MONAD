@@ -1828,3 +1828,69 @@ body.home #messages.mg .h2 em{color:inherit!important;background:none!important;
 body.home #messages.mg .h2 em::before,body.home #messages.mg .h2 em::after{display:none!important}
 @media (max-width:760px){.mg-card{width:68vw!important}.mg-card:nth-child(odd){margin-top:130px!important}.mg-card:nth-child(even){margin-top:-40px!important}}
 .mg-txt blockquote{margin:0!important;padding:0!important}
+
+/* ===== No wavy lines anywhere (Dec 2026). Straight, clean edges on every page. ===== */
+.wave,.wave-top,.wave-bottom,.loader-wave{display:none!important}
+.wavy,[class*="wavy"],.rs-media,.frame,.facts-band,.phero,.hero,.footer,.sandband,.vband,.sec,section{-webkit-mask:none!important;mask:none!important;animation-name:none}
+.wavy,.frame.wavy,.facts-band.wavy{animation:none!important}
+.btn::before,.btn::after,.link::before,.link::after{-webkit-mask:none!important;mask:none!important}
+.btn .wave-line,.h2 em::after,.display em::after{display:none!important}
+/* no wavy underline under the italic words */
+.h2 em,.statement em,.display em,.light em,.test .h2 em,.footer em,.aud em{background-image:none!important}
+/* other pages: dark/video sections melt softly into the off-white beige instead of a wavy edge */
+body:not(.home) .phero,body:not(.home) .vband,body:not(.home) .footer,body:not(.home) .test-page{position:relative}
+body:not(.home) .phero::after,body:not(.home) .vband::after,body:not(.home) .test-page::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:clamp(90px,14vh,170px);background:linear-gradient(to bottom,rgba(244,238,227,0),var(--paper,#F4EEE3));z-index:2;pointer-events:none}
+body:not(.home) .vband::before,body:not(.home) .footer::before{content:"";position:absolute;left:0;right:0;top:-1px;height:clamp(90px,14vh,170px);background:linear-gradient(to top,rgba(244,238,227,0),var(--paper,#F4EEE3));z-index:2;pointer-events:none}
+body:not(.home) .phero .hero-in,body:not(.home) .vband .wrap,body:not(.home) .footer .wrap,body:not(.home) .test-page .wrap{position:relative;z-index:3}
+body:not(.home) .phero .hero-media,body:not(.home) .vband>.bg,body:not(.home) .footer>.bg,body:not(.home) .test-page>.bg{z-index:0!important}
+
+/* ===== Spacing to the reference (Dec 2026) =====
+   tight parts 4–8px · buttons 8–12px tall padding, 12–16px+ side padding · list gaps 12–16px
+   cards: 16–24px inside and between · sections 24–80px+ by screen size */
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--sec-y:clamp(48px,7vw,96px)}
+.btn,.nav-cta,.sheet-cta{padding:12px 20px!important;gap:8px!important}
+.btn svg,.link .arr{margin-left:4px}
+.chips span,.badge,.tag{padding:6px 12px!important}
+.cards,.grid2,.steps,.events,.logos,.timeline,.fun{gap:20px!important}
+.card,.step,.fun>div,.event{padding:20px 24px!important}
+.faq>div button{padding:16px 0!important}.faq p{padding-bottom:16px!important}
+.points,.checks{gap:12px!important}
+.head{gap:12px!important;margin-bottom:var(--s6)!important}
+.actions,.hero-btns{gap:12px!important}
+@media (max-width:760px){.card,.step,.fun>div,.event{padding:16px 20px!important}.cards,.steps,.events{gap:16px!important}}
+/* soft fade into beige, done by fading the section's own edge (works on every browser) */
+body:not(.home) .phero::after,body:not(.home) .vband::after,body:not(.home) .test-page::after,body:not(.home) .vband::before,body:not(.home) .footer::before{content:none!important;display:none!important}
+body:not(.home) .phero,body:not(.home) .test-page{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - clamp(90px,14vh,170px)),transparent)!important;mask-image:linear-gradient(to bottom,#000 calc(100% - clamp(90px,14vh,170px)),transparent)!important}
+body:not(.home) .vband{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 clamp(90px,14vh,170px),#000 calc(100% - clamp(90px,14vh,170px)),transparent)!important;mask-image:linear-gradient(to bottom,transparent,#000 clamp(90px,14vh,170px),#000 calc(100% - clamp(90px,14vh,170px)),transparent)!important}
+body:not(.home) .footer{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 clamp(90px,14vh,170px))!important;mask-image:linear-gradient(to bottom,transparent,#000 clamp(90px,14vh,170px))!important}
+body:not(.home){background:var(--paper)}
+
+/* ===== Fonts (Dec 2026): one simple, clean, elegant typeface everywhere — no bulky serif titles ===== */
+:root{--serif:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;--sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important}
+body,button,input,textarea,select{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important}
+h1,h2,h3,.display,.h2,.h3,.statement,.lead,blockquote,.q,.quote,.mg-txt blockquote,.f-big,.me-title,.loader-tag{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;font-variation-settings:normal!important}
+.display,h1{font-weight:400!important;letter-spacing:-.025em!important;line-height:1.08!important;font-size:clamp(36px,5.4vw,68px)!important}
+.h2,h2{font-weight:400!important;letter-spacing:-.02em!important;line-height:1.15!important;font-size:clamp(26px,3.2vw,44px)!important}
+.h3,h3{font-weight:500!important;letter-spacing:-.01em!important;line-height:1.3!important}
+.display em,.h2 em,.h3 em,h1 em,h2 em,.statement em{font-style:normal!important;font-weight:inherit!important;color:inherit!important;opacity:.62}
+.lead{font-weight:300!important;line-height:1.6!important}
+.mg-txt blockquote,.quote blockquote,blockquote{font-style:normal!important;font-weight:400!important}
+.eyebrow{font-weight:500!important;letter-spacing:.16em!important}
+.btn,.nav-cta,.nav-links a{font-weight:500!important;letter-spacing:0!important}
+@media (max-width:760px){.display,h1{font-size:clamp(32px,9vw,44px)!important}.h2,h2{font-size:clamp(24px,7vw,32px)!important}}
+/* lighter, airier type: thin elegant titles, soft body text */
+.display,h1,.h2,h2{font-weight:300!important}
+.h3,h3{font-weight:400!important}
+body,p,.lead,li{font-weight:300!important}
+b,strong,.btn,.nav-cta,.eyebrow,.mg-who b{font-weight:500!important}
+.display em,.h2 em,h1 em,h2 em{opacity:.55}
+
+/* ===== Warm titles: soft, light serif (Cormorant Garamond) — thin, letter-like, not bulky. Body stays Inter light ===== */
+:root{--serif:'Cormorant Garamond','Cormorant',Georgia,serif!important}
+h1,h2,.display,.h2,.statement,.mg-head .h2{font-family:'Cormorant Garamond','Cormorant',Georgia,serif!important;font-weight:400!important;letter-spacing:-.005em!important}
+.display,h1{font-size:clamp(42px,6vw,78px)!important;line-height:1.04!important}
+.h2,h2{font-size:clamp(32px,3.8vw,54px)!important;line-height:1.1!important}
+.h3,h3{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:500!important;font-size:clamp(22px,2vw,28px)!important;letter-spacing:0!important}
+.display em,.h2 em,.h3 em,h1 em,h2 em,.statement em{font-style:italic!important;font-weight:400!important;opacity:1!important;color:var(--blue-ink,#1B8DC5)!important}
+.mg-txt blockquote{font-family:'Cormorant Garamond',Georgia,serif!important;font-style:italic!important;font-size:clamp(19px,1.6vw,23px)!important;line-height:1.4!important}
+@media (max-width:760px){.display,h1{font-size:clamp(38px,10.5vw,52px)!important}.h2,h2{font-size:clamp(30px,8.5vw,40px)!important}}
