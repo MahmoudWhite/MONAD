@@ -1917,3 +1917,55 @@ body.home #messages.mg .h2,body.home #messages.mg .h2 em{font-family:'Inter',sys
 /* clear room under the floating menu */
 .hero,.phero{padding-top:clamp(140px,20vh,190px)!important}
 @media (max-width:760px){.hero,.phero{padding-top:128px!important}}
+/* buttons and text links in one row sit on the same centre line */
+.actions{display:flex!important;flex-wrap:wrap;align-items:center!important}
+.actions > *{margin-top:0!important;margin-bottom:0!important}
+.actions .link{display:inline-flex;align-items:center;gap:8px;line-height:1.2;padding:4px 0}
+
+/* ===================== POLISH PASS ===================== */
+/* 1. Seamless section blends: old short edge-fades off; JS (main.js "xf") overlaps each section that changes colour
+      onto the one before and fades it in over a long, eased distance, so you never see where one ends */
+main > section, body:not(.home) .phero, body:not(.home) .vband, body:not(.home) .test-page, .footer{
+  -webkit-mask-image:none!important;mask-image:none!important}
+.xf{-webkit-mask-image:var(--xfm)!important;mask-image:var(--xfm)!important;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+body.home[data-lay="final"] #messages{box-shadow:none!important}
+
+/* 2. Buttons: calm, even rhythm everywhere */
+.actions,.hero-btns,.f-ctas{display:flex!important;flex-wrap:wrap;align-items:center!important;gap:16px 20px!important}
+* + :is(.actions,.hero-btns,.f-ctas){margin-top:36px!important}
+.actions .link{margin-left:8px}
+@media (max-width:760px){.actions,.hero-btns,.f-ctas{gap:12px 16px!important}* + :is(.actions,.hero-btns,.f-ctas){margin-top:28px!important}}
+
+/* 3. Monad Room: what people say */
+.voices .head{margin-bottom:40px}
+.voice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.voice{margin:0;padding:32px 28px;border-radius:var(--card-r,22px);background:rgba(255,255,255,.72);border:1px solid rgba(43,74,92,.10);
+  display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:220px}
+.voice blockquote{margin:0;font-size:clamp(17px,1.4vw,20px);line-height:1.55;color:var(--ink)}
+.voice blockquote::before{content:"“";display:block;font-size:44px;line-height:1;color:var(--blue,#1B8DC5);opacity:.5;margin-bottom:8px}
+.voice figcaption{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue,#1B8DC5);font-weight:500}
+@media (max-width:900px){.voice-grid{grid-template-columns:1fr;gap:16px}.voice{min-height:0;padding:24px 22px}}
+
+/* 4. Footer: compact, calm, still easy to read */
+.footer{padding:clamp(64px,7vw,96px) 0 28px!important}
+.f-hero{max-width:720px;padding-bottom:clamp(40px,5vw,64px)!important}
+.f-hero .display{font-size:clamp(30px,3.4vw,46px)!important;line-height:1.15!important}
+.f-grid{padding:clamp(28px,3.5vw,44px) 0!important;gap:clamp(20px,2.5vw,36px)!important}
+.f-big{font-family:inherit!important;font-weight:300!important;font-size:clamp(17px,1.4vw,21px)!important}
+.f-label{font-size:12px!important;margin-bottom:10px!important}
+.f-col a,.f-card p{font-size:15px!important;line-height:1.7}
+.f-col{gap:6px!important}
+.f-mark{padding:clamp(28px,3vw,40px) 0 16px!important}
+.f-mark .f-logo,.f-mark svg{display:block;width:clamp(120px,14vw,180px)!important;max-width:100%}
+
+.fine{font-size:12px!important;gap:8px 24px!important;opacity:.75}
+@media (max-width:760px){.footer{padding:56px 0 24px!important}.f-hero .display{font-size:clamp(28px,7.6vw,34px)!important}}
+/* photo tops: soft dark veil so white text always reads */
+.phero .hero-media:has(.bg-img)::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(to right,rgba(10,28,42,.78) 0%,rgba(10,28,42,.55) 45%,rgba(10,28,42,.25) 100%),linear-gradient(to bottom,rgba(10,28,42,.35),rgba(10,28,42,0) 40%)}
+@media (max-width:760px){.phero .hero-media:has(.bg-img)::after{background:linear-gradient(to bottom,rgba(10,28,42,.45),rgba(10,28,42,.72))}}
+
+/* 5. Words always readable: every video and photo behind white words is gently dimmed */
+:is(.hero,.phero,.room-band,.biz-band,.vband,.footer) :is(video,.bg-img){filter:brightness(.68) saturate(.92)}
+.me-card video{filter:none}
+:is(.hero,.phero,.room-band,.biz-band,.vband,.footer) :is(.display,.h2,h1,h2,.lead,.eyebrow.light,p){text-shadow:0 1px 18px rgba(5,22,34,.35)}

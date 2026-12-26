@@ -1,0 +1,377 @@
+/* MONAD booking card — opens in the same "Enter MONAD" card, right on the page.
+   Enter MONAD -> pick a time -> how to meet -> confirmed (circle + check).
+   Also: manage links from emails (?manage=), session links from Mona (?session=), and "My appointments". */
+(function () {
+  'use strict';
+  var API = '/api/book/';
+  var VIDEO = 'https://videos.pexels.com/video-files/35040292/14844048_1280_720_30fps.mp4';
+  var PROGRAMS = { reset: 'Personal Reset', work: 'MONAD at Work', chapter: 'The Next Chapter' };
+  var METHODS = {
+    whatsapp: ['WhatsApp', '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19l-4 1z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2 1-.6 1.6c-3.6.4-7.9-3.9-7.5-7.5l1.6-.6 1 2z"/>'],
+    meet: ['Google Meet', '<rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/>'],
+    zoom: ['Zoom', '<rect x="2.5" y="6.5" width="13" height="11" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>'],
+    inperson: ['In person', '<path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>']
+  };
+  var ME_KEY = 'monad-me';
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  // ---------- talk to the booking server; on a plain static site, everything runs here in the browser ----------
+  var LOCAL = null;     // null = not known yet, true = no server (static site), false = server
+  var serverCall = function (method, route, data) {
+    return fetch(API + route, { method: method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Monad': '1' }, body: data ? JSON.stringify(data) : undefined })
+      .then(function (r) { var ct = r.headers.get('content-type') || ''; if (ct.indexOf('json') < 0) throw new Error('no server');
+        return r.json().then(function (j) { j._s = r.status; return j; }); });
+  };
+  var call = function (method, route, data) {
+    if (LOCAL === true) return Promise.resolve(local(method, route, data));
+    return serverCall(method, route, data).then(function (j) { LOCAL = false; return j; })
+      .catch(function () { if (LOCAL === false) return { error: 'No connection. Please try again.', _s: 0 }; LOCAL = true; return local(method, route, data); });
+  };
+
+  // ----- browser-only booking (no server yet): Mona's hours, saved on this device, sent to Mona on WhatsApp -----
+  var MONA_WA = '96179164249', MONA_TZ = 'Asia/Beirut';
+  var HOURS = { 1: [['09:00', '10:30'], ['16:00', '18:00']], 2: [['09:00', '10:30'], ['16:00', '18:00']], 3: [['09:00', '10:30'], ['16:00', '18:00']], 4: [['09:00', '10:30'], ['16:00', '18:00']] };
+  var LK = 'monad-bookings', AK = 'monad-account';
+  var lget = function (k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  var lset = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  function offMin(ms) { var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: MONA_TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second) - ms) / 60000; }
+  function zoned(y, m, d, h, mi) { var g = Date.UTC(y, m - 1, d, h, mi); for (var i = 0; i < 3; i++) g = Date.UTC(y, m - 1, d, h, mi) - offMin(g) * 60000; return g; }
+  function beirutDay(ms) { var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: MONA_TZ, year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return { y: +p.year, m: +p.month, d: +p.day, wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday) }; }
+  function localSlots(minutes, ignore) {
+    var now = Date.now(), from = now + 12 * 3600e3, len = minutes * 60000, taken = lget(LK, []).filter(function (b) { return b.status === 'booked' && b.token !== ignore; }), days = [];
+    for (var i = 0; i <= 30; i++) { var p = beirutDay(now + i * 864e5), slots = [];
+      (HOURS[p.wd] || []).forEach(function (r) { var a = r[0].split(':'), b = r[1].split(':'), end = zoned(p.y, p.m, p.d, +b[0], +b[1]);
+        for (var t = zoned(p.y, p.m, p.d, +a[0], +a[1]); t + len <= end; t += 30 * 60000) { if (t < from) continue;
+          if (taken.some(function (x) { var s = Date.parse(x.start), e = Date.parse(x.end); return t < e + 6e5 && t + len + 6e5 > s; })) continue; slots.push(new Date(t).toISOString()); } });
+      if (slots.length && !days.some(function (d) { return d.slots[0] === slots[0]; })) days.push({ slots: slots }); }
+    return days;
+  }
+  var stamp = function (iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
+  function whereOf(b) { return b.method === 'whatsapp' ? 'Mona will call you on WhatsApp at ' + (b.phone || 'your number') + '.' : b.method === 'meet' ? 'Google Meet: Mona will send you the link.' : b.method === 'zoom' ? 'Zoom: Mona will send you the link.' : 'In person, Awkar'; }
+  function decorate(b) {
+    b.title = b.kind === 'call' ? 'Discovery call with Mona · ' + PROGRAMS[b.program] : b.title; b.where = whereOf(b); b.methodName = METHODS[b.method] ? METHODS[b.method][0] : '';
+    var t = encodeURIComponent(b.title), d = encodeURIComponent(b.where);
+    var icsText = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MONAD//EN', 'BEGIN:VEVENT', 'UID:' + b.token + '@monadtherapy.com', 'DTSTAMP:' + stamp(new Date().toISOString()), 'DTSTART:' + stamp(b.start), 'DTEND:' + stamp(b.end), 'SUMMARY:' + b.title, 'DESCRIPTION:' + b.where, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    b.links = { apple: 'data:text/calendar;charset=utf-8,' + encodeURIComponent(icsText), google: 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + t + '&dates=' + stamp(b.start) + '/' + stamp(b.end) + '&details=' + d,
+      outlook: 'https://outlook.live.com/calendar/0/deeplink/compose?subject=' + t + '&startdt=' + b.start + '&enddt=' + b.end + '&body=' + d };
+    return b;
+  }
+  function waText(b, what) {
+    var lines = [what || 'New discovery call booking (from the website)', 'Name: ' + b.first + ' ' + b.last, 'Email: ' + b.email, 'Phone: ' + (b.phone || '-'), 'For: ' + PROGRAMS[b.program],
+      'When: ' + new Date(b.start).toLocaleString('en-GB', { timeZone: MONA_TZ, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' (Beirut time)', 'How: ' + (METHODS[b.method] ? METHODS[b.method][0] : '')];
+    if (b.notes) lines.push('Note: ' + b.notes);
+    return 'https://wa.me/' + MONA_WA + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+  function local(method, route, d) {
+    var acc = lget(AK, null), list = lget(LK, []), m;
+    if (route === 'info') return { me: acc && acc.signedIn ? acc.email : null, local: true };
+    if (route.indexOf('slots') === 0) { var mg = /manage=([a-z0-9]+)/.exec(route), cur = mg && list.filter(function (x) { return x.token === mg[1]; })[0];
+      return { minutes: 20, days: localSlots(cur ? (Date.parse(cur.end) - Date.parse(cur.start)) / 60000 : 20, cur && cur.token) }; }
+    if (route === 'enter') {
+      if (d.mode === 'in') { if (!acc || acc.email !== d.email.toLowerCase()) return { error: 'We could not find an account with this email on this device. Are you new?', switchTo: 'new', _s: 401 };
+        acc.signedIn = true; lset(AK, acc); return { ok: true, first: acc.first, last: acc.last, email: acc.email, phone: acc.phone }; }
+      acc = { first: d.first, last: d.last, email: d.email.toLowerCase(), phone: d.phone, signedIn: true }; lset(AK, acc);
+      return { ok: true, first: acc.first, last: acc.last, email: acc.email, phone: acc.phone };
+    }
+    if (route === 'logout') { if (acc) { acc.signedIn = false; lset(AK, acc); } return { ok: true }; }
+    if (route === 'call') {
+      var b = { token: Math.random().toString(36).slice(2) + Date.now().toString(36), kind: 'call', program: d.program, method: d.method, status: 'booked', start: d.start,
+        end: new Date(Date.parse(d.start) + 20 * 60000).toISOString(), first: d.first || (acc && acc.first), last: d.last || (acc && acc.last), email: d.email, phone: d.phone, notes: d.notes };
+      list.push(b); lset(LK, list); if (acc) { acc.phone = d.phone || acc.phone; lset(AK, acc); }
+      return decorate(b);
+    }
+    if (route === 'mine') { if (!acc || !acc.signedIn) return { _s: 401, error: 'Please sign in.' };
+      return { first: acc.first, bookings: list.slice().sort(function (a, c) { return a.start < c.start ? 1 : -1; }).map(decorate), offers: [] }; }
+    if ((m = /^manage\/([a-z0-9]+)(?:\/(edit|move|cancel))?$/.exec(route))) {
+      var bk = list.filter(function (x) { return x.token === m[1]; })[0]; if (!bk) return { error: 'This link only works on the device where you booked. Please message Mona on WhatsApp.' };
+      if (m[2] === 'edit') { ['first', 'last', 'phone', 'method', 'notes'].forEach(function (k) { if (d[k] != null && d[k] !== '') bk[k] = d[k]; }); bk._wa = waText(bk, 'Updated booking details'); }
+      if (m[2] === 'move') { var len = Date.parse(bk.end) - Date.parse(bk.start); bk.start = d.start; bk.end = new Date(Date.parse(d.start) + len).toISOString(); bk._wa = waText(bk, 'Booking moved to a new time'); }
+      if (m[2] === 'cancel') { bk.status = 'cancelled'; bk._wa = waText(bk, 'Booking cancelled'); }
+      lset(LK, list); var out = decorate(JSON.parse(JSON.stringify(bk))); delete bk._wa; lset(LK, list); return out;
+    }
+    if (route.indexOf('offer/') === 0) return { error: 'This link needs the booking server. Please message Mona on WhatsApp.' };
+    return { error: 'Not available yet.' };
+  }
+  var localMe = function () { try { return JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch (e) { return null; } };
+  var tzLocal = (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+  var fmtDay = function (iso, o) { return new Date(iso).toLocaleDateString('en-GB', o); };
+  var fmtTime = function (iso) { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+  var fmtFull = function (iso) { return new Date(iso).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); };
+  var I = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+
+  // ---------- the card ----------
+  var modal = document.createElement('div');
+  modal.className = 'me-modal bk-modal'; modal.hidden = true;
+  modal.innerHTML = '<div class="me-backdrop" data-bk-close></div>' +
+    '<div class="me-card bk-card" role="dialog" aria-modal="true" aria-labelledby="bkTitle">' +
+    '<video class="me-bgv" muted loop playsinline preload="none" aria-hidden="true"></video><span class="me-veil" aria-hidden="true"></span>' +
+    '<button class="me-x" type="button" aria-label="Close" data-bk-close>&times;</button>' +
+    '<div class="bk-stage"><div class="bk-pane"></div></div></div>';
+  document.body.appendChild(modal);
+  var card = modal.querySelector('.bk-card'), stage = modal.querySelector('.bk-stage');
+  var state = { program: 'reset', me: null, day: null, slot: null, days: [], mode: 'call', offer: null, manage: null, minutes: 20 };
+
+  function open() {
+    var v = modal.querySelector('.me-bgv');
+    if (!v.src) { v.src = VIDEO; v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true }); }
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+    modal.hidden = false; document.documentElement.classList.add('me-open');
+    requestAnimationFrame(function () { modal.classList.add('show'); });
+  }
+  function close() {
+    modal.classList.remove('show'); document.documentElement.classList.remove('me-open');
+    setTimeout(function () { modal.hidden = true; var v = modal.querySelector('.me-bgv'); if (v) v.pause(); }, 360);
+    if (document.body.classList.contains('bookpage')) setTimeout(function () { location.href = 'index.html'; }, 380);
+  }
+  // swap the card's content with a soft cross-fade and a smooth height change
+  function show(html, after) {
+    var olds = [].slice.call(stage.querySelectorAll('.bk-pane')); var h0 = stage.offsetHeight;
+    var pane = document.createElement('div'); pane.className = 'bk-pane'; pane.innerHTML = html;
+    stage.style.height = h0 + 'px';
+    olds.forEach(function (o) { o.classList.add('out'); o.style.position = 'absolute'; o.style.left = o.style.right = '0'; o.style.top = '0'; });
+    stage.appendChild(pane);
+    var h1 = pane.offsetHeight; requestAnimationFrame(function () { stage.style.height = h1 + 'px'; });
+    clearTimeout(show.t); show.t = setTimeout(function () { olds.forEach(function (o) { o.remove(); }); stage.style.height = ''; }, 420);
+    setTimeout(function () { olds.forEach(function (o) { if (o.parentNode) o.remove(); }); }, 460);
+    card.scrollTop = 0;
+    if (after) after(pane);
+    var f = pane.querySelector('[autofocus]'); if (f && innerWidth > 760) setTimeout(function () { f.focus({ preventScroll: true }); }, 380);
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-bk-close]')) { close(); return; }
+    var a = e.target.closest('a[href]'); if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (/^book\.html(\?|$)/.test(href) && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault(); var q = new URLSearchParams(href.split('?')[1] || '');
+      if (q.has('account')) { open(); mine(); } else start(q.get('for') || guessProgram());
+    }
+  });
+  document.addEventListener('keydown', function (e) { if (!modal.hidden && e.key === 'Escape') close(); });
+  function guessProgram() { var p = location.pathname; return /companies/.test(p) ? 'work' : /next-chapter/.test(p) ? 'chapter' : 'reset'; }
+
+  // ---------- 1. Enter MONAD ----------
+  function start(program) {
+    state.program = PROGRAMS[program] ? program : 'reset'; state.mode = 'call'; state.offer = null; state.manage = null; state.slot = null;
+    open(); show('<div class="bk-loading"><i></i><i></i><i></i></div>');
+    call('GET', 'info').then(function (r) {
+      if (r.me) { state.me = r.me; pick(); } else enter();
+    });
+  }
+  function enter(msg) {
+    var me = localMe() || {};
+    show('<span class="logo-img me-logo" aria-hidden="true"></span>' +
+      '<h2 class="me-title" id="bkTitle">Enter MONAD</h2>' +
+      '<p class="me-sub">' + (msg || 'Your space to book, move or cancel your time with Mona.') + '</p>' +
+      '<div class="bk-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="new">I\u2019m new</button><button type="button" role="tab" aria-selected="false" data-tab="in">I have an account</button></div>' +
+      '<form class="me-form bk-enter" novalidate>' +
+      '<div class="me-row bk-new"><label><span>First name</span><input name="first" autocomplete="given-name" value="' + esc(me.first) + '"></label><label><span>Last name</span><input name="last" autocomplete="family-name" value="' + esc(me.last) + '"></label></div>' +
+      '<label><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" value="' + esc(me.email) + '" autofocus></label>' +
+      '<label class="bk-new"><span>Phone (WhatsApp)</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+961" value="' + esc(me.phone) + '"></label>' +
+      '<label><span>Password</span><input name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>' +
+      '<p class="me-err" role="alert"></p>' +
+      '<button class="btn btn-solid me-save bk-go" type="submit"><span>Enter MONAD</span></button></form>', function (p) {
+      var f = p.querySelector('form'), mode = 'new';
+      p.querySelectorAll('[data-tab]').forEach(function (t) {
+        t.addEventListener('click', function () {
+          mode = t.getAttribute('data-tab');
+          p.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === t)); });
+          p.querySelectorAll('.bk-new').forEach(function (x) { x.hidden = mode !== 'new'; });
+          f.password.setAttribute('autocomplete', mode === 'new' ? 'new-password' : 'current-password');
+          f.password.placeholder = mode === 'new' ? 'At least 8 characters' : '';
+        });
+      });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); var err = f.querySelector('.me-err'), btn = f.querySelector('.bk-go'); err.textContent = '';
+        var d = { mode: mode, first: f.first.value.trim(), last: f.last.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(), password: f.password.value };
+        if (mode === 'new' && (!d.first || !d.last)) { err.textContent = 'Please add your first and last name.'; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { err.textContent = 'Please check your email.'; return; }
+        if (mode === 'new' && d.password.length < 8) { err.textContent = 'Choose a password of at least 8 characters.'; return; }
+        btn.classList.add('busy');
+        call('POST', 'enter', d).then(function (r) {
+          btn.classList.remove('busy');
+          if (!r.ok) { err.textContent = r.error || 'Something went wrong.'; if (r.switchTo) p.querySelector('[data-tab="' + r.switchTo + '"]').click(); return; }
+          state.me = r.email;
+          try { localStorage.setItem(ME_KEY, JSON.stringify({ first: r.first, last: r.last, email: r.email, phone: r.phone })); } catch (x) {}
+          document.querySelectorAll('.me-btn .me-name').forEach(function (n) { n.textContent = r.first || ''; });
+          if (state.after) { var a = state.after; state.after = null; a(); } else pick(r.first);
+        });
+      });
+    });
+  }
+
+  // ---------- 2. pick a time ----------
+  function pick(first) {
+    var isSession = state.mode === 'session', isMove = state.mode === 'move';
+    var me = localMe() || {};
+    var head = isSession ? '<p class="bk-eyebrow">' + esc(state.offer.program || 'Your session') + '</p><h2 class="me-title" id="bkTitle">' + esc(state.offer.title) + '</h2>' +
+        '<p class="me-sub">' + state.offer.minutes + ' minutes · ' + esc(state.offer.format) + (state.offer.price ? ' · ' + esc(state.offer.price) : '') + (state.offer.note ? '<br><i>' + esc(state.offer.note) + '</i>' : '') + '</p>'
+      : isMove ? '<p class="bk-eyebrow">Reschedule</p><h2 class="me-title" id="bkTitle">Pick a new time</h2><p class="me-sub">Your current time: ' + esc(fmtFull(state.manage.start)) + '</p>'
+      : '<p class="bk-eyebrow">' + (first || me.first ? 'Hi, ' + esc(first || me.first) + ' · ' : '') + 'free · 20 minutes</p><h2 class="me-title" id="bkTitle">Book your discovery call</h2>' +
+        '<p class="me-sub">A light, relaxed first conversation with Mona. No pressure.</p>' +
+        '<div class="bk-chips" role="radiogroup" aria-label="What is it about?">' + Object.keys(PROGRAMS).map(function (k) { return '<button type="button" role="radio" class="bk-chip" data-p="' + k + '" aria-checked="' + (k === state.program) + '">' + PROGRAMS[k] + '</button>'; }).join('') + '</div>';
+    show(head + '<div class="bk-cal"><div class="bk-cal-head"><span class="bk-month">&nbsp;</span><span class="bk-tz">Times in your time zone' + (tzLocal ? ' (' + esc(tzLocal.replace(/_/g, ' ')) + ')' : '') + '</span></div>' +
+      '<div class="bk-days" role="listbox" aria-label="Day"></div><div class="bk-times" aria-live="polite"><div class="bk-loading"><i></i><i></i><i></i></div></div></div>', function (p) {
+      p.querySelectorAll('.bk-chip').forEach(function (c) { c.addEventListener('click', function () { state.program = c.getAttribute('data-p'); p.querySelectorAll('.bk-chip').forEach(function (x) { x.setAttribute('aria-checked', String(x === c)); }); }); });
+      var q = isSession ? 'slots?offer=' + state.offer.token : isMove ? 'slots?manage=' + state.manage.token : 'slots';
+      call('GET', q).then(function (r) {
+        var daysEl = p.querySelector('.bk-days'), timesEl = p.querySelector('.bk-times');
+        if (r.error || !r.days) { timesEl.innerHTML = '<p class="bk-empty">' + esc(r.error || 'Could not load the times.') + '</p>'; return; }
+        // regroup slots by the visitor's own day
+        var by = {}; r.days.forEach(function (d) { d.slots.forEach(function (s) { var k = fmtDay(s, { year: 'numeric', month: '2-digit', day: '2-digit' }); (by[k] = by[k] || []).push(s); }); });
+        state.days = Object.keys(by).map(function (k) { return { slots: by[k] }; }).sort(function (a, b) { return a.slots[0] < b.slots[0] ? -1 : 1; });
+        if (!state.days.length) { timesEl.innerHTML = '<p class="bk-empty">No free times in the next weeks. Message Mona on WhatsApp and she\u2019ll find a time with you.</p>'; return; }
+        daysEl.innerHTML = state.days.map(function (d, i) { var s = d.slots[0]; return '<button type="button" role="option" class="bk-day" data-i="' + i + '" style="--i:' + i + '"><small>' + fmtDay(s, { weekday: 'short' }) + '</small><b>' + fmtDay(s, { day: 'numeric' }) + '</b><small>' + fmtDay(s, { month: 'short' }) + '</small></button>'; }).join('');
+        var choose = function (i) {
+          daysEl.querySelectorAll('.bk-day').forEach(function (b) { b.setAttribute('aria-selected', String(+b.getAttribute('data-i') === i)); });
+          p.querySelector('.bk-month').textContent = fmtDay(state.days[i].slots[0], { weekday: 'long', day: 'numeric', month: 'long' });
+          timesEl.innerHTML = state.days[i].slots.map(function (s, j) { return '<button type="button" class="bk-time" style="--i:' + j + '" data-s="' + s + '">' + fmtTime(s) + '</button>'; }).join('');
+        };
+        daysEl.addEventListener('click', function (e) { var b = e.target.closest('.bk-day'); if (b) choose(+b.getAttribute('data-i')); });
+        timesEl.addEventListener('click', function (e) {
+          var b = e.target.closest('.bk-time'); if (!b) return; state.slot = b.getAttribute('data-s');
+          b.classList.add('chosen'); setTimeout(function () { isSession ? confirmSession() : isMove ? confirmMove() : how(); }, 220);
+        });
+        choose(0);
+      });
+    });
+  }
+
+  // ---------- 3. how to meet ----------
+  function how() {
+    var me = localMe() || {};
+    show('<button class="bk-back" type="button">&larr; Change the time</button>' +
+      '<p class="bk-eyebrow">' + esc(PROGRAMS[state.program]) + ' · discovery call</p><h2 class="me-title" id="bkTitle">' + esc(fmtFull(state.slot)) + '</h2>' +
+      '<form class="me-form" novalidate><fieldset class="bk-methods"><legend>How would you like to meet?</legend><div>' +
+      ['whatsapp', 'meet', 'zoom'].map(function (k, i) { return '<label class="bk-m"><input type="radio" name="method" value="' + k + '"' + (i ? '' : ' checked') + '>' + I(METHODS[k][1]) + '<span>' + METHODS[k][0] + '</span></label>'; }).join('') +
+      '</div></fieldset><label class="bk-phone"><span>Your WhatsApp number</span><input name="phone" type="tel" inputmode="tel" value="' + esc(me.phone) + '" placeholder="+961"></label>' +
+      '<label><span>Anything you\u2019d like Mona to know? (optional)</span><textarea name="notes" rows="2" maxlength="1000"></textarea></label>' +
+      '<p class="me-err" role="alert"></p><button class="btn btn-solid me-save bk-go" type="submit"><span>Confirm my call</span></button></form>', function (p) {
+      p.querySelector('.bk-back').addEventListener('click', function () { pick(); });
+      var f = p.querySelector('form');
+      f.addEventListener('change', function () { p.querySelector('.bk-phone').hidden = f.method.value !== 'whatsapp'; });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); var err = f.querySelector('.me-err'), btn = f.querySelector('.bk-go'); err.textContent = '';
+        var m = localMe() || {};
+        var d = { email: state.me || m.email, first: m.first, last: m.last, phone: f.phone.value.trim() || m.phone, method: f.method.value, notes: f.notes.value, program: state.program, start: state.slot };
+        if (d.method === 'whatsapp' && !d.phone) { err.textContent = 'Add your WhatsApp number so Mona can call you.'; return; }
+        btn.classList.add('busy');
+        var wa = null; if (LOCAL === true) { var pre = { first: d.first, last: d.last, email: d.email, phone: d.phone, program: d.program, start: d.start, method: d.method, notes: d.notes }; wa = window.open(waText(pre), '_blank'); }
+        call('POST', 'call', d).then(function (r) {
+          btn.classList.remove('busy');
+          if (r._s === 401 && r.needPassword) { state.after = function () { how(); }; enter('Please enter MONAD again to confirm.'); return; }
+          if (r._s === 409) { err.textContent = r.error; setTimeout(pick, 1400); return; }
+          if (!r.token) { err.textContent = r.error || 'Something went wrong.'; return; }
+          done(r, 'Discovery call confirmed');
+        });
+      });
+    });
+  }
+
+  // ---------- 4. confirmed ----------
+  function row(icon, label, value, cls) { return '<div class="r">' + I(icon) + '<div><small>' + label + '</small><span class="' + (cls || '') + '">' + value + '</span></div></div>'; }
+  function done(b, eyebrow, quiet) {
+    state.manage = b;
+    var cx = b.status === 'cancelled';
+    show('<div class="bk-done' + (quiet ? ' quick' : '') + '">' +
+      (quiet ? '' : '<div class="bk-check" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="ring" cx="60" cy="60" r="52"/><path class="tick" d="M38 62 l15 15 l30 -32"/></svg></div>') +
+      '<p class="bk-eyebrow">' + esc(cx ? 'Cancelled' : eyebrow) + '</p>' +
+      '<h2 class="me-title" id="bkTitle">' + (cx ? 'This appointment is cancelled' : esc(b.first) + ', you\u2019re booked') + '</h2>' +
+      '<div class="bk-summary">' +
+        row('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'When', esc(fmtFull(b.start)), cx ? 'cx' : '') +
+        row('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'What', esc(b.title)) +
+        row(METHODS[b.method] ? METHODS[b.method][1] : '', 'How', esc(b.where || b.methodName)) +
+      '</div>' +
+      (cx ? '' : '<div class="bk-addcal"><span>Add to your calendar</span><a href="' + esc(b.links.apple) + '">Apple</a><a href="' + esc(b.links.google) + '" target="_blank" rel="noopener">Google</a><a href="' + esc(b.links.outlook) + '" target="_blank" rel="noopener">Outlook</a></div>' +
+        (LOCAL === true ? '<p class="bk-note">Your booking was sent to Mona on WhatsApp. She\u2019ll confirm the call with you there.<br>Feel free to come with any questions or thoughts you\u2019d like to explore.</p><p class="bk-note"><a class="bk-wa" href="' + esc(b._wa || waText(b)) + '" target="_blank" rel="noopener">WhatsApp didn\u2019t open? Send it to Mona</a></p>'
+          : '<p class="bk-note">You\u2019ll receive the ' + (b.kind === 'call' ? 'call' : 'session') + ' details by email shortly.' + (b.kind === 'call' ? '<br>Feel free to come with any questions or thoughts you\u2019d like to explore.' : '') + '</p>') +
+        '<div class="bk-manage"><button type="button" class="bk-pill" data-a="edit">Edit info</button><button type="button" class="bk-pill" data-a="move">Reschedule</button><button type="button" class="bk-pill bk-cx" data-a="cancel">Cancel</button></div>') +
+      (LOCAL === true && b._wa && cx ? '<p class="bk-note"><a class="bk-wa" href="' + esc(b._wa) + '" target="_blank" rel="noopener">Let Mona know on WhatsApp</a></p>' : '') +
+      '<div class="bk-foot"><button type="button" class="bk-link" data-a="again">Book another appointment</button><button type="button" class="bk-link" data-a="mine">My appointments</button></div></div>', function (p) {
+      p.addEventListener('click', function (e) {
+        var a = e.target.closest('[data-a]'); if (!a) return; var act = a.getAttribute('data-a');
+        if (act === 'edit') edit(b);
+        if (act === 'move') { state.mode = 'move'; pick(); }
+        if (act === 'cancel') askCancel(b);
+        if (act === 'again') start(state.program);
+        if (act === 'mine') mine();
+      });
+    });
+  }
+  function confirmMove() {
+    show('<div class="bk-loading"><i></i><i></i><i></i></div>');
+    call('POST', 'manage/' + state.manage.token + '/move', { start: state.slot }).then(function (r) {
+      if (!r.token) { show('<h2 class="me-title">That time was just taken</h2><p class="me-sub">' + esc(r.error || '') + '</p><button class="btn btn-solid me-save" type="button">Pick another time</button>', function (p) { p.querySelector('button').onclick = pick; }); return; }
+      state.mode = 'call'; done(r, 'New time confirmed');
+    });
+  }
+  function confirmSession() {
+    show('<div class="bk-loading"><i></i><i></i><i></i></div>');
+    call('POST', 'offer/' + state.offer.token + '/book', { start: state.slot }).then(function (r) {
+      if (!r.token) { show('<h2 class="me-title">Not booked</h2><p class="me-sub">' + esc(r.error || '') + '</p><button class="btn btn-solid me-save" type="button">Pick another time</button>', function (p) { p.querySelector('button').onclick = pick; }); return; }
+      state.mode = 'call'; done(r, 'Session confirmed');
+    });
+  }
+  function askCancel(b) {
+    show('<h2 class="me-title" id="bkTitle">Cancel this appointment?</h2><p class="me-sub">' + esc(fmtFull(b.start)) + '<br>Mona will be told straight away. You can always book a new time.</p>' +
+      '<div class="bk-manage"><button type="button" class="bk-pill" data-k>Keep it</button><button type="button" class="btn btn-solid bk-danger" data-y>Yes, cancel</button></div>', function (p) {
+      p.querySelector('[data-k]').onclick = function () { done(b, 'Your appointment', true); };
+      p.querySelector('[data-y]').onclick = function () { call('POST', 'manage/' + b.token + '/cancel', {}).then(function (r) { done(r.token ? r : b, 'Cancelled', true); }); };
+    });
+  }
+  function edit(b) {
+    show('<button class="bk-back" type="button">&larr; Back</button><h2 class="me-title" id="bkTitle">Edit your info</h2>' +
+      '<form class="me-form" novalidate><div class="me-row"><label><span>First name</span><input name="first" value="' + esc(b.first) + '"></label><label><span>Last name</span><input name="last" value="' + esc(b.last) + '"></label></div>' +
+      '<label><span>Phone (WhatsApp)</span><input name="phone" type="tel" value="' + esc(b.phone) + '"></label>' +
+      '<fieldset class="bk-methods"><legend>How would you like to meet?</legend><div>' + (b.kind === 'session' ? ['inperson', 'whatsapp', 'meet', 'zoom'] : ['whatsapp', 'meet', 'zoom']).map(function (k) {
+        return '<label class="bk-m"><input type="radio" name="method" value="' + k + '"' + (k === b.method ? ' checked' : '') + '>' + I(METHODS[k][1]) + '<span>' + METHODS[k][0] + '</span></label>'; }).join('') + '</div></fieldset>' +
+      '<label><span>Note for Mona</span><textarea name="notes" rows="2">' + esc(b.notes) + '</textarea></label>' +
+      '<p class="me-err" role="alert"></p><button class="btn btn-solid me-save bk-go" type="submit"><span>Save</span></button></form>', function (p) {
+      p.querySelector('.bk-back').onclick = function () { done(b, 'Your appointment', true); };
+      var f = p.querySelector('form');
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); var btn = f.querySelector('.bk-go'); btn.classList.add('busy');
+        if (LOCAL === true) setTimeout(function () {}, 0);
+        call('POST', 'manage/' + b.token + '/edit', { first: f.first.value, last: f.last.value, phone: f.phone.value, method: f.method.value, notes: f.notes.value }).then(function (r) {
+          btn.classList.remove('busy'); if (!r.token) { f.querySelector('.me-err').textContent = r.error || 'Not saved.'; return; } done(r, 'Saved', true);
+        });
+      });
+    });
+  }
+  function mine() {
+    show('<div class="bk-loading"><i></i><i></i><i></i></div>');
+    call('GET', 'mine').then(function (r) {
+      if (r._s === 401) { state.after = mine; enter('Enter MONAD to see your appointments.'); return; }
+      var now = new Date().toISOString();
+      var items = (r.offers || []).map(function (o) { return '<button type="button" class="bk-item bk-offer" data-o="' + o.token + '"><span><b>' + esc(o.title) + '</b><small>Mona confirmed this session. Choose your time</small></span><span class="st">Choose →</span></button>'; }).join('') +
+        (r.bookings || []).map(function (b, i) { return '<button type="button" class="bk-item" data-b="' + i + '"><span><b>' + esc(b.title) + '</b><small>' + esc(fmtFull(b.start)) + '</small></span><span class="st' + (b.status === 'cancelled' ? ' cx' : '') + '">' + (b.status === 'cancelled' ? 'cancelled' : b.start < now ? 'past' : 'upcoming') + '</span></button>'; }).join('');
+      show('<p class="bk-eyebrow">Your MONAD</p><h2 class="me-title" id="bkTitle">Hi, ' + esc(r.first || '') + '</h2>' +
+        '<div class="bk-list">' + (items || '<p class="me-sub">No appointments yet.</p>') + '</div>' +
+        '<div class="bk-foot"><button type="button" class="bk-link" data-a="again">Book a discovery call</button><button type="button" class="bk-link" data-a="out">Sign out</button></div>', function (p) {
+        p.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-b]'), o = e.target.closest('[data-o]'), a = e.target.closest('[data-a]');
+          if (b) done(r.bookings[+b.getAttribute('data-b')], 'Your appointment', true);
+          if (o) sessionFlow(o.getAttribute('data-o'));
+          if (a && a.getAttribute('data-a') === 'again') start('reset');
+          if (a && a.getAttribute('data-a') === 'out') call('POST', 'logout', {}).then(function () { state.me = null; enter(); });
+        });
+      });
+    });
+  }
+  function sessionFlow(token) {
+    open(); show('<div class="bk-loading"><i></i><i></i><i></i></div>');
+    call('GET', 'offer/' + token).then(function (o) {
+      if (o.error) { show('<h2 class="me-title">Link expired</h2><p class="me-sub">' + esc(o.error) + '</p>'); return; }
+      if (o.used) { show('<h2 class="me-title">Already booked</h2><p class="me-sub">This session is already booked. Check your email for the details.</p><button class="bk-link" type="button">My appointments</button>', function (p) { p.querySelector('button').onclick = mine; }); return; }
+      state.mode = 'session'; state.offer = Object.assign({ token: token }, o); pick();
+    });
+  }
+
+  // ---------- links from emails, and the booking page ----------
+  var q = new URLSearchParams(location.search);
+  if (q.get('manage')) { open(); show('<div class="bk-loading"><i></i><i></i><i></i></div>'); call('GET', 'manage/' + q.get('manage')).then(function (b) { if (b.token) done(b, 'Your appointment', true); else show('<h2 class="me-title">Not found</h2><p class="me-sub">' + esc(b.error || '') + '</p>'); }); }
+  else if (q.get('session')) sessionFlow(q.get('session'));
+  else if (q.has('account')) { open(); mine(); }
+  else if (document.body.classList.contains('bookpage')) start(q.get('for') || 'reset');
+  window.MonadBook = { start: start, mine: function () { open(); mine(); } };
+})();
