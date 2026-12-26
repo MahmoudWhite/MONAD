@@ -1,3 +1,4 @@
+/* MONAD build v2 · 26 Dec 2026 23:05 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -712,8 +713,11 @@ document.addEventListener('click', function (e) {
 (function () {
   var html = document.documentElement;
   if (html.classList.contains('arriving')) {
-    var t0 = Date.now(), done = function () { setTimeout(function () { html.classList.add('arrived'); setTimeout(function () { html.classList.remove('arriving', 'arrived'); }, 520); }, Math.max(0, 300 - (Date.now() - t0))); };
-    if (document.readyState === 'complete') done(); else addEventListener('load', done);
+    var t0 = Date.now(), once = false, done = function () { if (once) return; once = true; setTimeout(function () { html.classList.add('arrived'); setTimeout(function () { html.classList.remove('arriving', 'arrived'); }, 520); }, Math.max(0, 300 - (Date.now() - t0))); };
+    var ready = function () { var hm = document.querySelector('.phero .hero-media img, .phero .hero-media video, .hero .hero-media img, .hero .hero-media video');
+      if (!hm) return done(); if (hm.tagName === 'IMG' ? (hm.complete && hm.naturalWidth) : hm.readyState >= 2) return done();
+      hm.addEventListener(hm.tagName === 'IMG' ? 'load' : 'loadeddata', done, { once: true }); hm.addEventListener('error', done, { once: true }); setTimeout(done, 1800); };
+    if (document.readyState === 'complete') ready(); else addEventListener('load', ready);
     setTimeout(done, 4000);
   }
   addEventListener('pageshow', function (e) { if (e.persisted) html.classList.remove('leaving', 'arriving', 'arrived'); });
@@ -749,38 +753,70 @@ document.addEventListener('click', function (e) {
   go(0);
 })();
 
-/* Homepage transitions, a different one at each step (each used at most twice):
-   Testimonials slides over the welcome · Personal Reset lifts and settles · Monad Room melts in softly ·
-   MONAD at Work fades through · The Next Chapter slides over like a card · Hi, I'm Mona melts in softly */
+/* Section transitions, mixed per page.
+   The big one (a section sliding over the last like a card) is used once per page at most.
+   Lift-and-settle, fade-through and soft melt are used at most twice per page, in a different order on every page. */
 (function () {
-  if (!document.body.classList.contains('home') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var $ = function (s) { return document.querySelector(s); };
-  var reset = $('#reset'), room = $('#room'), biz = $('#business'), next = $('#next'), teaser = $('.mona-teaser');
-  var secs = [].slice.call(document.querySelectorAll('main > section:not(.hero)'));
-  secs.forEach(function (s, k) { s.style.position = 'relative'; s.style.zIndex = String(2 + k); });
-  // lift and settle
-  if (reset) reset.classList.add('tr-lift');
-  // soft melt: a long eased wash of the colour before
-  function melt(el, col) { if (!el) return; var w = document.createElement('i'); w.className = 'xf-wash xf-top'; w.setAttribute('aria-hidden', 'true');
-    var st = [0, 6, 18, 38, 62, 84, 100], at = [0, 20, 38, 55, 70, 84, 100];
-    w.style.background = 'linear-gradient(to top,' + st.map(function (p, i) { return 'color-mix(in srgb,' + col + ' ' + p + '%,transparent) ' + at[i] + '%'; }).join(',') + ')';
-    el.classList.add('xf-in'); el.insertBefore(w, el.firstChild); }
-  melt(room, '#F4ECDF');
-  melt(teaser, '#F4ECDF');
-  // fade-through
-  var fadeKids = biz ? [].slice.call(biz.querySelectorAll('.biz-in > *')) : [];
-  // slide-over card: MONAD at Work stays put while The Next Chapter rises over it
-  if (biz && next) { biz.style.position = 'sticky'; next.classList.add('ss-card');
-    var dim = document.createElement('i'); dim.className = 'ss-dim'; dim.setAttribute('aria-hidden', 'true'); biz.appendChild(dim); biz.__dim = dim; }
-  function place() { if (biz) biz.style.top = Math.min(0, innerHeight - biz.offsetHeight) + 'px'; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var body = document.body, home = body.classList.contains('home'), paper = getComputedStyle(body).backgroundColor;
+  var secs = [].slice.call(document.querySelectorAll('main > section:not([hidden])')).filter(function (s) { return s.offsetHeight > 0; });
+  if (secs.length < 2) return;
+  secs.forEach(function (s, i) { if (getComputedStyle(s).position === 'static') s.style.position = 'relative'; s.style.zIndex = String(2 + i); });
+  function lum(c) { var n = (String(c).match(/[\d.]+/g) || [0, 0, 0]).map(Number); return 0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]; }
+  function media(el) { return !!el.querySelector(':scope > .hero-media, :scope > .bg, :scope > .bg-img, :scope > video, :scope > .rs-media'); }
+  function colour(el) { var c = getComputedStyle(el).backgroundColor; return (c === 'rgba(0, 0, 0, 0)' || c === 'transparent') ? paper : c; }
+  function light(el) { return !media(el) && lum(colour(el)) > 170; }
+  var plan = [];
+  if (home) {
+    var g = function (s) { return document.querySelector(s); };
+    var msg = g('#messages'), reset = g('#reset'), room = g('#room'), biz = g('#business'), next = g('#next'), test = g('#test-invite'), teaser = g('.mona-teaser');
+    plan = [[msg, reset, 'card'], [reset, room, 'melt'], [room, biz, 'lift'], [biz, next, 'fade'], [next, test, 'melt']];
+  } else {
+    var orders = { 'about': ['lift', 'fade', 'melt'], 'companies': ['fade', 'melt', 'lift'], 'monad-room': ['melt', 'lift', 'fade'],
+      'personal-reset': ['fade', 'lift', 'melt'], 'next-chapter': ['lift', 'melt', 'fade'], 'test': ['melt', 'fade', 'lift'], 'event': ['fade', 'lift', 'melt'] };
+    var cardAt = { 'about': 2, 'companies': 1, 'monad-room': 3, 'personal-reset': 2, 'next-chapter': 1, 'test': 1, 'event': 2 };
+    var key = (location.pathname.split('/').pop() || 'index').replace('.html', '');
+    var order = orders[key] || ['lift', 'fade', 'melt'], used = { lift: 0, fade: 0, melt: 0 }, k = 0, cardDone = false;
+    for (var i = 1; i < secs.length; i++) {
+      var a = secs[i - 1], b = secs[i], pick = null;
+      for (var t = 0; t < 3 && !pick; t++) {
+        var c = order[(k + t) % 3]; if (used[c] >= 2) continue;
+        if (c === 'melt' && !(light(a) && light(b) && colour(a) !== colour(b))) continue;
+        if (c === 'fade' && media(b)) continue;
+        pick = c;
+      }
+      if (pick && pick !== 'card') { used[pick]++; k++; }
+      if (pick) plan.push([a, b, pick]);
+    }
+  }
+  var lifts = [], fades = [], cards = [];
+  plan.forEach(function (p) {
+    var a = p[0], b = p[1], t = p[2]; if (!a || !b) return;
+    if (t === 'card') {
+      if (getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)') b.style.backgroundColor = paper;
+      a.style.position = 'sticky'; b.classList.add('ss-card');
+      var d = document.createElement('i'); d.className = 'ss-dim'; d.setAttribute('aria-hidden', 'true'); a.appendChild(d);
+      cards.push({ a: a, b: b, dim: d });
+    }
+    if (t === 'lift') { b.classList.add('tr-lift'); b.__under = colour(a); lifts.push(b); }
+    if (t === 'fade') { var kids = [].slice.call(b.querySelectorAll(':scope > .wrap > *, :scope > .nc-copy > *, :scope > .nc-photo, :scope > .biz-in > *')); if (!kids.length) kids = [].slice.call(b.children); fades.push({ el: b, kids: kids.slice(0, 8) }); }
+    if (t === 'melt') {
+      var col = colour(a), w = document.createElement('i'); w.className = 'xf-wash xf-top'; w.setAttribute('aria-hidden', 'true');
+      var st = [0, 6, 18, 38, 62, 84, 100], at = [0, 20, 38, 55, 70, 84, 100];
+      w.style.background = 'linear-gradient(to top,' + st.map(function (q, j) { return 'color-mix(in srgb,' + col + ' ' + q + '%,transparent) ' + at[j] + '%'; }).join(',') + ')';
+      b.classList.add('xf-in'); b.insertBefore(w, b.firstChild);
+    }
+  });
+  function place() { cards.forEach(function (c) { c.a.style.top = Math.min(0, innerHeight - c.a.offsetHeight) + 'px'; }); }
   var tick = false;
   function frame() {
     tick = false; var H = innerHeight;
-    if (reset) { var t = reset.getBoundingClientRect().top, p = Math.max(0, Math.min(1, 1 - t / H));
-      reset.style.transform = p < 1 ? 'scale(' + (0.93 + 0.07 * p).toFixed(4) + ')' : ''; reset.style.borderRadius = p < 1 ? Math.round(40 * (1 - p)) + 'px' : ''; }
-    if (biz) { var bt = biz.getBoundingClientRect().top, q = Math.max(0, Math.min(1, 1.15 - bt / H));
-      fadeKids.forEach(function (k, i) { var e = Math.max(0, Math.min(1, q * 1.6 - i * 0.12)); k.style.opacity = e.toFixed(3); k.style.transform = 'translateY(' + Math.round((1 - e) * 26) + 'px)'; });
-      if (next && biz.__dim) { var r = Math.max(0, Math.min(1, 1 - next.getBoundingClientRect().top / H)); biz.__dim.style.opacity = (r * 0.45).toFixed(3); } }
+    cards.forEach(function (c) { var r = Math.max(0, Math.min(1, 1 - c.b.getBoundingClientRect().top / H)); c.dim.style.opacity = (r * 0.4).toFixed(3);
+      c.b.style.transform = r < 1 ? 'scale(' + (0.95 + 0.05 * r).toFixed(4) + ')' : ''; });
+    lifts.forEach(function (s) { var p = Math.max(0, Math.min(1, 1 - s.getBoundingClientRect().top / H));
+      s.style.transform = p < 1 ? 'scale(' + (0.94 + 0.06 * p).toFixed(4) + ')' : ''; s.style.borderRadius = p < 1 ? Math.round(36 * (1 - p)) + 'px' : ''; s.style.boxShadow = p < 1 ? '0 0 0 ' + Math.ceil(innerWidth * 0.04 + 4) + 'px ' + s.__under : ''; });
+    fades.forEach(function (f) { var q = Math.max(0, Math.min(1, (H - f.el.getBoundingClientRect().top) / (H * 0.55)));
+      f.kids.forEach(function (el, i) { var e = Math.max(0, Math.min(1, q * 1.4 - i * 0.08)); el.style.opacity = e.toFixed(3); el.style.transform = e < 1 ? 'translateY(' + Math.round((1 - e) * 24) + 'px)' : ''; }); });
   }
   addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(frame); } }, { passive: true });
   addEventListener('resize', function () { place(); frame(); });
@@ -788,52 +824,23 @@ document.addEventListener('click', function (e) {
   place(); frame();
 })();
 
-
-/* Inner pages: a different chosen transition at each step (card slide-over, lift and settle, fade-through, soft melt), each used at most twice */
+/* Menu bar: settles slightly smaller once you scroll, like iOS */
 (function () {
-  if (document.body.classList.contains('home') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var secs = [].slice.call(document.querySelectorAll('main > section:not([hidden])')).filter(function (s) { return getComputedStyle(s).display !== 'none'; });
-  if (secs.length < 2) return;
-  function solid(el) { var c = getComputedStyle(el); if (el.querySelector(':scope > .hero-media, :scope > .bg, :scope > .bg-img, :scope > video')) return null;
-    return c.backgroundColor === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.body).backgroundColor : c.backgroundColor; }
-  function lumOf(c) { var n = (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number); return 0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]; }
-  var order = ['card', 'lift', 'fade', 'melt'], used = { card: 0, lift: 0, fade: 0, melt: 0 }, k = 0, plan = [];
-  secs.forEach(function (s, i) { s.style.position = s.style.position || 'relative'; s.style.zIndex = String(2 + i); });
-  for (var i = 1; i < secs.length; i++) {
-    var a = secs[i - 1], b = secs[i], ca = solid(a), cb = solid(b), pick = null;
-    for (var tries = 0; tries < 4 && !pick; tries++) {
-      var t = order[(k + tries) % 4]; if (used[t] >= 2) continue;
-      if (t === 'melt' && !(ca && cb && ca !== cb && lumOf(ca) > 170 && lumOf(cb) > 170)) continue;
-      if (t === 'card' && plan.some(function (p) { return p.b === a && p.t === 'card'; })) continue;
-      pick = t;
-    }
-    if (!pick) pick = (ca && cb && ca === cb) ? 'none' : 'fade';
-    if (pick !== 'none') used[pick] = (used[pick] || 0) + 1; k++;
-    plan.push({ a: a, b: b, t: pick, ca: ca });
-  }
-  plan.forEach(function (p) {
-    if (p.t === 'card') { p.a.style.position = 'sticky'; p.a.__sticky = true; p.b.classList.add('ss-card');
-      var d = document.createElement('i'); d.className = 'ss-dim'; d.setAttribute('aria-hidden', 'true'); p.a.appendChild(d); p.a.__dim = d; p.a.__next = p.b; }
-    if (p.t === 'lift') { p.b.classList.add('tr-lift'); p.b.__lift = true; }
-    if (p.t === 'fade') { p.b.__fade = [].slice.call(p.b.querySelectorAll(':scope > .wrap > *, :scope > .wrap')).slice(0, 6); }
-    if (p.t === 'melt') { var w = document.createElement('i'); w.className = 'xf-wash xf-top'; w.setAttribute('aria-hidden', 'true');
-      var st = [0, 6, 18, 38, 62, 84, 100], at = [0, 20, 38, 55, 70, 84, 100];
-      w.style.background = 'linear-gradient(to top,' + st.map(function (q, j) { return 'color-mix(in srgb,' + p.ca + ' ' + q + '%,transparent) ' + at[j] + '%'; }).join(',') + ')';
-      p.b.classList.add('xf-in'); p.b.insertBefore(w, p.b.firstChild); }
-  });
-  function place() { secs.forEach(function (s) { if (s.__sticky) s.style.top = Math.min(0, innerHeight - s.offsetHeight) + 'px'; }); }
-  var tick = false;
-  function frame() {
-    tick = false; var H = innerHeight;
-    secs.forEach(function (s) {
-      var top = s.getBoundingClientRect().top;
-      if (s.__lift) { var p = Math.max(0, Math.min(1, 1 - top / H)); s.style.transform = p < 1 ? 'scale(' + (0.93 + 0.07 * p).toFixed(4) + ')' : ''; s.style.borderRadius = p < 1 ? Math.round(40 * (1 - p)) + 'px' : ''; }
-      if (s.__fade) { var q = Math.max(0, Math.min(1, 1.15 - top / H)); s.__fade.forEach(function (el, i) { var e = Math.max(0, Math.min(1, q * 1.6 - i * 0.12)); el.style.opacity = e.toFixed(3); el.style.transform = 'translateY(' + Math.round((1 - e) * 26) + 'px)'; }); }
-      if (s.__dim && s.__next) { var r = Math.max(0, Math.min(1, 1 - s.__next.getBoundingClientRect().top / H)); s.__dim.style.opacity = (r * 0.45).toFixed(3); }
-    });
-  }
-  addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(frame); } }, { passive: true });
-  addEventListener('resize', function () { place(); frame(); });
-  addEventListener('load', function () { place(); frame(); });
-  place(); frame();
+  var w = document.querySelector('.nav-wrap'); if (!w) return; var on = false, t = false;
+  function f() { t = false; var s = scrollY > 40; if (s !== on) { on = s; w.classList.toggle('lg-small', s); } }
+  addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); f();
+})();
+
+/* Menu bar: light text when the glass sits over a dark part of the page */
+(function () {
+  var w = document.querySelector('.nav-wrap'), nav = w && w.querySelector('.nav'); if (!nav) return;
+  var parts = [].slice.call(document.querySelectorAll('main > section, .footer'));
+  function lum(c) { var n = (String(c).match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number); return n.length > 3 && n[3] === 0 ? -1 : 0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]; }
+  function dark(el) { if (el.querySelector(':scope > .hero-media, :scope > .bg, :scope > video')) return true; var l = lum(getComputedStyle(el).backgroundColor); return l >= 0 && l < 110; }
+  var t = false, cur = null;
+  function f() { t = false; var y = nav.getBoundingClientRect().bottom - 8, hit = null, z = -1;
+    parts.forEach(function (p) { var r = p.getBoundingClientRect(); if (r.top <= y && r.bottom > y) { var zi = +getComputedStyle(p).zIndex || 0; if (zi >= z) { z = zi; hit = p; } } });
+    var d = !!(hit && dark(hit)); if (d !== cur) { cur = d; w.classList.toggle('lg-dark', d); } }
+  addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true });
+  addEventListener('resize', f); addEventListener('load', f); f();
 })();

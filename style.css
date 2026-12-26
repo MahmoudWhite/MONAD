@@ -2166,10 +2166,6 @@ body.home #messages.mg{border-radius:30px 30px 0 0}
 
 /* ---- refinements ---- */
 body.home .tr-lift{transform-origin:50% 0;overflow:hidden;will-change:transform}
-body.home #reset.pr-b{padding-top:clamp(120px,15vh,160px)!important}
-body.home #reset.pr-b .rs-copy .points li{padding:8px 0!important}
-body.home #reset.pr-b .rs-copy .points{margin-top:20px!important}
-body.home #reset.pr-b .rs-copy .actions{margin-top:24px!important}
 /* the boat sits in the water; cards gently up and down again */
 body.home #messages.mg .mg-boat{bottom:calc(100% - 15px)!important}
 body.home #messages.mg .mg-card:nth-child(odd){margin-top:36px!important}
@@ -2189,3 +2185,42 @@ body:not(.home) .phero,body:not(.home) .test-page,body:not(.home) .vband,body:no
 body.home #messages.mg .mg-card:nth-child(odd){margin-top:18px!important}
 body.home #messages.mg .mg-card:nth-child(even){margin-top:-18px!important}
 @media (max-width:760px){body.home #messages.mg .mg-card:nth-child(odd){margin-top:12px!important}body.home #messages.mg .mg-card:nth-child(even){margin-top:-12px!important}}
+
+/* no old wave overlap: MONAD at Work starts after Monad Room ends */
+body.home .biz-band{margin-top:0!important;padding-top:var(--sec-y,clamp(48px,7vw,96px))!important}
+/* the boat sits in the water: hull a few pixels below the wave line */
+body.home #messages.mg .mg-boat{top:auto!important;bottom:calc(62% - 9px)!important}
+.ss-card{position:relative}
+
+/* ---- Menu bar: liquid glass, like iOS ---- */
+.nav-wrap .nav{
+  background:
+    radial-gradient(120% 140% at 18% -30%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),
+    radial-gradient(90% 120% at 100% 130%,rgba(255,255,255,.28),rgba(255,255,255,0) 60%),
+    linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.16))!important;
+  -webkit-backdrop-filter:blur(14px) saturate(190%) brightness(1.06) contrast(1.04)!important;
+  backdrop-filter:blur(14px) saturate(190%) brightness(1.06) contrast(1.04)!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.95),
+    inset 0 -1px 1px rgba(255,255,255,.35),
+    inset 1px 0 1px rgba(255,255,255,.4),
+    inset -1px 0 1px rgba(255,255,255,.25),
+    inset 0 0 22px rgba(255,255,255,.22),
+    0 1px 2px rgba(8,32,47,.08),
+    0 14px 34px -16px rgba(8,32,47,.38)!important;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease!important;transform-origin:50% 0}
+.nav-wrap.lg-small .nav{transform:scale(.965)}
+@media (max-width:760px){.nav-wrap .nav{transform-origin:100% 0}}
+.nav-wrap .nav .nav-links a{text-shadow:0 1px 0 rgba(255,255,255,.35)!important}
+.nav-wrap .nav .nav-links a[aria-current="page"]{background:rgba(255,255,255,.38)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 2px 8px -4px rgba(8,32,47,.25)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nav-wrap .nav{background:rgba(250,247,242,.92)!important}}
+@media (prefers-reduced-motion:reduce){.nav-wrap .nav{transition:none!important}.nav-wrap.lg-small .nav{transform:none}}
+/* liquid glass over dark parts: light text so it stays readable */
+.nav-wrap.lg-dark .nav{background:
+    radial-gradient(120% 140% at 18% -30%,rgba(255,255,255,.30),rgba(255,255,255,0) 55%),
+    linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06))!important;border-color:rgba(255,255,255,.28)!important}
+.nav-wrap.lg-dark .nav .nav-links a{color:rgba(255,255,255,.92)!important;text-shadow:0 1px 2px rgba(0,0,0,.25)!important}
+.nav-wrap.lg-dark .nav .nav-links a[aria-current="page"]{background:rgba(255,255,255,.16)!important;color:#fff!important}
+.nav-wrap.lg-dark .nav .logo .logo-img{background:#fff!important;color:#fff!important}
+.nav-wrap .nav .nav-links a,.nav-wrap .nav .logo .logo-img{transition:color .35s ease,background-color .35s ease}
