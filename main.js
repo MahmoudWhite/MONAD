@@ -611,3 +611,47 @@ document.addEventListener('click', function (e) {
   nav.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   nav.addEventListener('keydown', function (e) { var a = e.target.closest('a'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); a.click(); } });
 })();
+
+/* ===== Homepage layouts: tabs (G), photo that stays (E), broken photos ===== */
+(function () {
+  document.querySelectorAll('.hp-photo img').forEach(function (im) { var bad = function () { im.classList.add('broken'); }; if (im.complete && !im.naturalWidth) bad(); else im.addEventListener('error', bad); });
+  document.querySelectorAll('.hp-tabs').forEach(function (list) {
+    var tabs = [].slice.call(list.querySelectorAll('[role="tab"]'));
+    var pick = function (t) { tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; var p = document.getElementById(x.getAttribute('aria-controls')); if (p) p.hidden = !on; }); };
+    tabs.forEach(function (t, i) { t.addEventListener('click', function () { pick(t); });
+      t.addEventListener('keydown', function (e) { var k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { e.preventDefault(); var n = tabs[(i + k + tabs.length) % tabs.length]; pick(n); n.focus(); } }); });
+  });
+  document.querySelectorAll('.hp-e').forEach(function (sp) {
+    var ph = sp.querySelectorAll('.hp-eph'), st = sp.querySelectorAll('.hp-step');
+    var upd = function () { var cur = 0; st.forEach(function (s, i) { if (s.getBoundingClientRect().top < innerHeight * .55) cur = i; }); ph.forEach(function (p, i) { p.classList.toggle('on', i === cur); }); };
+    addEventListener('scroll', upd, { passive: true }); upd();
+  });
+})();
+
+/* ===== Homepage: numbers for the thin-line transition, and which sections can slide over ===== */
+(function () {
+  if (!document.body.classList.contains('home')) return;
+  var secs = [['#messages','What people say'],['.reset-split','Personal Reset'],['.room-band','Monad Room'],['#business','MONAD at Work'],['#next','The Next Chapter'],['.mona-teaser','Hi, I’m Mona']];
+  secs.forEach(function (x, i) { var el = document.querySelector(x[0]); if (el) el.setAttribute('data-n', ('0' + (i + 1)) + ' / ' + x[1]); });
+  var mark = function () { document.querySelectorAll('.hero, #messages, .reset-split, .room-band, .biz-band').forEach(function (el) { el.classList.toggle('stk', el.offsetHeight <= innerHeight + 2); }); };
+  addEventListener('resize', mark); addEventListener('load', mark); mark();
+})();
+
+/* ===== Messages: the cards drift sideways as you scroll down ===== */
+(function () {
+  var sec = document.querySelector('#messages.mg'); if (!sec || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  sec.querySelectorAll('.mg-pic img').forEach(function (im) { var bad = function () { im.classList.add('broken'); }; if (im.complete && !im.naturalWidth) bad(); else im.addEventListener('error', bad); });
+  var rail = sec.querySelector('.mg-rail'), cards = rail.children, cnt = sec.querySelector('.mg-count span'), tick = false;
+  var frame = function () {
+    tick = false;
+    var r = sec.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / (sec.offsetHeight - innerHeight)));
+    var a = cards[0], z = cards[cards.length - 1], c0 = a.offsetLeft + a.offsetWidth / 2, span = z.offsetLeft + z.offsetWidth / 2 - c0;
+    rail.style.transform = 'translateX(' + (innerWidth / 2 - c0 - p * span) + 'px)';
+    var best = 0, bd = 1e9;
+    [].forEach.call(cards, function (c, i) { var b = c.getBoundingClientRect(), d = (b.left + b.width / 2 - innerWidth / 2) / innerWidth;
+      c.style.transform = 'rotate(' + (d * 6).toFixed(2) + 'deg) translateY(' + Math.round(Math.abs(d) * 30) + 'px)'; if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; } });
+    if (cnt) cnt.textContent = ('0' + (best + 1)).slice(-2);
+  };
+  addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(frame); } }, { passive: true });
+  addEventListener('resize', frame); frame();
+})();
