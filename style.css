@@ -1885,12 +1885,23 @@ body,p,.lead,li{font-weight:300!important}
 b,strong,.btn,.nav-cta,.eyebrow,.mg-who b{font-weight:500!important}
 .display em,.h2 em,h1 em,h2 em{opacity:.55}
 
-/* ===== Warm titles: soft, light serif (Cormorant Garamond) — thin, letter-like, not bulky. Body stays Inter light ===== */
-:root{--serif:'Cormorant Garamond','Cormorant',Georgia,serif!important}
-h1,h2,.display,.h2,.statement,.mg-head .h2{font-family:'Cormorant Garamond','Cormorant',Georgia,serif!important;font-weight:400!important;letter-spacing:-.005em!important}
-.display,h1{font-size:clamp(42px,6vw,78px)!important;line-height:1.04!important}
-.h2,h2{font-size:clamp(32px,3.8vw,54px)!important;line-height:1.1!important}
-.h3,h3{font-family:'Cormorant Garamond',Georgia,serif!important;font-weight:500!important;font-size:clamp(22px,2vw,28px)!important;letter-spacing:0!important}
-.display em,.h2 em,.h3 em,h1 em,h2 em,.statement em{font-style:italic!important;font-weight:400!important;opacity:1!important;color:var(--blue-ink,#1B8DC5)!important}
-.mg-txt blockquote{font-family:'Cormorant Garamond',Georgia,serif!important;font-style:italic!important;font-size:clamp(19px,1.6vw,23px)!important;line-height:1.4!important}
-@media (max-width:760px){.display,h1{font-size:clamp(38px,10.5vw,52px)!important}.h2,h2{font-size:clamp(30px,8.5vw,40px)!important}}
+/* ===== Final fonts: one simple, light, clean font (Inter). No serif, no italics ===== */
+.display em,.h2 em,.h3 em,h1 em,h2 em,h3 em,.statement em,em{font-style:normal!important;font-family:inherit!important;font-weight:inherit!important;color:inherit!important;opacity:.7}
+.mg-txt blockquote,blockquote{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif!important;font-style:normal!important;font-weight:300!important}
+
+/* ===== Spacing rhythm (consistent everywhere) ===== */
+.eyebrow{margin:0 0 12px!important}
+.eyebrow + .h2,.eyebrow + h2,.eyebrow + .display,.eyebrow + h1{margin-top:0!important}
+.display,h1,.h2,h2{margin-bottom:16px!important}
+.lead,.display + p,.h2 + p,h2 + p{margin-top:0!important;margin-bottom:0!important}
+.rs-copy{gap:0!important;justify-content:center!important;padding-top:clamp(120px,16vh,170px)!important}
+.rs-copy .points{margin:28px 0 0!important}
+.rs-copy .points li{padding:14px 0!important}
+.actions,.rs-copy .actions,.hero .actions,.phero .actions{margin-top:32px!important;gap:12px!important}
+.phero .wrap,.hero .wrap{padding-bottom:clamp(48px,8vh,88px)}
+/* tablets: titles a touch larger so they don't look lost */
+.display,h1{font-size:clamp(40px,5.4vw,68px)!important}
+.h2,h2{font-size:clamp(30px,3.4vw,46px)!important}
+@media (max-width:760px){.display,h1{font-size:clamp(34px,9.4vw,44px)!important}.h2,h2{font-size:clamp(28px,7.4vw,34px)!important}
+  #reset .rs-copy{padding:26px 22px!important}}
+@media (min-width:761px){.rs-copy{padding-top:clamp(150px,20vh,200px)!important}}
