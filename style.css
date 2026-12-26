@@ -1985,8 +1985,8 @@ body:not(.home){background:var(--paper)!important}
 .xf-in::before{content:"";position:absolute;left:0;right:0;top:-1px;height:var(--xfh,220px);pointer-events:none;z-index:4;
   background:linear-gradient(to top,transparent 0%,color-mix(in srgb,var(--xf-from) 6%,transparent) 20%,color-mix(in srgb,var(--xf-from) 18%,transparent) 38%,
   color-mix(in srgb,var(--xf-from) 38%,transparent) 55%,color-mix(in srgb,var(--xf-from) 62%,transparent) 70%,color-mix(in srgb,var(--xf-from) 84%,transparent) 84%,var(--xf-from) 100%)}
-.xf-out>*,.xf-in>*{position:relative;z-index:5}
 .xf-out>.hero-media,.xf-out>.bg,.xf-out>.bg-img,.xf-out>video,.xf-in>.hero-media,.xf-in>.bg,.xf-in>.bg-img{position:absolute;z-index:0}
+.xf-out>.rs-media,.xf-in>.rs-media{z-index:1!important}
 /* calmer videos without heavy filters: the picture sits at 74% over a deep sea colour */
 :is(.hero,.phero,.room-band,.biz-band,.vband,.footer) video{filter:none!important;opacity:.74}
 :is(.hero,.phero,.room-band,.biz-band,.vband,.footer) :is(.hero-media,.bg){background-color:#08202f}
@@ -2022,3 +2022,38 @@ body.home #messages.mg .mg-head .eyebrow{font-size:12px!important;letter-spacing
 /* the big MONAD logo across the whole footer, as before */
 .f-mark{padding:clamp(32px,4vw,56px) 0 clamp(16px,2vw,28px)!important}
 .f-mark .f-logo{display:block;width:100%!important;max-width:none!important}
+
+/* ===== Boat: the original little boat, lower on the water; cards a touch lower ===== */
+.mg-sea{height:clamp(90px,15vh,150px)!important}
+.mg-sea::before{top:38%!important}
+.mg-boat{top:calc(38% - clamp(30px,3.6vw,44px) + 5px)!important;width:clamp(36px,3.6vw,46px)!important}
+.mg-rail{top:clamp(140px,19vh,200px)!important;bottom:clamp(96px,15vh,160px)!important}
+@media (max-width:760px){.mg-rail{top:clamp(130px,18vh,170px)!important;bottom:clamp(90px,14vh,130px)!important}}
+
+/* ===== Between pages: the calm beige MONAD screen (menu bar stays on top) ===== */
+html.arriving body::before,html.leaving body::before{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;
+  background:linear-gradient(#1B8DC5,#1B8DC5) center calc(50% + 34px)/0 1px no-repeat,linear-gradient(rgba(27,141,197,.2),rgba(27,141,197,.2)) center calc(50% + 34px)/120px 1px no-repeat,var(--paper);
+  animation:pgLine 1.1s cubic-bezier(.65,0,.35,1) forwards}
+html.arriving body::after,html.leaving body::after{content:"";position:fixed;left:50%;top:50%;z-index:99;width:min(220px,50vw);aspect-ratio:1765/349;transform:translate(-50%,-70%);
+  background:#1B8DC5;-webkit-mask:url("logo.svg") center/contain no-repeat;mask:url("logo.svg") center/contain no-repeat;pointer-events:none;animation:pgIn .45s ease both}
+html.leaving body::before{animation:pgVeil .35s ease both,pgLine 1.1s cubic-bezier(.65,0,.35,1) forwards}
+html.arrived body::before,html.arrived body::after{animation:pgOut .5s ease forwards!important}
+@keyframes pgLine{to{background-size:120px 1px,120px 1px,auto}}
+@keyframes pgVeil{from{opacity:0}to{opacity:1}}
+@keyframes pgIn{from{opacity:0;transform:translate(-50%,-60%)}to{opacity:1;transform:translate(-50%,-70%)}}
+@keyframes pgOut{to{opacity:0;visibility:hidden}}
+html.arriving .loader{display:none!important}
+
+/* faster first-visit welcome screen */
+.loader{animation-delay:.85s!important;animation-duration:.7s!important}
+.loader-in{animation-delay:.7s!important}
+.loader-line i{animation-duration:.8s!important}
+html:not(.lb-seen) .hero .words .w,html:not(.lb-seen) .phero .words .w{--d:1.1s}
+html:not(.lb-seen) .hero .late{--d:1.5s}
+html.leaving body::before{animation:pgVeil .2s ease both,pgLine .7s cubic-bezier(.65,0,.35,1) forwards!important}
+html.arriving body::before{animation:pgLine .6s cubic-bezier(.65,0,.35,1) forwards}
+
+.xf-wash{position:absolute!important;left:0;right:0;height:var(--xfh,220px);pointer-events:none;z-index:4!important;display:block}
+.xf-wash.xf-bot{bottom:-1px}.xf-wash.xf-top{top:-1px}
+.xf-out::after,.xf-in::before{content:none!important}
+.xf-out>*:not(.xf-wash):not(.hero-media):not(.bg):not(.bg-img):not(video):not(.rs-media),.xf-in>*:not(.xf-wash):not(.hero-media):not(.bg):not(.bg-img):not(video):not(.rs-media){position:relative;z-index:5}
