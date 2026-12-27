@@ -2394,3 +2394,43 @@ body .footer,body:not(.home) .footer{-webkit-mask-image:none!important;mask-imag
 /* no loading screen at all: pages just open */
 html.arriving body::before,html.leaving body::before,html.arriving body::after,html.leaving body::after{content:none!important;display:none!important;animation:none!important}
 html.leaving .nav-wrap,html.arriving .nav-wrap{opacity:1!important}
+/* the still scene starts right where Monad Room ends: no leftover padding or margin from the old section */
+body.home #business.scene{padding:0!important;margin:0!important;border:0!important;min-height:0!important;display:block!important}
+body.home #business.scene>.scene-stage{margin:0!important}
+/* the scene lasts longer: MONAD at Work stays a while, then The Next Chapter stays a while, then the fade into "Hi, I'm Mona" */
+.scene{height:380vh!important;height:380svh!important}
+@media (max-width:640px){.scene{height:340vh!important;height:340svh!important}}
+.scene-stage .join-wash{transition:opacity .15s linear}
+
+/* ---- Personal Reset (laptops): title on top, the whole video far left, the journey, price and buttons beside it ---- */
+.pr-journey{list-style:none;padding:0;margin:18px 0 0}
+.pr-journey li{display:flex;gap:16px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(255,255,255,.28)}
+.pr-journey b{font-weight:400;font-size:13px;opacity:.7;min-width:22px;padding-top:2px}
+.pr-journey strong{display:block;font-weight:400;font-size:16px}
+.pr-journey small{display:block;font-size:13px;opacity:.75;margin-top:2px}
+.pr-price{display:flex;align-items:baseline;gap:12px;margin:18px 0 0;font-size:clamp(24px,2.2vw,30px);font-weight:300}
+.pr-price small{font-size:13px;opacity:.75}
+@media (max-width:1024px){.pr-journey{display:none}.pr-price{font-size:20px;margin-top:12px}}
+@media (min-width:1025px){
+  body.home #reset.pr-full{grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"top top" "vid side";align-items:start!important;row-gap:clamp(20px,3vh,36px)!important;padding-left:clamp(24px,3vw,48px)!important}
+  body.home #reset.pr-full .pr-stick,body.home #reset.pr-full .pr-stick .pr-card{display:contents!important}
+  body.home #reset.pr-full .pr-top{grid-area:top}
+  body.home #reset.pr-full .rs-media{grid-area:vid;justify-content:flex-start!important}
+  body.home #reset.pr-full .pr-side{grid-area:side;max-width:560px;align-self:center;color:var(--ink,#24465a)}
+  body.home #reset.pr-full .pr-top .pr-h{margin:.15em 0 0}
+  body.home #reset.pr-full .rs-media video{height:min(70vh,700px)!important}
+  body.home #reset.pr-full .pr-journey li{border-top-color:rgba(36,70,90,.14)}
+  body.home #reset.pr-full .pr-journey b{color:#1B8DC5;opacity:1}
+  body.home #reset.pr-full .pr-price{color:var(--ink,#24465a)}
+  body.home #reset.pr-full .pr-side .pr-acts{display:flex;gap:10px;margin-top:22px}
+}
+/* "Learn more": a small text link under "Book your reset", like before, with the arrow moving on hover */
+.pr-acts{flex-direction:column!important;align-items:flex-start!important;gap:12px!important}
+.pr-more{background:none!important;border:0!important;padding:2px 0!important;border-radius:0!important;font-size:14px!important;text-decoration:none!important;
+  color:inherit;opacity:.9;display:inline-flex!important;align-items:center;gap:6px;transition:opacity .25s ease!important}
+.pr-more span{display:inline-block;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pr-more:hover,.pr-more:focus-visible{opacity:1}
+.pr-more:hover span,.pr-more:focus-visible span{transform:translateX(5px)}
+.pr-more:active{opacity:.7}
+@media (max-width:640px){.pr-acts{align-items:center!important}}
+@media (min-width:1025px){body.home #reset.pr-full .pr-more{color:var(--ink,#24465a)!important}}

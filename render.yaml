@@ -8,3 +8,18 @@ services:
       - path: /*
         name: X-Frame-Options
         value: SAMEORIGIN
+      - path: /*.css
+        name: Cache-Control
+        value: public, max-age=3600, stale-while-revalidate=86400
+      - path: /*.js
+        name: Cache-Control
+        value: public, max-age=3600, stale-while-revalidate=86400
+      - path: /*.jpg
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /*.svg
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /*.png
+        name: Cache-Control
+        value: public, max-age=604800

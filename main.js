@@ -1,4 +1,4 @@
-/* MONAD build v10 · 28 Dec 2026 */
+/* MONAD build v14 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -844,7 +844,7 @@ document.addEventListener('click', function (e) {
   var w = document.querySelector('.nav-wrap'), nav = w && w.querySelector('.nav'); if (!nav) return;
   var parts = [].slice.call(document.querySelectorAll('main > section, .footer'));
   function lum(c) { var n = (String(c).match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number); return n.length > 3 && n[3] === 0 ? -1 : 0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]; }
-  function dark(el) { if (el.querySelector(':scope > .hero-media, :scope > .bg, :scope > video, :scope > .rs-media')) return true; var l = lum(getComputedStyle(el).backgroundColor); return l >= 0 && l < 110; }
+  function dark(el) { if (el.id === 'reset' && innerWidth > 1024) return false; if (el.querySelector(':scope > .hero-media, :scope > .bg, :scope > video, :scope > .rs-media')) return true; var l = lum(getComputedStyle(el).backgroundColor); return l >= 0 && l < 110; }
   var t = false, cur = null;
   function f() { t = false; var y = nav.getBoundingClientRect().bottom - 8, hit = null, z = -1;
     parts.forEach(function (p) { var r = p.getBoundingClientRect(); if (r.top <= y && r.bottom > y) { var zi = +getComputedStyle(p).zIndex || 0; if (zi >= z) { z = zi; hit = p; } } });
@@ -885,7 +885,10 @@ document.addEventListener('click', function (e) {
   var sc = document.querySelector('.scene'); if (!sc) return;
   var m1 = sc.querySelector('.s1'), m2 = sc.querySelector('.s2'), c1 = sc.querySelector('.c1'), c2 = sc.querySelector('.c2'), t = false;
   function f() { t = false; var r = sc.getBoundingClientRect(), span = sc.offsetHeight - innerHeight; if (span <= 0) return;
-    var p = Math.max(0, Math.min(1, -r.top / span)), q = Math.max(0, Math.min(1, (p - 0.35) / 0.3));
+    var p = Math.max(0, Math.min(1, -r.top / span)), q = Math.max(0, Math.min(1, (p - 0.44) / 0.14));
+    var tw = sc.querySelector('.join-wash.top'), bw = sc.querySelector('.join-wash.bottom');
+    if (tw) tw.style.opacity = Math.max(0, 1 - p / 0.12).toFixed(3);
+    if (bw) bw.style.opacity = Math.max(0, (p - 0.86) / 0.14).toFixed(3);
     m1.style.opacity = (1 - q).toFixed(3); m1.style.filter = 'blur(' + (q * 14).toFixed(1) + 'px)';
     m2.style.opacity = q.toFixed(3); m2.style.filter = 'blur(' + ((1 - q) * 14).toFixed(1) + 'px)';
     c1.classList.toggle('on', q < 0.5); c2.classList.toggle('on', q >= 0.5); }
