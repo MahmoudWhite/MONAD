@@ -230,7 +230,7 @@
         var weeks = Math.round((last - first) / (7 * 864e5)) + 1;
         var idxOf = {}; state.days.forEach(function (d, i) { idxOf[dayKey(d.slots[0])] = i; });
         var wrap = document.createElement('div'); wrap.className = 'bk-week';
-        wrap.innerHTML = '<button type="button" class="bk-wk" data-w="-1" aria-label="Previous week">' + I('M15 6l-6 6 6 6') + '</button><span class="bk-wklabel"></span><button type="button" class="bk-wk" data-w="1" aria-label="Next week">' + I('M9 6l6 6-6 6') + '</button>';
+        wrap.innerHTML = '<button type="button" class="bk-wk" data-w="-1" aria-label="Previous week">' + I('<path d="M15 6l-6 6 6 6"/>') + '</button><span class="bk-wklabel"></span><button type="button" class="bk-wk" data-w="1" aria-label="Next week">' + I('<path d="M9 6l6 6-6 6"/>') + '</button>';
         daysEl.parentNode.insertBefore(wrap, daysEl);
         var drawWeek = function () {
           var m0 = new Date(first); m0.setDate(m0.getDate() + wk * 7);
@@ -248,11 +248,11 @@
             wl.addEventListener('click', function (e) { var t2 = e.target.closest('.bk-time'); if (!t2) return; state.slot = t2.getAttribute('data-s'); t2.classList.add('chosen'); setTimeout(function () { isSession ? confirmSession() : isMove ? confirmMove() : how(); }, 220); }); }
           var lenW = (state.minutes || 20) * 60000, html = '';
           cols.forEach(function (c) { var d = new Date(m0); d.setDate(d.getDate() + c); var kk = dayKey(d.toISOString()), i2 = idxOf[kk]; if (i2 == null) i2 = idxOf[d.toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' })];
-            html += '<div class="bk-wday"><p class="bk-wdh">' + d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p>';
-            if (i2 == null) html += '<p class="bk-wnone">No free times</p>';
-            else { var sl = state.days[i2].slots; html += '<div class="bk-tC">' + sl.map(function (s, j) { var g = ''; if (j > 0 && (Date.parse(s) - Date.parse(sl[j - 1])) / 60000 > 90) g = '<p class="bk-gap">Mona is away until ' + fmtTime(s) + '</p>';
-              return g + '<button type="button" class="bk-time bk-tl" data-s="' + s + '"><b>' + fmtTime(s) + '</b><small>to ' + fmtTime(new Date(Date.parse(s) + lenW).toISOString()) + '</small></button>'; }).join('') + '</div>'; }
+            html += '<div class="bk-wcol"><div class="bk-day bk-wdhead' + (i2 == null ? ' off' : '') + '"><small>' + d.toLocaleDateString('en-GB', { weekday: 'short' }) + '</small><b>' + d.getDate() + '</b><small>' + d.toLocaleDateString('en-GB', { month: 'short' }) + '</small></div>';
+            if (i2 == null) html += '<p class="bk-wnone">—</p>';
+            else html += state.days[i2].slots.map(function (s) { return '<button type="button" class="bk-time" data-s="' + s + '"><b>' + fmtTime(s) + '</b><small>to ' + fmtTime(new Date(Date.parse(s) + lenW).toISOString()) + '</small></button>'; }).join('');
             html += '</div>'; });
+          wl.style.setProperty('--cols', cols.length);
           wl.innerHTML = html;
           if (firstFree >= 0) choose(firstFree); else { p.querySelector('.bk-month').textContent = 'No free times this week'; timesEl.innerHTML = '<p class="bk-empty">Nothing free this week. Try the next one.</p>'; }
         };

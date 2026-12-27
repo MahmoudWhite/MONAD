@@ -1,4 +1,4 @@
-/* MONAD build v8 · 27 Dec 2026 */
+/* MONAD build v10 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -95,7 +95,6 @@
     document.querySelectorAll('video.lazyv').forEach(function (v) {
       var s = v.dataset.src || ''; if (!s) return;
       var orig = s; v.addEventListener('error', function once() { if (v.src && v.src !== orig) { v.removeEventListener('error', once); v.dataset.src = orig; v.src = orig; v.load(); } });
-      if (phone) { s = smaller(s); v.dataset.src = s; }
       if (v.closest('.phero, .hero')) { v.preload = 'auto'; v.src = s; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     });
   })();
@@ -113,7 +112,7 @@
         } else if (v.src) { v.pause(); }
       });
     }, { rootMargin: '1400px 0px' });
-    vids.forEach(function (v) { v.addEventListener('error', function () { v.removeAttribute('src'); v.load(); }); io.observe(v); });
+    vids.forEach(function (v) { io.observe(v); });
   }
 
   // ---------- Bottles on the shore open their message ----------
@@ -215,7 +214,7 @@
       if ((y - lastY) * (window.__navDir || 0) < 0) window.__navRun = 0;                               /* direction changed: start counting again */
       window.__navDir = y > lastY ? 1 : y < lastY ? -1 : (window.__navDir || 0);
       window.__navRun = (window.__navRun || 0) + Math.abs(y - lastY);
-      var down = window.__navDir > 0 && window.__navRun > 24, up = window.__navDir < 0 && window.__navRun > 70;
+      var userMoved = Date.now() - (window.__navTouch || 0) < 1500, down = window.__navDir > 0 && window.__navRun > 24, up = window.__navDir < 0 && window.__navRun > 110 && userMoved;
       if (innerWidth <= 760 && !(sheetEl && !sheetEl.hidden)) {
         if (down && y > 70 && !navWrap.classList.contains('shrink')) { navWrap.classList.add('shrink'); navWrap.classList.remove('unshrink'); }
         else if ((up || y < 60) && navWrap.classList.contains('shrink')) { navWrap.classList.remove('shrink'); navWrap.classList.add('unshrink'); setTimeout(function () { navWrap.classList.remove('unshrink'); }, 600); }
@@ -597,7 +596,8 @@ document.addEventListener('click', function (e) {
   var wrap = document.querySelector('.nav-wrap'), nav = document.querySelector('.nav'), btn = document.querySelector('.menu-btn'); if (!wrap || !nav || !btn) return;
   var fit = function () {
     if (innerWidth > 760) { nav.style.removeProperty('--navw'); return; }
-    var shut = wrap.classList.contains('shrink'); nav.style.transition = 'none'; wrap.classList.remove('shrink'); nav.style.setProperty('--navw', 'none');
+    if (wrap.classList.contains('shrink')) { wrap.__refit = true; return; }
+    var shut = false; nav.style.transition = 'none'; nav.style.setProperty('--navw', 'none');
     var w = Math.min(nav.scrollWidth, innerWidth - 24); nav.style.setProperty('--navw', w + 'px');
     var h = nav.offsetHeight, b = btn.offsetWidth; nav.style.setProperty('--navh', h + 'px');
     nav.style.setProperty('--navc', h + 'px'); nav.style.setProperty('--navpr', ((h - b) / 2) + 'px');
@@ -730,8 +730,8 @@ document.addEventListener('click', function (e) {
     e.preventDefault();
     try { sessionStorage.setItem('monad-go', '1'); } catch (x) {}
     var navl = a.closest('.nav-links, .sheet'); if (navl) { document.querySelectorAll('.nav-links a[aria-current], .sheet a[aria-current]').forEach(function (x) { x.removeAttribute('aria-current'); }); a.setAttribute('aria-current', 'page'); }
-    html.classList.add('leaving');
-    setTimeout(function () { location.href = url.href; }, 380);
+    /* no loading screen */
+    location.href = url.href;
   });
 })();
 
@@ -777,7 +777,7 @@ document.addEventListener('click', function (e) {
   if (home) {
     var g = function (s) { return document.querySelector(s); };
     var msg = g('#messages'), reset = g('#reset'), room = g('#room'), biz = g('#business'), next = g('#next'), test = g('#test-invite'), teaser = g('.mona-teaser');
-    plan = [[msg, reset, 'card'], [reset, room, 'melt'], [room, biz, 'lift'], [biz, next, 'lift'], [next, test, 'melt']];
+    plan = [[msg, reset, 'card'], [reset, room, 'fade']];
   } else {
     var orders = { 'about': ['lift', 'fade', 'melt'], 'companies': ['fade', 'melt', 'lift'], 'monad-room': ['melt', 'lift', 'fade'],
       'personal-reset': ['fade', 'lift', 'melt'], 'next-chapter': ['lift', 'melt', 'fade'], 'test': ['melt', 'fade', 'lift'], 'event': ['fade', 'lift', 'melt'] };
@@ -858,4 +858,72 @@ document.addEventListener('click', function (e) {
   var s = document.querySelector('#reset.pr-full'); if (!s) return; var t = false;
   function f() { t = false; var r = s.getBoundingClientRect(); s.classList.toggle('pr-show', r.top < innerHeight * 0.45 && r.bottom > 0); }
   addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); addEventListener('resize', f); f();
+})();
+
+
+/* Phones: videos play silently inline with no play button; if a phone won't autoplay (e.g. Low Power Mode) the still picture stays instead.
+   Photos that fail to load get one more try before giving up. */
+(function () {
+  document.querySelectorAll('video').forEach(function (v) {
+    v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.removeAttribute('controls');
+    if (!v.hasAttribute('loop')) v.loop = true;
+    var tries = 0;
+    v.addEventListener('error', function () { if (tries++ < 1 && v.dataset.src) { setTimeout(function () { v.src = v.dataset.src + (v.dataset.src.indexOf('?') > -1 ? '&' : '?') + 'r=1'; v.load(); v.play().catch(function () {}); }, 800); } }, true);
+  });
+  var kick = function () { document.querySelectorAll('video').forEach(function (v) { if (v.src && v.paused) { var r = v.getBoundingClientRect(); if (r.bottom > -200 && r.top < innerHeight + 200) v.play().catch(function () {}); } }); };
+  ['touchstart', 'scroll'].forEach(function (ev) { addEventListener(ev, kick, { passive: true, once: ev === 'touchstart' }); });
+  document.querySelectorAll('img').forEach(function (im) {
+    var retry = function () { if (im.dataset.retried) return; im.dataset.retried = '1'; var s = im.currentSrc || im.src; im.removeAttribute('srcset'); setTimeout(function () { im.classList.remove('broken'); im.src = s + (s.indexOf('?') > -1 ? '&' : '?') + 'r=1'; }, 600); };
+    if (im.complete && im.src && !im.naturalWidth) retry(); else im.addEventListener('error', retry);
+    im.addEventListener('load', function () { im.classList.remove('broken'); });
+  });
+})();
+
+
+/* MONAD at Work → The Next Chapter: the screen stays still while you scroll; the picture blurs from one into the other and the words cross-fade */
+(function () {
+  var sc = document.querySelector('.scene'); if (!sc) return;
+  var m1 = sc.querySelector('.s1'), m2 = sc.querySelector('.s2'), c1 = sc.querySelector('.c1'), c2 = sc.querySelector('.c2'), t = false;
+  function f() { t = false; var r = sc.getBoundingClientRect(), span = sc.offsetHeight - innerHeight; if (span <= 0) return;
+    var p = Math.max(0, Math.min(1, -r.top / span)), q = Math.max(0, Math.min(1, (p - 0.35) / 0.3));
+    m1.style.opacity = (1 - q).toFixed(3); m1.style.filter = 'blur(' + (q * 14).toFixed(1) + 'px)';
+    m2.style.opacity = q.toFixed(3); m2.style.filter = 'blur(' + ((1 - q) * 14).toFixed(1) + 'px)';
+    c1.classList.toggle('on', q < 0.5); c2.classList.toggle('on', q >= 0.5); }
+  addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); addEventListener('resize', f); f();
+})();
+
+
+/* Soft joins: the still scene fades in from Monad Room and out into what follows; every footer blends from the colour just above it */
+(function () {
+  function colOf(el) { var c = el && getComputedStyle(el).backgroundColor; return (!c || c === 'rgba(0, 0, 0, 0)') ? getComputedStyle(document.body).backgroundColor : c; }
+  function wash(host, col, where, h) { var w = document.createElement('i'); w.className = 'join-wash ' + where; w.setAttribute('aria-hidden', 'true');
+    w.style.cssText = 'position:absolute;left:0;right:0;height:' + h + ';pointer-events:none;z-index:4;' + (where === 'top' ? 'top:0;' : 'bottom:0;') +
+      'background:linear-gradient(' + (where === 'top' ? 'to bottom' : 'to top') + ',' + col + ',color-mix(in srgb,' + col + ' 55%,transparent) 40%,transparent)';
+    host.appendChild(w); }
+  var sc = document.querySelector('.scene');
+  if (sc) { var stage = sc.querySelector('.scene-stage');
+    wash(stage, colOf(sc.previousElementSibling), 'top', 'clamp(90px,16vh,180px)');
+    var nx = sc.nextElementSibling; while (nx && nx.offsetHeight === 0) nx = nx.nextElementSibling;
+    wash(stage, colOf(nx), 'bottom', 'clamp(90px,16vh,180px)'); }
+  var ft = document.querySelector('.footer'); if (ft) { var pv = ft.previousElementSibling; if (pv && pv.tagName === 'MAIN') { var ss = pv.querySelectorAll(':scope > section'); pv = ss[ss.length - 1]; }
+    wash(ft, colOf(pv), 'top', 'clamp(60px,9vh,110px)'); }
+})();
+
+
+/* menu bar: remember when the person is actually scrolling, so page shifts (photos loading, taps) don't open and close it */
+(function () {
+  var mark = function () { window.__navTouch = Date.now(); };
+  ['touchmove', 'wheel', 'keydown'].forEach(function (ev) { addEventListener(ev, mark, { passive: true }); });
+  addEventListener('scroll', function () { if (Date.now() - (window.__navTouch || 0) < 1500) mark(); }, { passive: true });
+  var wrap = document.querySelector('.nav-wrap');
+  if (wrap) new MutationObserver(function () { if (wrap.__refit && !wrap.classList.contains('shrink')) { wrap.__refit = false; dispatchEvent(new Event('load')); } }).observe(wrap, { attributes: true, attributeFilter: ['class'] });
+})();
+
+/* pages open faster: start fetching a page as soon as a finger or mouse touches its link */
+(function () {
+  var done = {};
+  function pre(e) { var a = e.target.closest && e.target.closest('a[href]'); if (!a) return; var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+    if (u.origin !== location.origin || !/\.html$|\/$/.test(u.pathname) || done[u.pathname]) return; done[u.pathname] = 1;
+    var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.pathname; document.head.appendChild(l); }
+  addEventListener('pointerover', pre, { passive: true }); addEventListener('touchstart', pre, { passive: true });
 })();

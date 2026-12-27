@@ -2340,3 +2340,57 @@ body.home #reset.pr-full .rs-media video{position:relative!important;inset:auto!
 /* the menu bar fades out and back in with the page, so it doesn't float alone on the beige */
 .nav-wrap{transition:opacity .45s ease}
 html.leaving .nav-wrap,html.arriving:not(.arrived) .nav-wrap{opacity:0!important}
+/* never show the phone's own play button over the background videos */
+video::-webkit-media-controls,video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none;opacity:0!important}
+video{pointer-events:none}
+/* the still picture sits behind each video, so the space is never empty */
+.hero-media,.rs-media,.footer>.bg,.bg{background-size:cover;background-position:center}
+/* account button: always just the round person icon, like before (no name squeezed in) */
+.me-btn .me-name{display:none!important}
+.me-btn,.me-btn.is-in{width:42px!important;min-width:42px!important;padding:0!important;justify-content:center!important;gap:0!important}
+
+/* ---- MONAD at Work + The Next Chapter: one still scene, full-screen picture, glass card bottom left ---- */
+.scene{position:relative;height:240vh;height:240svh;background:#14232c}
+.scene-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.scene-media{position:absolute;inset:0;transition:opacity .2s linear;will-change:opacity,filter;background:#14232c center/cover}
+.scene-media.s1{background-image:url(poster-work.jpg)}
+.scene-media video,.scene-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1!important;filter:none!important}
+.scene-media.s2{opacity:0}
+.scene-card{position:absolute;left:clamp(16px,5vw,72px);bottom:clamp(20px,5vh,56px);width:min(440px,calc(100vw - 32px));z-index:2;
+  padding:clamp(22px,2.4vw,32px);border-radius:26px;color:#fff;
+  background:radial-gradient(120% 120% at 10% -20%,rgba(255,255,255,.42),rgba(255,255,255,0) 55%),linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.12));
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.85),0 24px 50px -24px rgba(0,0,0,.45);text-shadow:0 1px 2px rgba(0,0,0,.18);
+  opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.scene-card.on{opacity:1;transform:none;pointer-events:auto}
+.scene-card .pr-acts{display:flex;gap:10px;margin-top:20px}
+@media (max-width:640px){.scene-card{left:12px;bottom:max(16px,env(safe-area-inset-bottom))}.scene{height:200vh;height:200svh}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.scene-card{background:rgba(20,35,44,.82)}}
+
+/* ---- Laptops: Personal Reset in The Next Chapter's layout — the whole video on the left, words on the right ---- */
+@media (min-width:1025px){
+  body.home #reset.pr-full{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(32px,5vw,80px);
+    padding:clamp(110px,14vh,150px) clamp(32px,6vw,96px) clamp(56px,8vh,96px)!important;background:var(--paper,#F4ECDF)!important;min-height:100vh}
+  body.home #reset.pr-full .rs-media{background-color:transparent!important;background-image:none!important;display:flex;justify-content:center}
+  body.home #reset.pr-full .rs-media video:not(.is-playing){opacity:1!important}
+  body.home #reset.pr-full .rs-media video{width:auto!important;height:min(78vh,760px)!important;aspect-ratio:9/16;border-radius:28px;box-shadow:0 30px 60px -30px rgba(8,32,47,.45)}
+  body.home #reset.pr-full .pr-stick{position:static;height:auto}
+  body.home #reset.pr-full .pr-stick .pr-card{position:static;opacity:1!important;transform:none!important;width:auto;max-width:520px;
+    background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink,#24465a);text-shadow:none;padding:0}
+  body.home #reset.pr-full .pr-h{color:var(--ink,#24465a);font-size:clamp(36px,3.6vw,52px)}
+  body.home #reset.pr-full .pr-eb{color:#1B8DC5}
+  body.home #reset.pr-full .pr-pts li{border-top-color:rgba(36,70,90,.14)}
+  body.home #reset.pr-full .pr-more{color:var(--ink,#24465a);background:transparent;border-color:rgba(36,70,90,.3)}
+}
+/* footers: colour blend from the section above instead of a see-through edge */
+body .footer,body:not(.home) .footer{-webkit-mask-image:none!important;mask-image:none!important}
+.footer{position:relative}
+/* the scene's top and bottom washes sit above the pictures, under the card */
+.scene-stage .join-wash{z-index:1}
+/* phones: Personal Reset video fills the screen, card at the very bottom */
+@media (max-width:640px){
+  body.home #reset.pr-full .rs-media video{height:max(100svh,177.7vw)!important;aspect-ratio:auto}
+}
+/* no loading screen at all: pages just open */
+html.arriving body::before,html.leaving body::before,html.arriving body::after,html.leaving body::after{content:none!important;display:none!important;animation:none!important}
+html.leaving .nav-wrap,html.arriving .nav-wrap{opacity:1!important}

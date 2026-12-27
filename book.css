@@ -202,3 +202,35 @@ html.sp-open,html.sp-open body{overflow:hidden}
 .bk-wday+.bk-wday{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2)}
 .bk-wdh{color:#fff;font-size:15px;margin:0 0 10px}
 .bk-wnone{color:#fff;opacity:.55;font-size:13px;margin:0}
+
+/* computers: back to the day buttons, with the chosen day's times right below them */
+.bk-wlist{display:none!important}
+@media (min-width:1025px){
+  .bk-days{display:grid!important}.bk-month{display:block!important}.bk-times{display:block!important}
+}
+/* times readable: white text on the blue glass; the box turns white only when picked or hovered */
+.bk-time,.bk-tC .bk-tl{color:#fff!important;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.28)!important}
+.bk-time b,.bk-time small{color:inherit!important}
+.bk-time:hover,.bk-time:focus-visible,.bk-time.chosen{background:#fff!important;color:#1B8DC5!important;border-color:#fff!important}
+/* one even background for the whole card, so no pale patch shows when you scroll to the end */
+.bk-modal .bk-card{background:linear-gradient(180deg,rgba(52,98,122,.82),rgba(34,72,94,.88))!important;overscroll-behavior:contain}
+/* scrollbar: just the thin bar, no white track */
+.bk-modal .bk-card{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent}
+.bk-modal .bk-card::-webkit-scrollbar{width:6px}
+.bk-modal .bk-card::-webkit-scrollbar-track{background:transparent}
+.bk-modal .bk-card::-webkit-scrollbar-thumb{background:rgba(255,255,255,.4);border-radius:6px}
+.bk-modal .bk-card::-webkit-scrollbar-button{display:none;height:0}
+
+/* computers: a week calendar. Each day is a column with its times right below it; the arrows move between weeks */
+@media (min-width:1025px){
+  .bk-wlist{display:grid!important;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:10px;align-items:start;max-height:none;overflow:visible}
+  .bk-days,.bk-month,.bk-times{display:none!important}
+  .bk-wcol{display:flex;flex-direction:column;gap:6px}
+  .bk-wdhead{cursor:default;margin-bottom:4px;pointer-events:none}
+  .bk-wdhead.off{opacity:.35}
+  .bk-wcol .bk-time{padding:8px 4px!important}
+  .bk-wcol .bk-time b{font-size:14.5px}
+  .bk-wnone{text-align:center;color:#fff;opacity:.4;margin:6px 0 0}
+  .bk-modal .bk-card{width:min(640px,100%)!important}
+}
+.bk-wk{color:#fff!important}.bk-wk svg{stroke:#fff!important;fill:none!important;display:block}
