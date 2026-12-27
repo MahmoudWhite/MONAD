@@ -2535,7 +2535,15 @@ body.home .hero .hero-media video{position:relative;z-index:1}
   body.home #reset.pr-full .pr-card{background:none!important;border:0!important;box-shadow:none!important;
     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 4px!important;text-shadow:0 1px 3px rgba(0,0,0,.45),0 0 18px rgba(0,0,0,.25)}
   body.home #reset.pr-full .pr-card{isolation:isolate}
-  body.home #reset.pr-full .pr-card::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-140px;bottom:-60px;left:-40px;right:-40px;
+  body.home #reset.pr-full .pr-card::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-160px;bottom:-140px;left:-100vw;right:-100vw;
     background:linear-gradient(180deg,rgba(10,18,24,0),rgba(10,18,24,.38) 40%,rgba(10,18,24,.7))}
   body.home #reset.pr-full .pr-card .pr-more{text-shadow:0 1px 3px rgba(0,0,0,.5)}
+}
+
+/* Phones and tablets: "Book your reset now" pops up at the bottom like on computers; the button inside the text goes, the text sits just above the pill */
+@media (max-width:1024px){
+  .pr-float{display:inline-flex!important;white-space:nowrap}
+  body.home #reset.pr-full .pr-acts .btn{display:none!important}
+  body.home #reset.pr-full .pr-acts{margin-top:12px}
+  body.home #reset.pr-full .pr-stick .pr-card{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 70px)!important}
 }

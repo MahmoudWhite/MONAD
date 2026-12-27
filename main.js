@@ -1,4 +1,4 @@
-/* MONAD build v32 · 28 Dec 2026 */
+/* MONAD build v33 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -942,7 +942,7 @@ document.addEventListener('click', function (e) {
 /* "Book your reset now": a glass pill slides up from the bottom while Personal Reset is on screen, and slides back down once you scroll past */
 (function () {
   var s = document.querySelector('#reset'), b = document.querySelector('.pr-float'); if (!s || !b) return; var t = false, on = false;
-  function f() { t = false; var r = s.getBoundingClientRect(), show = innerWidth > 1024 && r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.45;
+  function f() { t = false; var r = s.getBoundingClientRect(), show = r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.45;
     if (show !== on) { on = show; b.classList.toggle('on', show); b.setAttribute('aria-hidden', String(!show)); b.tabIndex = show ? 0 : -1; } }
   addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); addEventListener('resize', f); f();
 })();
