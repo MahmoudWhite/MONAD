@@ -53,6 +53,9 @@
   function closeCard() { modal.classList.remove('show'); document.documentElement.classList.remove('me-open'); setTimeout(function () { modal.hidden = true; }, 350); }
   modal.addEventListener('click', function (e) { if (e.target.closest('[data-sp-close]')) closeCard(); });
 
+  function phoneCard() {   // Mona's space opens on a laptop only; on a phone there is no PIN step at all
+    showCard('<span class="logo-img me-logo" aria-hidden="true"></span><h2 class="me-title">Hi Mona</h2><p class="me-sub">Your space can\u2019t open on a phone. Open the website on your laptop to see your client files, rooms and the rest.</p><button type="button" class="btn btn-solid me-save" data-sp-close>Okay</button>');
+  }
   function pinCard() {
     var box = lget(VAULT), first = !box;
     showCard('<span class="logo-img me-logo" aria-hidden="true"></span>' +
@@ -93,7 +96,8 @@
     isMona(f.first.value, f.last.value, f.email.value).then(function (yes) {
       if (yes) {
         var mm = f.closest('.me-modal'); if (mm) { mm.classList.remove('show'); setTimeout(function () { mm.hidden = true; }, 300); }
-        setTimeout(pinCard, mm ? 320 : 0);
+        var phone = Math.min(screen.width, screen.height) < 600 || innerWidth <= 760;
+        setTimeout(phone ? phoneCard : pinCard, mm ? 320 : 0);
       } else { f.__spChecked = true; if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); }
     });
   }, true);
@@ -354,10 +358,21 @@
     S.data.site = S.data.site || {}; var TX = S.data.site.texts = S.data.site.texts || {}, IM = S.data.site.images = S.data.site.images || {}, LK = S.data.site.links = S.data.site.links || {};
     page = page || 'index.html';
     frame('<div class="sp-head"><h1>Customization</h1><span class="sp-grow"></span><select class="sp-page">' + PAGES.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === page ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
+      '<select class="sp-dev" aria-label="Device"><option value="1440x900">Laptop</option><option value="1024x1366">iPad (upright)</option><option value="1180x820">iPad (sideways)</option><option value="390x844">Phone</option><option value="375x667">Small phone</option><option value="717x512">Fold phone (open)</option></select>' +
       '<button type="button" class="sp-btn" data-x="reset">Undo my changes on this page</button><button type="button" class="sp-btn" data-x="publish">Get the file for the website</button><button type="button" class="sp-btn sp-solid" data-x="savecust">Save</button><span class="sp-saved"></span></div>' +
-      '<p class="sp-note">Click any words and type to change them. Click a button to change its words and where it goes. Click a photo to choose a new one. Press Save when you\u2019re done.</p>' +
+      '<p class="sp-note">What you change shows on every device. Pick a device above to see how it looks there. Click any words and type to change them. Click a button to change its words and where it goes. Click a photo to choose a new one. Press Save when you\u2019re done.</p>' +
       '<div class="sp-linkbar" hidden><span>This button goes to</span><select class="sp-linkpage"><option value="">Pick a page\u2026</option>' + PAGES.map(function (p) { return '<option value="' + p[0] + '">' + p[1] + '</option>'; }).join('') + '<option value="book.html">Book a session</option><option value="https://wa.me/96179164249">WhatsApp</option></select><span>or a web address</span><input class="sp-linkurl" type="url" placeholder="https://"></div>' +
-      '<iframe class="sp-frame" src="' + page + '?edit=1" title="Your website"></iframe>', 'custom');
+      '<div class="sp-framewrap"><iframe class="sp-frame" src="' + page + '?edit=1" title="Your website"></iframe></div>', 'custom');
+    // show the site at real laptop width, scaled down to fit, so it looks exactly like the live site on a laptop
+    var dev = panel.querySelector('.sp-dev'); try { dev.value = sessionStorage.getItem('monad-sp-dev') || '1440x900'; } catch (x) {}
+    function fit() { var w = panel.querySelector('.sp-framewrap'), f0 = panel.querySelector('.sp-frame'); if (!w || !f0) return;
+      var wh = dev.value.split('x').map(Number), W = wh[0], H = wh[1], laptop = W >= 1300;
+      var k = laptop ? Math.min(1, w.clientWidth / W) : Math.min(1, (w.clientHeight - 20) / H, (w.clientWidth - 20) / W);
+      f0.style.width = W + 'px'; f0.style.height = (laptop ? Math.round(w.clientHeight / k) : H) + 'px'; f0.style.transform = 'scale(' + k + ')'; f0.style.transformOrigin = '0 0';
+      f0.style.left = laptop ? '0' : Math.round((w.clientWidth - W * k) / 2) + 'px'; f0.style.top = laptop ? '0' : '10px';
+      f0.classList.toggle('sp-device', !laptop); }
+    fit(); dev.onchange = function () { try { sessionStorage.setItem('monad-sp-dev', dev.value); } catch (x) {} fit(); };
+    if (!panel.__fitR) { panel.__fitR = true; addEventListener('resize', function () { if (panel && panel.querySelector('.sp-frame')) fit(); }); }
     var fr = panel.querySelector('.sp-frame'), saved = panel.querySelector('.sp-saved'), pend = {}, pimg = {}, plnk = {}, bar = panel.querySelector('.sp-linkbar'), curA = null;
     panel.querySelector('.sp-page').onchange = function (e) { customize(e.target.value); };
     panel.querySelector('[data-x="publish"]').onclick = function () { commit().then(getFile); };

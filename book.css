@@ -260,3 +260,8 @@ html.sp-open,html.sp-open body{overflow:hidden}
 /* Mona's page: the top bar always stays above the page content when scrolling */
 .sp-top{z-index:60!important;background:rgba(255,255,255,.94)!important}
 .sp-main,.sp-tabs{position:relative;z-index:1}
+.sp-framewrap{position:relative;width:100%;height:76vh;overflow:hidden;border:1px solid rgba(36,70,90,.18);border-radius:18px;background:#fff;margin-top:10px}
+.sp-framewrap .sp-frame{position:absolute;top:0;left:0;border:0;border-radius:0;margin:0;height:auto}
+.sp-dev{padding:9px 12px;border-radius:999px;border:1px solid rgba(36,70,90,.2);background:#fff;font:inherit}
+.sp-framewrap{background:#e9eef1}
+.sp-frame.sp-device{border-radius:28px;box-shadow:0 0 0 10px #1c2a33,0 24px 50px -20px rgba(0,0,0,.45);background:#fff}
