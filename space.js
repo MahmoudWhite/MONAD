@@ -352,7 +352,7 @@
 
   // ---------- Customization: click any words on the site and type; click a photo to change it ----------
   var PAGES = [['index.html', 'Homepage'], ['personal-reset.html', 'Personal Reset'], ['monad-room.html', 'Monad Room'], ['companies.html', 'MONAD at Work'], ['next-chapter.html', 'The Next Chapter'], ['about.html', 'About'], ['test.html', 'The test']];
-  function pathOf(el, root) { var p = []; while (el && el !== root && el.parentElement) { var t = el.tagName.toLowerCase(), i = 1, s = el; while ((s = s.previousElementSibling)) if (s.tagName === el.tagName) i++; p.unshift(t + ':nth-of-type(' + i + ')'); el = el.parentElement; } return p.join('>'); }
+  function pathOf(el, root) { var de = el.getAttribute && el.getAttribute('data-e'); if (de) return 'e' + de; var p = []; while (el && el !== root && el.parentElement) { var t = el.tagName.toLowerCase(), i = 1, s = el; while ((s = s.previousElementSibling)) if (s.tagName === el.tagName) i++; p.unshift(t + ':nth-of-type(' + i + ')'); el = el.parentElement; } return p.join('>'); }
   var cleanHTML = function (h) { return String(h).replace(/<(?!\/?(em|strong|br)\b)[^>]*>/gi, '').replace(/&nbsp;/g, ' ').trim().slice(0, 4000); };
   function customize(page) {
     S.data.site = S.data.site || {}; var TX = S.data.site.texts = S.data.site.texts || {}, IM = S.data.site.images = S.data.site.images || {}, LK = S.data.site.links = S.data.site.links || {};

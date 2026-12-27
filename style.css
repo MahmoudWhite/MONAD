@@ -2547,3 +2547,22 @@ body.home .hero .hero-media video{position:relative;z-index:1}
   body.home #reset.pr-full .pr-acts{margin-top:12px}
   body.home #reset.pr-full .pr-stick .pr-card{bottom:calc(max(22px,env(safe-area-inset-bottom)) + 70px)!important}
 }
+
+/* Homepage first video: show it as soon as it plays (no slow fade that some browsers never finish); a soft shade top and bottom so the menu and words stay easy to read on bright frames */
+body.home .hero .hero-media video{opacity:1!important;transition:none!important}
+body.home .hero .hero-media::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,18,24,.42) 0,rgba(10,18,24,0) 26%,rgba(10,18,24,0) 48%,rgba(10,18,24,.5) 100%)}
+.nav-wrap.lg-dark .nav .nav-links a{text-shadow:0 1px 6px rgba(0,0,0,.45)!important}
+/* Personal Reset on laptops: a much bigger video (it fills the left half), and room at the end so the floating pill never sits on the price */
+@media (min-width:1025px){
+  body.home #reset.pr-full .rs-media video{width:min(46vw,660px)!important;height:min(88vh,900px)!important;aspect-ratio:auto!important;object-fit:cover}
+  body.home #reset.pr-full{padding-bottom:clamp(120px,15vh,160px)!important}
+}
+/* no thin dark seam where Personal Reset meets Monad Room */
+body.home #room.room-c{margin-top:-2px!important;position:relative}
+/* phones and tablets: the end of the Personal Reset video melts softly into Monad Room instead of a hard cut */
+@media (max-width:1024px){
+  body.home #reset.pr-full .rs-media{position:relative}
+  body.home #reset.pr-full .rs-media::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:12vh;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg,rgba(234,241,245,0),rgba(234,241,245,.6) 60%,rgb(234,241,245))}
+}

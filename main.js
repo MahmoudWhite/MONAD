@@ -1,4 +1,4 @@
-/* MONAD build v33 · 28 Dec 2026 */
+/* MONAD build v34 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -859,7 +859,7 @@ document.addEventListener('click', function (e) {
 /* Personal Reset: the card appears once the video has come up the screen */
 (function () {
   var s = document.querySelector('#reset.pr-full'); if (!s) return; var t = false;
-  function f() { t = false; var r = s.getBoundingClientRect(); s.classList.toggle('pr-show', r.top < innerHeight * 0.45 && r.bottom > 0); }
+  function f() { t = false; var r = s.getBoundingClientRect(); s.classList.toggle('pr-show', r.top < innerHeight * 0.45 && r.bottom > (innerWidth <= 1024 ? innerHeight - 8 : 0)); }
   addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); addEventListener('resize', f); f();
 })();
 

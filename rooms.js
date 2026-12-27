@@ -117,7 +117,7 @@
   function texts(T, I) {
     var page = (location.pathname.split('/').pop() || 'index.html'); if (!/\.html$/.test(page)) page = 'index.html';
     var clean = function (h) { return String(h).replace(/<(?!\/?(em|strong|br)\b)[^>]*>/gi, ''); };
-    var at = function (path) { try { return document.body.querySelector(':scope>' + path); } catch (x) { return null; } };
+    var at = function (path) { if (/^e\d+$/.test(path)) return document.querySelector('[data-e="' + path.slice(1) + '"]'); try { return document.body.querySelector(':scope>' + path); } catch (x) { return null; } };
     var t = T && T[page]; if (t) Object.keys(t).forEach(function (p) { var el = at(p); if (el) el.innerHTML = clean(t[p]); });
     var lk = window.__monadLinks && window.__monadLinks[page]; if (lk) Object.keys(lk).forEach(function (p) { var el = at(p); if (el && el.tagName === 'A' && /^(https?:|mailto:|tel:|[\w-]+\.html)/.test(lk[p])) el.setAttribute('href', lk[p]); });
     var im = I && I[page]; if (im) Object.keys(im).forEach(function (p) { var el = at(p); if (el && el.tagName === 'IMG' && /^data:image\//.test(im[p])) { el.removeAttribute('srcset'); el.src = im[p]; } });
