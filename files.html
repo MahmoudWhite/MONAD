@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>MONAD — Client files</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body data-page="files">
+<header class="top glass">
+  <span class="logo" aria-label="MONAD"></span><span class="grow"></span>
+  <nav class="tabs" aria-label="Sections"><button type="button" class="tab on" data-view="list">Clients</button><button type="button" class="tab" data-view="bookings">Bookings<span class="dotc" id="waitCount" hidden></span></button><button type="button" class="tab" data-view="settings">Settings</button></nav>
+  <button class="btn ghost" id="addBtn" type="button">Add a booking</button>
+  <button class="btn ghost" id="logout" type="button">Log out</button>
+</header>
+<main>
+  <section id="list">
+    <div class="head"><h1>Client files</h1><input class="search" id="q" type="search" placeholder="Search by name, email or phone" aria-label="Search"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section id="one" hidden>
+    <div class="head"><button class="btn ghost" id="back" type="button">&larr; All files</button><h1 id="name"></h1></div>
+    <div class="file">
+      <div class="glass">
+        <div class="fields">
+          <div class="row"><label>First name<input id="f_first"></label><label>Last name<input id="f_last"></label></div>
+          <label>Email<input id="f_email" readonly></label>
+          <label>Phone<input id="f_phone"></label>
+        </div>
+        <h2 style="font-size:20px;margin:22px 0 10px">Appointments</h2>
+        <ul class="appts" id="appts"></ul>
+      </div>
+      <div class="glass">
+        <h2 style="font-size:20px;margin:0 0 10px">Notes</h2>
+        <textarea id="f_notes" placeholder="Anything you want to remember about this client."></textarea>
+        <div class="actions"><button class="btn" id="save" type="button">Save</button><span class="saved" id="saved"></span><span class="grow"></span><button class="btn danger" id="del" type="button">Delete file</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="bookings" hidden>
+    <div class="head"><h1>Bookings</h1></div>
+    <h2 class="sub">Waiting for you</h2>
+    <p class="hint">After each discovery call, the client appears here. Shape their session, then confirm. They get an email to choose their time.</p>
+    <div class="grid" id="waiting"></div>
+    <h2 class="sub">Coming up</h2>
+    <ul class="appts glass" id="upcoming"></ul>
+  </section>
+  <section id="settings" hidden>
+    <div class="head"><h1>Booking settings</h1></div>
+    <form class="glass sform" id="setForm">
+      <h2 class="sub">Your open hours</h2><p class="hint">Times people can book, in Beirut time. Leave a day empty to close it. Example: 09:00-10:30, 16:00-18:00</p>
+      <div id="hoursRows"></div>
+      <h2 class="sub">Your calendar</h2>
+      <label>Google Calendar secret address (iCal)<input name="googleIcsUrl" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"></label>
+      <p class="hint">Google Calendar → Settings → your calendar → "Secret address in iCal format". Busy times in your calendar are hidden from the booking. Every booking is emailed to you as an invitation, so it lands in your calendar.</p>
+      <h2 class="sub">Meeting links</h2>
+      <label>WhatsApp number<input name="whatsapp"></label>
+      <label>Google Meet link<input name="meetLink" placeholder="https://meet.google.com/..."></label>
+      <label>Zoom link<input name="zoomLink" placeholder="https://zoom.us/j/..."></label>
+      <label>In-person address<input name="awkarAddress"></label>
+      <h2 class="sub">Timing</h2>
+      <div class="row4"><label>Call length (min)<input name="callMinutes" type="number" min="10"></label><label>Gap between (min)<input name="bufferMinutes" type="number" min="0"></label>
+      <label>Earliest booking (hours ahead)<input name="leadHours" type="number" min="0"></label><label>Book up to (days ahead)<input name="daysAhead" type="number" min="1"></label></div>
+      <label>Ask me to confirm the session (minutes after the call starts)<input name="confirmAfterMinutes" type="number" min="0"></label>
+      <h2 class="sub">Emails</h2>
+      <label>Your email (gets every booking)<input name="monaEmail" type="email"></label>
+      <label>Sender name and email<input name="fromEmail"></label>
+      <label>Website address<input name="siteUrl"></label>
+      <label>Resend API key<input name="resendKey" autocomplete="off"></label>
+      <p class="hint">From resend.com (free for small use). Until a key is set, emails are not sent.</p>
+      <div class="actions"><button class="btn" type="submit">Save settings</button><span class="saved" id="setSaved"></span></div>
+    </form>
+  </section>
+</main>
+<dialog id="shape">
+  <form class="glass" method="dialog" id="shapeForm">
+    <h2 style="font-size:24px" id="shapeTitle">Shape the session</h2>
+    <p class="hint" id="shapeWho"></p>
+    <label>Session name<input name="title" required></label>
+    <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label>Length (minutes)<input name="minutes" type="number" min="15" max="480" value="90"></label>
+    <label>Where<select name="format"><option value="inperson">In person (Awkar)</option><option value="meet">Google Meet</option><option value="zoom">Zoom</option><option value="whatsapp">WhatsApp</option></select></label></div>
+    <label>Price (optional)<input name="price" placeholder="e.g. $150"></label>
+    <label>A note for them (optional)<textarea name="note" style="min-height:90px"></textarea></label>
+    <p class="err" role="alert"></p>
+    <div class="actions"><button class="btn" value="ok">Confirm the session</button><button class="btn ghost" value="cancel" formnovalidate>Not now</button><span class="grow"></span><button class="btn danger" value="decline" formnovalidate type="submit">No session</button></div>
+  </form>
+</dialog>
+<dialog id="add">
+  <form class="glass" method="dialog" id="addForm">
+    <h2 style="font-size:24px">Add a booking</h2>
+    <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label>First name<input name="first" required></label><label>Last name<input name="last" required></label></div>
+    <label>Email<input name="email" type="email" required></label>
+    <label>Phone<input name="phone" type="tel"></label>
+    <label>Session<input name="type" placeholder="e.g. Personal Reset"></label>
+    <label>Date and time<input name="datetime" type="datetime-local" required></label>
+    <p class="err" role="alert"></p>
+    <div class="actions"><button class="btn" value="ok">Save</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+<script src="admin.js"></script>
+<script src="bookings.js"></script>
+</body>
+</html>

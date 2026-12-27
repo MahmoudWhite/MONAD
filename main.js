@@ -1,4 +1,4 @@
-/* MONAD build v14 · 28 Dec 2026 */
+/* MONAD build v16 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -738,8 +738,10 @@ document.addEventListener('click', function (e) {
 /* Monad Room: one big open card that loops. Pick a card and the ones before it slide away left and join the end of the row. */
 (function () {
   var sec = document.querySelector('.room-c'); if (!sec) return;
-  var t = sec.querySelector('.rc-track'), all = [].slice.call(t.querySelectorAll('.rc-card')), dots = [].slice.call(sec.querySelectorAll('.rc-dots i')), busy = false, MS = 720;
-  all.forEach(function (c, k) { c.dataset.k = k; });
+  var t = sec.querySelector('.rc-track'), busy = false, MS = 720, dots = [];
+  function setup() { [].slice.call(t.querySelectorAll('.rc-card')).forEach(function (c, k) { c.dataset.k = k; }); dots = [].slice.call(sec.querySelectorAll('.rc-dots i'));
+    dots.forEach(function (d, j) { d.onclick = function () { var k = row().findIndex(function (c) { return +c.dataset.k === j; }); if (k > 0) fwd(k); }; }); }
+  setup();
   function row() { return [].slice.call(t.querySelectorAll('.rc-card')); }
   function mark() { var r = row(); r.forEach(function (c, k) { c.classList.toggle('on', k === 0); c.classList.remove('past'); });
     dots.forEach(function (d, k) { d.classList.toggle('on', k === +r[0].dataset.k); }); }
@@ -751,13 +753,13 @@ document.addEventListener('click', function (e) {
     requestAnimationFrame(function () { mark(); setTimeout(function () { busy = false; }, MS); }); }
   sec.querySelectorAll('.rc-arrow').forEach(function (b) { b.addEventListener('click', function () { +b.getAttribute('data-d') > 0 ? fwd(1) : back(); }); });
   t.addEventListener('click', function (e) { var c = e.target.closest('.rc-card'); if (!c) return; var k = row().indexOf(c); if (k > 0) { e.preventDefault(); fwd(k); } });
-  dots.forEach(function (d, j) { d.addEventListener('click', function () { var k = row().findIndex(function (c) { return +c.dataset.k === j; }); if (k > 0) fwd(k); }); });
   var x0 = null;
   t.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
   t.addEventListener('pointerup', function (e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) dx < 0 ? fwd(1) : back(); });
   t.addEventListener('pointercancel', function () { x0 = null; });
   sec.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') fwd(1); if (e.key === 'ArrowLeft') back(); });
   mark();
+  window.__roomsRefresh = function () { setup(); mark(); };
 })();
 
 /* Section transitions, mixed per page.
@@ -888,7 +890,9 @@ document.addEventListener('click', function (e) {
     var p = Math.max(0, Math.min(1, -r.top / span)), q = Math.max(0, Math.min(1, (p - 0.44) / 0.14));
     var tw = sc.querySelector('.join-wash.top'), bw = sc.querySelector('.join-wash.bottom');
     if (tw) tw.style.opacity = Math.max(0, 1 - p / 0.12).toFixed(3);
-    if (bw) bw.style.opacity = Math.max(0, (p - 0.86) / 0.14).toFixed(3);
+    var tail = Math.max(0, Math.min(1, (p - 0.76) / 0.24));
+    m2.style.transform = 'translateY(' + (-tail * 22).toFixed(2) + '%)';
+    if (bw) { bw.style.opacity = Math.min(1, tail * 1.6).toFixed(3); bw.style.height = (16 + tail * 46).toFixed(1) + 'vh'; }
     m1.style.opacity = (1 - q).toFixed(3); m1.style.filter = 'blur(' + (q * 14).toFixed(1) + 'px)';
     m2.style.opacity = q.toFixed(3); m2.style.filter = 'blur(' + ((1 - q) * 14).toFixed(1) + 'px)';
     c1.classList.toggle('on', q < 0.5); c2.classList.toggle('on', q >= 0.5); }
@@ -908,7 +912,7 @@ document.addEventListener('click', function (e) {
     wash(stage, colOf(sc.previousElementSibling), 'top', 'clamp(90px,16vh,180px)');
     var nx = sc.nextElementSibling; while (nx && nx.offsetHeight === 0) nx = nx.nextElementSibling;
     wash(stage, colOf(nx), 'bottom', 'clamp(90px,16vh,180px)'); }
-  var ft = document.querySelector('.footer'); if (ft) { var pv = ft.previousElementSibling; if (pv && pv.tagName === 'MAIN') { var ss = pv.querySelectorAll(':scope > section'); pv = ss[ss.length - 1]; }
+  var ft = document.querySelector('.footer'); if (ft) { var pv = ft.previousElementSibling; if (pv && pv.tagName === 'MAIN') { var ss = [].slice.call(pv.querySelectorAll(':scope > section')); if (document.querySelector('.test-page')) ss = ss.filter(function (x) { return !x.hidden && x.offsetHeight > 0; }); pv = ss[ss.length - 1]; }
     wash(ft, colOf(pv), 'top', 'clamp(60px,9vh,110px)'); }
 })();
 
@@ -929,4 +933,22 @@ document.addEventListener('click', function (e) {
     if (u.origin !== location.origin || !/\.html$|\/$/.test(u.pathname) || done[u.pathname]) return; done[u.pathname] = 1;
     var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u.pathname; document.head.appendChild(l); }
   addEventListener('pointerover', pre, { passive: true }); addEventListener('touchstart', pre, { passive: true });
+})();
+
+
+/* "Book your reset now": a glass pill slides up from the bottom while Personal Reset is on screen, and slides back down once you scroll past */
+(function () {
+  var s = document.querySelector('#reset'), b = document.querySelector('.pr-float'); if (!s || !b) return; var t = false, on = false;
+  function f() { t = false; var r = s.getBoundingClientRect(), show = innerWidth > 1024 && r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.45;
+    if (show !== on) { on = show; b.classList.toggle('on', show); b.setAttribute('aria-hidden', String(!show)); b.tabIndex = show ? 0 : -1; } }
+  addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); addEventListener('resize', f); f();
+})();
+
+/* soft join: on laptops the beige Personal Reset melts into Monad Room instead of a hard line */
+(function () {
+  var a = document.querySelector('#reset'), b = document.querySelector('#room'); if (!a || !b || innerWidth <= 1024) return;
+  var col = getComputedStyle(a).backgroundColor; var n = (col.match(/[\d.]+/g) || [0, 0, 0]).map(Number); if (0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2] < 170) return;
+  var w = document.createElement('i'); w.className = 'xf-wash xf-top'; w.setAttribute('aria-hidden', 'true');
+  w.style.cssText = 'position:absolute;left:0;right:0;top:0;height:clamp(100px,16vh,180px);pointer-events:none;z-index:1;background:linear-gradient(to bottom,' + col + ',color-mix(in srgb,' + col + ' 50%,transparent) 45%,transparent)';
+  if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.insertBefore(w, b.firstChild);
 })();

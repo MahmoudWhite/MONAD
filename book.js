@@ -61,6 +61,7 @@
     var lines = [what || 'New discovery call booking (from the website)', 'Name: ' + b.first + ' ' + b.last, 'Email: ' + b.email, 'Phone: ' + (b.phone || '-'), 'For: ' + PROGRAMS[b.program],
       'When: ' + new Date(b.start).toLocaleString('en-GB', { timeZone: MONA_TZ, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' (Beirut time)', 'How: ' + (METHODS[b.method] ? METHODS[b.method][0] : '')];
     if (b.notes) lines.push('Note: ' + b.notes);
+    try { var tr = JSON.parse(localStorage.getItem('monad-test-result') || 'null'); if (tr && tr.title) lines.push('Test result: ' + tr.title); } catch (x) {}
     return 'https://wa.me/' + MONA_WA + '?text=' + encodeURIComponent(lines.join('\n'));
   }
   function local(method, route, d) {
@@ -316,6 +317,7 @@
         var d = { email: state.me || m.email, first: m.first, last: m.last, phone: f.phone.value.trim() || m.phone, method: f.method.value, notes: f.notes.value, program: state.program, start: state.slot };
         if (d.method === 'whatsapp' && !d.phone) { err.textContent = 'Add your WhatsApp number so Mona can call you.'; return; }
         btn.classList.add('busy');
+        try { var tr0 = JSON.parse(localStorage.getItem('monad-test-result') || 'null'); if (tr0 && tr0.title) d.test = tr0.title; } catch (x) {}
         var wa = null; if (LOCAL === true) { var pre = { first: d.first, last: d.last, email: d.email, phone: d.phone, program: d.program, start: d.start, method: d.method, notes: d.notes }; wa = window.open(waText(pre), '_blank'); }
         call('POST', 'call', d).then(function (r) {
           btn.classList.remove('busy');

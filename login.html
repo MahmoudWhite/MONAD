@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>MONAD — Private</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="login">
+  <form class="glass" id="step1" autocomplete="on">
+    <span class="logo" aria-label="MONAD"></span>
+    <h1>Welcome back</h1>
+    <p>This space is private.</p>
+    <label>Email<input name="email" type="email" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="err" role="alert"></p>
+    <button class="btn" type="submit">Continue</button>
+  </form>
+  <form class="glass" id="step2" hidden>
+    <span class="logo" aria-label="MONAD"></span>
+    <h1>One more step</h1>
+    <p>Open your authenticator app and type the 6-digit code for MONAD.</p>
+    <input class="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" required aria-label="6-digit code">
+    <p class="err" role="alert"></p>
+    <button class="btn" type="submit">Enter</button>
+  </form>
+</div>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -2434,3 +2434,37 @@ body.home #business.scene>.scene-stage{margin:0!important}
 .pr-more:active{opacity:.7}
 @media (max-width:640px){.pr-acts{align-items:center!important}}
 @media (min-width:1025px){body.home #reset.pr-full .pr-more{color:var(--ink,#24465a)!important}}
+
+/* The Next Chapter's end: the card stays put while the photo keeps drifting up and melts into soft white, then "Hi, I'm Mona" */
+.scene{height:440vh!important;height:440svh!important}
+@media (max-width:640px){.scene{height:380vh!important;height:380svh!important}}
+.scene-media.s2{height:130%;bottom:auto}
+.scene-media.s2 img{height:100%}
+
+/* Personal Reset on laptops: bigger video, words closer, less empty space */
+@media (min-width:1025px){
+  body.home #reset.pr-full{justify-content:center;column-gap:clamp(28px,3.2vw,56px)!important;padding-left:clamp(32px,6vw,110px)!important;padding-right:clamp(32px,6vw,110px)!important}
+  body.home #reset.pr-full .rs-media video{height:min(80vh,820px)!important}
+  body.home #reset.pr-full .pr-side{max-width:600px}
+  body.home #reset.pr-full .pr-top .pr-h{font-size:clamp(44px,4.4vw,68px)}
+  body.home #reset.pr-full .pr-journey strong{font-size:17px}
+  body.home #reset.pr-full .pr-journey li{padding:14px 0}
+}
+
+/* Monad Room arrows: simple chevrons in light round buttons */
+.rc-arrow{display:inline-grid!important;place-items:center;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.7);border:1px solid rgba(27,141,197,.25);color:#1B8DC5;cursor:pointer;transition:background .25s,transform .25s}
+.rc-arrow svg{display:block}
+.rc-arrow:hover{background:#fff;transform:scale(1.05)}
+
+/* the floating "Book your reset now" pill (laptops and tablets); the in-section button hides there */
+.pr-float{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));z-index:90;display:inline-flex;align-items:center;gap:10px;
+  padding:14px 24px;border-radius:999px;color:#fff;font-size:15.5px;text-decoration:none;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(40,160,220,.92),rgba(27,141,197,.92));-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
+  border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 16px 36px -14px rgba(8,32,47,.55);
+  transform:translate(-50%,140%);opacity:0;pointer-events:none;transition:transform .55s cubic-bezier(.2,.9,.25,1.15),opacity .35s ease}
+.pr-float.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.pr-float svg{transition:transform .3s cubic-bezier(.2,.8,.2,1)}.pr-float:hover svg{transform:translateX(4px)}
+@media (max-width:640px){.pr-float{display:none}}
+@media (min-width:641px){body.home #reset.pr-full .pr-acts .btn{display:none!important}}
+/* the floating pill is for laptops only; tablets and phones keep the button inside the card */
+@media (max-width:1024px){.pr-float{display:none!important}body.home #reset.pr-full .pr-acts .btn{display:inline-flex!important}}

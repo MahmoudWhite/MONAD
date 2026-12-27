@@ -113,10 +113,15 @@
     list();
   }
   var when = function (d) { if (!d) return ''; var x = new Date(d); return isNaN(x) ? esc(d) : x.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
-  function frame(body) {
+  function frame(body, tab) {
+    tab = tab || 'clients';
     panel.innerHTML = '<header class="sp-top"><span class="logo-img sp-logo" aria-hidden="true"></span><b>Mona\u2019s space</b><span class="sp-grow"></span>' +
       '<button type="button" class="sp-btn" data-x="backup">Download backup</button><label class="sp-btn">Restore<input type="file" accept=".json,application/json" hidden data-x="restore"></label>' +
-      '<button type="button" class="sp-btn" data-x="pin">Change PIN</button><button type="button" class="sp-btn sp-solid" data-x="lock">Lock</button></header><main class="sp-main">' + body + '</main>';
+      '<button type="button" class="sp-btn" data-x="pin">Change PIN</button><button type="button" class="sp-btn sp-solid" data-x="lock">Lock</button></header><nav class="sp-tabs" aria-label="Sections"><button type="button" data-tab="clients"' + (tab === 'clients' ? ' aria-current="page"' : '') + '>Client files</button><button type="button" data-tab="rooms"' + (tab === 'rooms' ? ' aria-current="page"' : '') + '>Monad Room</button><button type="button" data-tab="about"' + (tab === 'about' ? ' aria-current="page"' : '') + '>About me</button><button type="button" data-tab="test"' + (tab === 'test' ? ' aria-current="page"' : '') + '>The test</button></nav><main class="sp-main">' + body + '</main>';
+    panel.querySelector('[data-tab="clients"]').onclick = function () { list(); };
+    panel.querySelector('[data-tab="rooms"]').onclick = function () { rooms(); };
+    panel.querySelector('[data-tab="about"]').onclick = function () { aboutMe(); };
+    panel.querySelector('[data-tab="test"]').onclick = function () { testEdit(); };
     panel.querySelector('[data-x="lock"]').onclick = lock;
     panel.querySelector('[data-x="backup"]').onclick = backup;
     panel.querySelector('[data-x="pin"]').onclick = changePin;
@@ -185,5 +190,148 @@
     if (prompt('Type the new PIN again:') !== a) { alert('The two PINs are not the same.'); return; }
     var salt = crypto.getRandomValues(new Uint8Array(16));
     keyFrom(a, salt).then(function (key) { S.key = key; S.salt = salt; return save(); }).then(function () { alert('Your PIN is changed. Old backups still open with the old PIN.'); });
+  }
+
+  // ---------- Monad Room: Mona sets up her evenings ----------
+  var uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
+  var blankRoom = function () { return { id: uid(), room: '', title: '', date: '', time: '19:00', mode: 'place', place: '', link: '', seats: '', short: '', lead: '', text: '', reserve: '',
+    sections: [{ label: 'Details', title: 'About the evening', kind: 'list', items: [{ h: '', t: '' }] }, { label: 'What to expect', title: 'How the evening flows', kind: 'steps', items: [{ h: 'Arrive', t: '' }, { h: 'Gather', t: '' }, { h: 'Reflect', t: '' }] }] }; };
+  function publicCopy() { var site = S.data.site || {}; return { updated: new Date().toISOString(), rooms: JSON.parse(JSON.stringify(S.data.rooms || [])), about: site.about || null, test: site.test || null }; }
+  function preview() { try { localStorage.setItem('monad-content-preview', JSON.stringify(publicCopy())); } catch (e) {} }
+  function getFile() { preview(); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(publicCopy(), null, 2)], { type: 'application/json' })); a.download = 'content.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function rooms() {
+    S.data.rooms = S.data.rooms || [];
+    var list = S.data.rooms.slice().sort(function (a, b) { return (a.date || '9').localeCompare(b.date || '9'); });
+    frame('<div class="sp-head"><h1>Monad Room</h1><span class="sp-grow"></span><button type="button" class="sp-btn" data-x="publish">Get the file for the website</button><button type="button" class="sp-btn sp-solid" data-x="addroom">Add a room</button></div>' +
+      '<div class="sp-grid">' + (list.map(function (r) {
+        return '<button type="button" class="sp-card" data-room="' + r.id + '"><b>' + esc(r.title || 'Untitled evening') + '</b><small>' + esc([r.date, r.time].filter(Boolean).join(' · ')) + '</small><small>' + esc(r.mode === 'online' ? 'Online' : (r.place || 'No place yet')) + (r.seats ? ' · ' + esc(r.seats) + ' seats' : '') + '</small></button>';
+      }).join('') || '<p class="sp-empty">No rooms yet. Press "Add a room" to set up your first evening.</p>') + '</div>' +
+      '<p class="sp-foot">Your rooms show on this device straight away. To show them to everyone, press "Get the file for the website" and upload the content.json file with the rest of the site.</p>', 'rooms');
+    panel.querySelector('[data-x="addroom"]').onclick = function () { var r = blankRoom(); S.data.rooms.push(r); save().then(function () { preview(); room(r.id); }); };
+    panel.querySelector('[data-x="publish"]').onclick = getFile;
+    panel.querySelectorAll('[data-room]').forEach(function (b) { b.onclick = function () { room(b.getAttribute('data-room')); }; });
+  }
+  function room(id) {
+    var r = S.data.rooms.filter(function (x) { return x.id === id; })[0]; if (!r) return rooms();
+    var inp = function (n, label, v, type, ph) { return '<label>' + label + '<input name="' + n + '"' + (type ? ' type="' + type + '"' : '') + ' value="' + esc(v) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + '></label>'; };
+    var secHtml = function () { return (r.sections || []).map(function (s, k) {
+      return '<div class="sp-sec" data-k="' + k + '"><div class="sp-row"><label>Small label<input data-f="label" value="' + esc(s.label) + '" placeholder="e.g. Details"></label><label>Section title<input data-f="title" value="' + esc(s.title) + '" placeholder="e.g. How the evening flows"></label>' +
+        '<label>Shown as<select data-f="kind"><option value="steps"' + (s.kind !== 'list' ? ' selected' : '') + '>Numbered steps</option><option value="list"' + (s.kind === 'list' ? ' selected' : '') + '>A list of details</option></select></label></div>' +
+        '<ol class="sp-items">' + (s.items || []).map(function (it, i) { return '<li data-i="' + i + '"><input data-f="h" value="' + esc(it.h) + '" placeholder="' + (s.kind === 'list' ? 'Detail' : 'Step name') + '"><input data-f="t" value="' + esc(it.t) + '" placeholder="A line about it"><button type="button" class="sp-x" data-delitem aria-label="Remove">&times;</button></li>'; }).join('') + '</ol>' +
+        '<div class="sp-acts"><button type="button" class="sp-btn" data-additem>Add ' + (s.kind === 'list' ? 'a detail' : 'a step') + '</button><span class="sp-grow"></span><button type="button" class="sp-btn" data-up' + (k === 0 ? ' disabled' : '') + '>Move up</button><button type="button" class="sp-btn sp-danger" data-delsec>Remove section</button></div></div>'; }).join(''); };
+    frame('<button type="button" class="sp-back">&larr; All rooms</button><h1>' + esc(r.title || 'New evening') + '</h1><form class="sp-box sp-roomf" novalidate>' +
+      '<div class="sp-roompic"><div class="sp-photo">' + (r.photo ? '<img src="' + r.photo + '" alt="">' : '<span>No photo yet</span>') + '</div><label class="sp-btn">' + (r.photo ? 'Change photo' : 'Add a photo') + '<input type="file" accept="image/*" hidden name="pic"></label>' + (r.photo ? ' <button type="button" class="sp-btn sp-danger" data-x="nopic">Remove photo</button>' : '') + '</div>' +
+      '<div class="sp-row">' + inp('room', 'Room name', r.room, '', 'e.g. The Listening Room') + inp('title', 'Title of the evening', r.title, '', 'e.g. Letting go of the year') + '</div>' +
+      '<div class="sp-row">' + inp('date', 'Date', r.date, 'date') + inp('time', 'Time', r.time, 'time') + inp('seats', 'Seats', r.seats, 'number', 'e.g. 12') + '</div>' +
+      '<div class="sp-row"><label>Where<select name="mode"><option value="place"' + (r.mode !== 'online' ? ' selected' : '') + '>In person</option><option value="online"' + (r.mode === 'online' ? ' selected' : '') + '>Online</option></select></label>' +
+      inp('place', 'Place', r.place, '', 'e.g. MONAD, Awkar') + inp('link', 'Online link (only shared after they reserve)', r.link, 'url', 'https://') + '</div>' +
+      inp('lead', 'One line under the title', r.lead, '', 'The feeling of this evening, in a line') + inp('short', 'Short title for the evening', r.short, '', 'e.g. A quiet evening to reset') +
+      '<label>About the evening<textarea name="text" placeholder="Write as much as you like. Leave an empty line between paragraphs.">' + esc(r.text) + '</textarea></label>' +
+      '<h2>Sections</h2><div class="sp-secs">' + secHtml() + '</div><button type="button" class="sp-btn" data-addsec>Add a section</button>' +
+      '<h2>Save your place</h2><p class="sp-note">This part is always on the page, with a button that opens WhatsApp to you.</p>' + inp('reserve', 'One line on how to reserve and what it costs', r.reserve, '', 'e.g. $40, pay at the door. Places are limited.') +
+      '<div class="sp-acts"><button type="button" class="sp-btn sp-solid" data-x="saveroom">Save</button><span class="sp-saved"></span><span class="sp-grow"></span><button type="button" class="sp-btn sp-danger" data-x="delroom">Delete room</button></div></form>', 'rooms');
+    var f = panel.querySelector('.sp-roomf'), saved = panel.querySelector('.sp-saved');
+    function collect() {
+      ['room', 'title', 'date', 'time', 'mode', 'place', 'link', 'seats', 'lead', 'short', 'reserve'].forEach(function (k) { r[k] = String(f[k].value || '').trim().slice(0, 300); });
+      r.text = f.text.value.slice(0, 20000);
+      panel.querySelectorAll('.sp-sec').forEach(function (el) { var s = r.sections[+el.getAttribute('data-k')]; if (!s) return;
+        s.label = el.querySelector('[data-f="label"]').value.trim().slice(0, 80); s.title = el.querySelector('[data-f="title"]').value.trim().slice(0, 160); s.kind = el.querySelector('[data-f="kind"]').value;
+        s.items = [].slice.call(el.querySelectorAll('.sp-items li')).map(function (li) { return { h: li.querySelector('[data-f="h"]').value.trim().slice(0, 160), t: li.querySelector('[data-f="t"]').value.trim().slice(0, 600) }; }); });
+    }
+    function commit(msg, again) { collect(); return save().then(function () { preview(); if (again) room(r.id); else saved.textContent = msg || 'Saved'; }); }
+    panel.querySelector('.sp-back').onclick = function () { collect(); save().then(function () { preview(); rooms(); }); };
+    panel.querySelector('[data-x="saveroom"]').onclick = function () { commit(); };
+    f.pic.onchange = function () { var file = f.pic.files[0]; if (!file) return; var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () { var k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); collect(); r.photo = c.toDataURL('image/jpeg', 0.8); URL.revokeObjectURL(url); save().then(function () { preview(); room(r.id); }); };
+      img.src = url; };
+    var np = panel.querySelector('[data-x="nopic"]'); if (np) np.onclick = function () { collect(); r.photo = ''; save().then(function () { preview(); room(r.id); }); };
+    panel.querySelector('[data-x="delroom"]').onclick = function () { if (!confirm('Delete "' + (r.title || 'this room') + '" for good?')) return; S.data.rooms = S.data.rooms.filter(function (x) { return x.id !== r.id; }); save().then(function () { preview(); rooms(); }); };
+    panel.querySelector('[data-addsec]').onclick = function () { collect(); r.sections.push({ label: '', title: '', kind: 'steps', items: [{ h: '', t: '' }] }); commit('', true); };
+    panel.querySelectorAll('.sp-sec').forEach(function (el) { var k = +el.getAttribute('data-k');
+      el.querySelector('[data-additem]').onclick = function () { collect(); r.sections[k].items.push({ h: '', t: '' }); commit('', true); };
+      el.querySelector('[data-delsec]').onclick = function () { collect(); r.sections.splice(k, 1); commit('', true); };
+      el.querySelector('[data-up]').onclick = function () { if (!k) return; collect(); var x = r.sections.splice(k, 1)[0]; r.sections.splice(k - 1, 0, x); commit('', true); };
+      el.querySelector('[data-f="kind"]').onchange = function () { commit('', true); };
+      el.querySelectorAll('[data-delitem]').forEach(function (b) { b.onclick = function () { collect(); r.sections[k].items.splice(+b.closest('li').getAttribute('data-i'), 1); commit('', true); }; });
+    });
+  }
+
+  // ---------- About me: the "Hi, I'm Mona" words and photo ----------
+  function aboutMe() {
+    S.data.site = S.data.site || {}; var a = S.data.site.about = S.data.site.about || { eyebrow: "Hi, I'm Mona", title: '', text: '', intro: '', photo: '' };
+    frame('<div class="sp-head"><h1>About me</h1><span class="sp-grow"></span><button type="button" class="sp-btn" data-x="publish">Get the file for the website</button></div>' +
+      '<form class="sp-box sp-aboutf" novalidate><div class="sp-two"><div>' +
+      '<label>Small label<input name="eyebrow" value="' + esc(a.eyebrow) + '"></label>' +
+      '<label>Your line on the homepage<input name="title" value="' + esc(a.title) + '" placeholder="A short, warm line about you"></label>' +
+      '<label>A few sentences on the homepage<textarea name="text" placeholder="Two or three sentences introducing yourself.">' + esc(a.text) + '</textarea></label>' +
+      '<label>Opening paragraph on the About page<textarea name="intro" placeholder="Who you are and why you do this work.">' + esc(a.intro) + '</textarea></label></div>' +
+      '<div><p class="sp-note">Your photo</p><div class="sp-photo">' + (a.photo ? '<img src="' + a.photo + '" alt="">' : '<span>No photo yet</span>') + '</div>' +
+      '<label class="sp-btn">Choose a photo<input type="file" accept="image/*" hidden name="pic"></label>' + (a.photo ? ' <button type="button" class="sp-btn sp-danger" data-x="nopic">Remove photo</button>' : '') + '</div></div>' +
+      '<div class="sp-acts"><button type="button" class="sp-btn sp-solid" data-x="saveabout">Save</button><span class="sp-saved"></span></div></form>' +
+      '<p class="sp-foot">Saved changes show on this device straight away. For everyone, press "Get the file for the website" and upload content.json.</p>', 'about');
+    var f = panel.querySelector('.sp-aboutf'), saved = panel.querySelector('.sp-saved');
+    var collect = function () { ['eyebrow', 'title', 'text', 'intro'].forEach(function (k) { a[k] = f[k].value.trim().slice(0, k === 'title' || k === 'eyebrow' ? 200 : 4000); }); };
+    panel.querySelector('[data-x="publish"]').onclick = function () { collect(); save().then(getFile); };
+    panel.querySelector('[data-x="saveabout"]').onclick = function () { collect(); save().then(function () { preview(); saved.textContent = 'Saved'; }); };
+    var np = panel.querySelector('[data-x="nopic"]'); if (np) np.onclick = function () { collect(); a.photo = ''; save().then(function () { preview(); aboutMe(); }); };
+    f.pic.onchange = function () { var file = f.pic.files[0]; if (!file) return; var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () { var k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); collect(); a.photo = c.toDataURL('image/jpeg', 0.82); URL.revokeObjectURL(url); save().then(function () { preview(); aboutMe(); }); };
+      img.src = url; };
+  }
+
+  // ---------- The test: questions, answers and results ----------
+  var AI_HELP = 'Write a short self-discovery test for my hypnotherapy website. Reply with JSON only, in exactly this shape:\n' +
+    '{"intro":"one or two lines shown before the test","results":[{"key":"a","title":"Result title","text":"What this result means and what could help next","next":"Personal Reset"}],' +
+    '"questions":[{"q":"The question","answers":[{"a":"An answer","to":"a"}]}]}\n' +
+    'Rules: "to" must be one of the result keys. Each answer counts one point for its result; the result with the most points wins. ' +
+    '"next" is one of: Personal Reset, Monad Room, MONAD at Work, The Next Chapter. Use [N] questions and [M] results. The questions are: [paste or describe them].';
+  function testEdit() {
+    S.data.site = S.data.site || {};
+    var T = S.data.site.test = S.data.site.test || { intro: '', results: [{ key: 'a', title: '', text: '', next: 'Personal Reset' }], questions: [{ q: '', answers: [{ a: '', to: 'a' }, { a: '', to: 'a' }] }] };
+    var nexts = ['Personal Reset', 'Monad Room', 'MONAD at Work', 'The Next Chapter'];
+    var resOpts = function (sel) { return T.results.map(function (r) { return '<option value="' + esc(r.key) + '"' + (r.key === sel ? ' selected' : '') + '>' + esc(r.title || ('Result ' + r.key.toUpperCase())) + '</option>'; }).join(''); };
+    frame('<div class="sp-head"><h1>The test</h1><span class="sp-grow"></span><button type="button" class="sp-btn" data-x="publish">Get the file for the website</button></div>' +
+      '<form class="sp-box sp-testf" novalidate><label>Intro before the test<input name="intro" value="' + esc(T.intro) + '" placeholder="How the test works and what you get at the end"></label>' +
+      '<h2>Results</h2><div class="sp-secs">' + T.results.map(function (r, i) { return '<div class="sp-sec" data-r="' + i + '"><div class="sp-row"><label>Result title<input data-f="title" value="' + esc(r.title) + '"></label><label>Suggested next step<select data-f="next">' + nexts.map(function (n) { return '<option' + (n === r.next ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label></div>' +
+        '<label>What it means<textarea data-f="text">' + esc(r.text) + '</textarea></label><div class="sp-acts"><span class="sp-grow"></span><button type="button" class="sp-btn sp-danger" data-delres' + (T.results.length < 2 ? ' disabled' : '') + '>Remove result</button></div></div>'; }).join('') + '</div>' +
+      '<button type="button" class="sp-btn" data-addres>Add a result</button>' +
+      '<h2>Questions <small class="sp-note">(' + T.questions.length + ')</small></h2><div class="sp-secs">' + T.questions.map(function (q, i) { return '<div class="sp-sec" data-q="' + i + '"><label>Question ' + (i + 1) + '<input data-f="q" value="' + esc(q.q) + '"></label>' +
+        '<ol class="sp-items">' + q.answers.map(function (an, j) { return '<li data-a="' + j + '"><input data-f="a" value="' + esc(an.a) + '" placeholder="Answer"><select data-f="to">' + resOpts(an.to) + '</select><button type="button" class="sp-x" data-delans aria-label="Remove">&times;</button></li>'; }).join('') + '</ol>' +
+        '<div class="sp-acts"><button type="button" class="sp-btn" data-addans>Add an answer</button><span class="sp-grow"></span><button type="button" class="sp-btn sp-danger" data-delq>Remove question</button></div></div>'; }).join('') + '</div>' +
+      '<button type="button" class="sp-btn" data-addq>Add a question</button>' +
+      '<h2>Or paste from an AI</h2><p class="sp-note">Copy the instructions, paste them into any AI with your questions, then paste its answer here.</p>' +
+      '<div class="sp-acts"><button type="button" class="sp-btn" data-x="copyai">Copy the instructions for the AI</button></div><textarea name="paste" placeholder="Paste the AI\u2019s answer here"></textarea>' +
+      '<div class="sp-acts"><button type="button" class="sp-btn" data-x="usepaste">Use what I pasted</button><span class="sp-grow"></span><button type="button" class="sp-btn sp-solid" data-x="savetest">Save</button><span class="sp-saved"></span></div></form>' +
+      '<p class="sp-foot">Each answer gives one point to the result you pick for it; the result with the most points is shown. A result is kept in the person\u2019s booking when they book a discovery call.</p>', 'test');
+    var f = panel.querySelector('.sp-testf'), saved = panel.querySelector('.sp-saved');
+    function collect() {
+      T.intro = f.intro.value.trim().slice(0, 400);
+      panel.querySelectorAll('[data-r]').forEach(function (el) { var r = T.results[+el.getAttribute('data-r')]; r.title = el.querySelector('[data-f="title"]').value.trim().slice(0, 160); r.text = el.querySelector('[data-f="text"]').value.trim().slice(0, 3000); r.next = el.querySelector('[data-f="next"]').value; });
+      panel.querySelectorAll('[data-q]').forEach(function (el) { var q = T.questions[+el.getAttribute('data-q')]; q.q = el.querySelector('[data-f="q"]').value.trim().slice(0, 300);
+        q.answers = [].slice.call(el.querySelectorAll('[data-a]')).map(function (li) { return { a: li.querySelector('[data-f="a"]').value.trim().slice(0, 200), to: li.querySelector('[data-f="to"]').value }; }); });
+    }
+    var again = function () { save().then(function () { preview(); testEdit(); }); };
+    panel.querySelector('[data-x="publish"]').onclick = function () { collect(); save().then(getFile); };
+    panel.querySelector('[data-x="savetest"]').onclick = function () { collect(); save().then(function () { preview(); saved.textContent = 'Saved'; }); };
+    panel.querySelector('[data-addres]').onclick = function () { collect(); var used = T.results.map(function (r) { return r.key; }), k = 'abcdefghijklmnop'.split('').filter(function (c) { return used.indexOf(c) < 0; })[0] || ('r' + Date.now()); T.results.push({ key: k, title: '', text: '', next: 'Personal Reset' }); again(); };
+    panel.querySelectorAll('[data-delres]').forEach(function (b) { b.onclick = function () { collect(); var i = +b.closest('[data-r]').getAttribute('data-r'), gone = T.results.splice(i, 1)[0];
+      T.questions.forEach(function (q) { q.answers.forEach(function (an) { if (an.to === gone.key) an.to = T.results[0].key; }); }); again(); }; });
+    panel.querySelector('[data-addq]').onclick = function () { collect(); T.questions.push({ q: '', answers: [{ a: '', to: T.results[0].key }, { a: '', to: T.results[0].key }] }); again(); };
+    panel.querySelectorAll('[data-q]').forEach(function (el) { var i = +el.getAttribute('data-q');
+      el.querySelector('[data-addans]').onclick = function () { collect(); T.questions[i].answers.push({ a: '', to: T.results[0].key }); again(); };
+      el.querySelector('[data-delq]').onclick = function () { collect(); T.questions.splice(i, 1); again(); };
+      el.querySelectorAll('[data-delans]').forEach(function (b) { b.onclick = function () { collect(); T.questions[i].answers.splice(+b.closest('[data-a]').getAttribute('data-a'), 1); again(); }; }); });
+    panel.querySelector('[data-x="copyai"]').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(AI_HELP) : Promise.reject()).then(function () { saved.textContent = 'Instructions copied'; }, function () { f.paste.value = AI_HELP; saved.textContent = 'Copy the text in the box'; }); };
+    panel.querySelector('[data-x="usepaste"]').onclick = function () {
+      var txt = f.paste.value.trim().replace(/^```(json)?/i, '').replace(/```$/, ''), d;
+      try { d = JSON.parse(txt); } catch (e) { saved.textContent = 'That doesn\u2019t look right. Paste only the AI\u2019s JSON answer.'; return; }
+      if (!d || !Array.isArray(d.questions) || !Array.isArray(d.results) || !d.results.length) { saved.textContent = 'It needs questions and results.'; return; }
+      var keys = d.results.map(function (r) { return String(r.key); });
+      S.data.site.test = T = { intro: String(d.intro || '').slice(0, 400),
+        results: d.results.map(function (r) { return { key: String(r.key), title: String(r.title || '').slice(0, 160), text: String(r.text || '').slice(0, 3000), next: nexts.indexOf(r.next) > -1 ? r.next : 'Personal Reset' }; }),
+        questions: d.questions.map(function (q) { return { q: String(q.q || '').slice(0, 300), answers: (q.answers || []).map(function (an) { return { a: String(an.a || '').slice(0, 200), to: keys.indexOf(String(an.to)) > -1 ? String(an.to) : keys[0] }; }) }; }) };
+      again(); };
   }
 })();
