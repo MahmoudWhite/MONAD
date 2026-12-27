@@ -2337,3 +2337,6 @@ body.home #reset.pr-full .rs-media video{position:relative!important;inset:auto!
 @media (max-width:640px){.pr-stick .pr-card{left:12px;bottom:max(16px,env(safe-area-inset-bottom))}}
 .pr-stick .pr-card{opacity:0;transform:translateY(16px)!important;transition:opacity .5s ease,transform .5s ease}
 #reset.pr-show .pr-stick .pr-card{opacity:1;transform:none!important}
+/* the menu bar fades out and back in with the page, so it doesn't float alone on the beige */
+.nav-wrap{transition:opacity .45s ease}
+html.leaving .nav-wrap,html.arriving:not(.arrived) .nav-wrap{opacity:0!important}

@@ -1,4 +1,4 @@
-/* MONAD build v6 · 27 Dec 2026 */
+/* MONAD build v8 · 27 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';

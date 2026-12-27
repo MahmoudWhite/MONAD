@@ -243,6 +243,17 @@
             if (i == null) { var kk = d.toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' }); i = idxOf[kk]; }
             if (i != null && firstFree < 0) firstFree = i;
             return '<button type="button" role="option" class="bk-day" style="--i:' + n + '"' + (i == null ? ' disabled' : ' data-i="' + i + '"') + '><small>' + d.toLocaleDateString('en-GB', { weekday: 'short' }) + '</small><b>' + d.getDate() + '</b><small>' + d.toLocaleDateString('en-GB', { month: 'short' }) + '</small></button>'; }).join('');
+          // computers: every day of this week listed, each with its times right below it
+          var wl = p.querySelector('.bk-wlist'); if (!wl) { wl = document.createElement('div'); wl.className = 'bk-wlist'; timesEl.parentNode.insertBefore(wl, timesEl);
+            wl.addEventListener('click', function (e) { var t2 = e.target.closest('.bk-time'); if (!t2) return; state.slot = t2.getAttribute('data-s'); t2.classList.add('chosen'); setTimeout(function () { isSession ? confirmSession() : isMove ? confirmMove() : how(); }, 220); }); }
+          var lenW = (state.minutes || 20) * 60000, html = '';
+          cols.forEach(function (c) { var d = new Date(m0); d.setDate(d.getDate() + c); var kk = dayKey(d.toISOString()), i2 = idxOf[kk]; if (i2 == null) i2 = idxOf[d.toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' })];
+            html += '<div class="bk-wday"><p class="bk-wdh">' + d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + '</p>';
+            if (i2 == null) html += '<p class="bk-wnone">No free times</p>';
+            else { var sl = state.days[i2].slots; html += '<div class="bk-tC">' + sl.map(function (s, j) { var g = ''; if (j > 0 && (Date.parse(s) - Date.parse(sl[j - 1])) / 60000 > 90) g = '<p class="bk-gap">Mona is away until ' + fmtTime(s) + '</p>';
+              return g + '<button type="button" class="bk-time bk-tl" data-s="' + s + '"><b>' + fmtTime(s) + '</b><small>to ' + fmtTime(new Date(Date.parse(s) + lenW).toISOString()) + '</small></button>'; }).join('') + '</div>'; }
+            html += '</div>'; });
+          wl.innerHTML = html;
           if (firstFree >= 0) choose(firstFree); else { p.querySelector('.bk-month').textContent = 'No free times this week'; timesEl.innerHTML = '<p class="bk-empty">Nothing free this week. Try the next one.</p>'; }
         };
         var choose = function (i) {
@@ -253,7 +264,27 @@
           state.days[i].slots.forEach(function (s) { (new Date(s).getHours() < 12 ? am : pm).push(s); });
           var len = (state.minutes || 20) * 60000;
           var grp = function (label, arr) { return arr.length ? '<div class="bk-tgroup"><p class="bk-tlabel">' + label + '</p><div class="bk-tgrid">' + arr.map(function (s, j) { return '<button type="button" class="bk-time" style="--i:' + j + '" data-s="' + s + '"><b>' + fmtTime(s) + '</b><small>to ' + fmtTime(new Date(Date.parse(s) + len).toISOString()) + '</small></button>'; }).join('') + '</div></div>' : ''; };
-          timesEl.innerHTML = grp('Morning', am) + grp('Afternoon & evening', pm);
+          var all = state.days[i].slots;
+          // A, computers: grouped buttons
+          var A = '<div class="bk-tA">' + grp('Morning', am) + grp('Afternoon & evening', pm) + '</div>';
+          // C, tablets: a timeline through the day, with Mona's gaps
+          var C = '<div class="bk-tC">' + all.map(function (s, j) { var g = '';
+            if (j > 0) { var gapMin = (Date.parse(s) - Date.parse(all[j - 1])) / 60000; if (gapMin > 90) g = '<p class="bk-gap">Mona is away until ' + fmtTime(s) + '</p>'; }
+            return g + '<button type="button" class="bk-time bk-tl" data-s="' + s + '"><b>' + fmtTime(s) + '</b><small>to ' + fmtTime(new Date(Date.parse(s) + len).toISOString()) + '</small></button>'; }).join('') + '</div>';
+          // D, phones: a wheel
+          var D = '<div class="bk-tD"><div class="bk-wheel" tabindex="0" aria-label="Times">' + '<div class="bk-wpad"></div>' + all.map(function (s) { return '<div class="bk-wi" data-s="' + s + '">' + fmtTime(s) + '</div>'; }).join('') + '<div class="bk-wpad"></div></div><button type="button" class="btn btn-solid bk-wgo">Choose this time</button></div>';
+          timesEl.innerHTML = A + C + D;
+          var wh = timesEl.querySelector('.bk-wheel'), items = [].slice.call(wh.querySelectorAll('.bk-wi')), cur = null;
+          var paint = function () { var mid = wh.scrollTop + wh.clientHeight / 2, best = null, bd = 1e9;
+            items.forEach(function (it) { var c = it.offsetTop + it.offsetHeight / 2, d = (c - mid) / it.offsetHeight;
+              var ad = Math.abs(d); if (ad < bd) { bd = ad; best = it; }
+              it.style.transform = 'perspective(400px) rotateX(' + Math.max(-70, Math.min(70, -d * 22)).toFixed(1) + 'deg) scale(' + (1 - Math.min(ad, 3) * 0.06).toFixed(3) + ')';
+              it.style.opacity = String(Math.max(0.18, 1 - ad * 0.32).toFixed(2)); });
+            items.forEach(function (it) { it.classList.toggle('on', it === best); }); cur = best; };
+          var wt = false; wh.addEventListener('scroll', function () { if (!wt) { wt = true; requestAnimationFrame(function () { wt = false; paint(); }); } }, { passive: true });
+          wh.addEventListener('click', function (e) { var it = e.target.closest('.bk-wi'); if (it) wh.scrollTo({ top: it.offsetTop - wh.clientHeight / 2 + it.offsetHeight / 2, behavior: 'smooth' }); });
+          timesEl.querySelector('.bk-wgo').addEventListener('click', function () { if (!cur) return; state.slot = cur.getAttribute('data-s'); isSession ? confirmSession() : isMove ? confirmMove() : how(); });
+          requestAnimationFrame(paint);
         };
         wrap.addEventListener('click', function (e) { var b = e.target.closest('.bk-wk'); if (!b || b.disabled) return; wk += +b.getAttribute('data-w'); drawWeek(); });
         daysEl.addEventListener('click', function (e) { var b = e.target.closest('.bk-day'); if (b && b.hasAttribute('data-i')) choose(+b.getAttribute('data-i')); });
