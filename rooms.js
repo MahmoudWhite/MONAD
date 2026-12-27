@@ -8,7 +8,7 @@
   var hour = function (r) { if (!r.time) return ''; var d = new Date('2000-01-01T' + r.time); return isNaN(d) ? r.time : d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase(); };
   var where = function (r) { return r.mode === 'online' ? 'Online' : (r.place || ''); };
   var upcoming = function (list) { var today = new Date(); today.setHours(0, 0, 0, 0);
-    return list.filter(function (r) { return !r.date || new Date(r.date + 'T23:59') >= today; }).sort(function (a, b) { return (a.date || '9').localeCompare(b.date || '9'); }); };
+    return list.filter(function (r) { var d = r.date || (r.status === 'postponed' ? '' : null); if (!d) return r.status === 'postponed' || !r.date; var end = new Date(d + 'T' + (r.time || '23:59')); end.setHours(end.getHours() + 3); return end >= new Date(); }).sort(function (a, b) { return (a.date || '9').localeCompare(b.date || '9'); }); };
 
   function getJSON(u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
   function load() {
@@ -26,7 +26,7 @@
     t.innerHTML = list.map(function (r, i) {
       return '<article class="rc-card' + (i === 0 ? ' on' : '') + '" data-i="' + i + '">' + (r.photo ? '<img src="' + r.photo + '" alt="" loading="lazy" decoding="async">' : '<img src="' + pic(i, 1200) + '" srcset="' + pic(i, 700) + ' 700w, ' + pic(i, 1200) + ' 1200w" sizes="(max-width:760px) 90vw, 60vw" alt="" loading="lazy" decoding="async">') +
         '<div class="rc-info"><div class="rc-glass">' + (i === 0 ? '<span class="rc-next">Next up</span>' : '') +
-        (r.room ? '<p class="rc-room">' + esc(r.room) + '</p>' : '') + '<h3>' + esc(r.title || 'Monad Room') + '</h3>' +
+        (r.room ? '<p class="rc-room">' + esc(r.room) + '</p>' : '') + (r.status === 'cancelled' ? '<span class="rc-flag">Cancelled</span>' : r.status === 'postponed' ? '<span class="rc-flag">Postponed to ' + esc(day(r, { weekday: 'short', day: 'numeric', month: 'short' })) + '</span>' : '') + '<h3>' + esc(r.title || 'Monad Room') + '</h3>' +
         '<ul class="rc-meta">' + [day(r, { weekday: 'short', day: 'numeric', month: 'short' }), hour(r), where(r)].filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
         '<a class="rc-more" href="event.html?e=' + encodeURIComponent(r.id) + '" data-ev="' + esc(r.id) + '">Learn more <span aria-hidden="true">→</span></a></div>' +
         '<span class="rc-mini"><b>' + esc(day(r, { day: 'numeric' })) + '</b> ' + esc(day(r, { month: 'short' })) + '</span></div></article>';
@@ -45,6 +45,9 @@
     set('.phero .ev-n', day(r, { day: 'numeric', month: 'long' }));
     var h1 = q('.phero h1'); if (h1 && r.title) h1.innerHTML = '<span class="words">' + r.title.split(/\s+/).map(function (w, i) { return '<span class="w" style="--i:' + i + '">' + esc(w) + '</span>'; }).join(' ') + '</span>';
     set('.phero .lead', r.lead);
+    if (r.status) { var note = document.createElement('div'); note.className = 'ev-status';
+      note.textContent = r.status === 'cancelled' ? 'This evening has been cancelled.' : ('Postponed to ' + day(r, { weekday: 'long', day: 'numeric', month: 'long' }) + '.');
+      var hc = q('.phero .hero-copy'); if (hc) hc.insertBefore(note, hc.firstChild); }
     if (r.photo) { var hm = q('.phero .hero-media'); if (hm) hm.innerHTML = '<img src="' + r.photo + '" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">'; }
     var facts = q('.ev-facts'); if (facts) facts.innerHTML =
       '<div><span>Date</span><strong>' + esc(day(r, { day: 'numeric', month: 'long', year: 'numeric' }) || '—') + '</strong></div>' +
@@ -68,6 +71,7 @@
     var cta = q('.ev-cta'); if (cta) {
       var line = cta.querySelector('.lead'); if (line) line.textContent = r.reserve || ((r.seats ? r.seats + ' places. ' : '') + (r.mode === 'online' ? 'Online — you get the link when you reserve.' : (r.place ? 'At ' + r.place + '.' : '')));
       var wa = 'https://wa.me/96179164249?text=' + encodeURIComponent('Hi Mona, I would like to save my place at ' + (r.title || 'Monad Room') + (r.date ? ' on ' + day(r, { day: 'numeric', month: 'long' }) : '') + '.');
+      if (r.status === 'cancelled') { document.querySelectorAll('.ev-cta .btn-solid, .phero .hero-btns .btn-light').forEach(function (a) { a.remove(); }); if (line) line.textContent = 'This evening has been cancelled. Keep an eye on the next Monad Room.'; return; }
       document.querySelectorAll('.ev-cta .btn-solid, .phero .hero-btns .btn-light').forEach(function (a) { a.href = wa; a.target = '_blank'; a.rel = 'noopener'; a.firstChild.nodeValue = 'Save your place '; });
     }
   }
@@ -109,6 +113,16 @@
     if (again) again.onclick = function () { step = -1; score = {}; show(intro); };
   }
 
+  // Mona's own words and photos from Customization
+  function texts(T, I) {
+    var page = (location.pathname.split('/').pop() || 'index.html'); if (!/\.html$/.test(page)) page = 'index.html';
+    var clean = function (h) { return String(h).replace(/<(?!\/?(em|strong|br)\b)[^>]*>/gi, ''); };
+    var at = function (path) { try { return document.body.querySelector(':scope>' + path); } catch (x) { return null; } };
+    var t = T && T[page]; if (t) Object.keys(t).forEach(function (p) { var el = at(p); if (el) el.innerHTML = clean(t[p]); });
+    var lk = window.__monadLinks && window.__monadLinks[page]; if (lk) Object.keys(lk).forEach(function (p) { var el = at(p); if (el && el.tagName === 'A' && /^(https?:|mailto:|tel:|[\w-]+\.html)/.test(lk[p])) el.setAttribute('href', lk[p]); });
+    var im = I && I[page]; if (im) Object.keys(im).forEach(function (p) { var el = at(p); if (el && el.tagName === 'IMG' && /^data:image\//.test(im[p])) { el.removeAttribute('srcset'); el.src = im[p]; } });
+  }
+
   load().then(function (d) { if (!d) return; var list = Array.isArray(d.rooms) ? d.rooms : [];
-    if (list.length) { cards(list); evening(list); } about(d.about); test(d.test); });
+    if (list.length) { cards(list); evening(list); } about(d.about); test(d.test); window.__monadLinks = d.links || null; texts(d.texts, d.images); });
 })();

@@ -846,7 +846,7 @@ document.addEventListener('click', function (e) {
   var w = document.querySelector('.nav-wrap'), nav = w && w.querySelector('.nav'); if (!nav) return;
   var parts = [].slice.call(document.querySelectorAll('main > section, .footer'));
   function lum(c) { var n = (String(c).match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number); return n.length > 3 && n[3] === 0 ? -1 : 0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]; }
-  function dark(el) { if (el.id === 'reset' && innerWidth > 1024) return false; if (el.querySelector(':scope > .hero-media, :scope > .bg, :scope > video, :scope > .rs-media')) return true; var l = lum(getComputedStyle(el).backgroundColor); return l >= 0 && l < 110; }
+  function dark(el) { if ((el.id === 'reset' && innerWidth > 1024) || el.classList.contains('test-page')) return false; if (el.querySelector(':scope > .hero-media, :scope > .bg, :scope > video, :scope > .rs-media')) return true; var l = lum(getComputedStyle(el).backgroundColor); return l >= 0 && l < 110; }
   var t = false, cur = null;
   function f() { t = false; var y = nav.getBoundingClientRect().bottom - 8, hit = null, z = -1;
     parts.forEach(function (p) { var r = p.getBoundingClientRect(); if (r.top <= y && r.bottom > y) { var zi = +getComputedStyle(p).zIndex || 0; if (zi >= z) { z = zi; hit = p; } } });
@@ -892,6 +892,8 @@ document.addEventListener('click', function (e) {
     if (tw) tw.style.opacity = Math.max(0, 1 - p / 0.12).toFixed(3);
     var tail = Math.max(0, Math.min(1, (p - 0.76) / 0.24));
     m2.style.transform = 'translateY(' + (-tail * 22).toFixed(2) + '%)';
+    var shift = tail * 0.22 * m2.offsetHeight;   // the card moves up with the photo, as if glued to it
+    if (tail > 0) { c2.style.transition = 'opacity .45s ease'; c2.style.transform = 'translateY(' + (-shift).toFixed(1) + 'px)'; } else { c2.style.transition = ''; c2.style.transform = ''; }
     if (bw) { bw.style.opacity = Math.min(1, tail * 1.6).toFixed(3); bw.style.height = (16 + tail * 46).toFixed(1) + 'vh'; }
     m1.style.opacity = (1 - q).toFixed(3); m1.style.filter = 'blur(' + (q * 14).toFixed(1) + 'px)';
     m2.style.opacity = q.toFixed(3); m2.style.filter = 'blur(' + ((1 - q) * 14).toFixed(1) + 'px)';

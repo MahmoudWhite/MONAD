@@ -2468,3 +2468,32 @@ body.home #business.scene>.scene-stage{margin:0!important}
 @media (min-width:641px){body.home #reset.pr-full .pr-acts .btn{display:none!important}}
 /* the floating pill is for laptops only; tablets and phones keep the button inside the card */
 @media (max-width:1024px){.pr-float{display:none!important}body.home #reset.pr-full .pr-acts .btn{display:inline-flex!important}}
+/* Test page: the title picture melts softly into the test, no hard line */
+body.testpg .phero{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - clamp(90px,14vh,170px)),transparent)!important;mask-image:linear-gradient(to bottom,#000 calc(100% - clamp(90px,14vh,170px)),transparent)!important}
+/* Test page: bring back the long soft overlap into the footer (later rules had cut it to a hard line) */
+body.testpg .phero{-webkit-mask-image:none!important;mask-image:none!important}
+body.testpg .test-page{-webkit-mask-image:none!important;mask-image:none!important}
+body.testpg .footer{
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.08) calc(var(--tx)*.2),rgba(0,0,0,.35) calc(var(--tx)*.45),rgba(0,0,0,.75) calc(var(--tx)*.72),#000 var(--tx))!important;
+          mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.08) calc(var(--tx)*.2),rgba(0,0,0,.35) calc(var(--tx)*.45),rgba(0,0,0,.75) calc(var(--tx)*.72),#000 var(--tx))!important}
+body.testpg .footer>.join-wash{display:none!important}
+.rc-flag{background:#fff!important;color:#b24a3a!important}
+.ev-status{display:inline-block;margin-bottom:14px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.9);color:#b24a3a;font-size:14px}
+/* Monad Room cards: let the photo show — a smaller, lighter glass panel in the corner */
+.rc-shade{background:linear-gradient(180deg,rgba(8,32,47,0) 55%,rgba(8,32,47,.35))!important}
+.rc-info{right:auto!important;max-width:min(420px,calc(100% - 24px))}
+.rc-glass{padding:clamp(14px,1.6vw,20px)!important;background:rgba(8,26,38,.32)!important;-webkit-backdrop-filter:blur(10px) saturate(140%)!important;backdrop-filter:blur(10px) saturate(140%)!important;border-color:rgba(255,255,255,.22)!important}
+.rc-info h3{font-size:clamp(20px,1.9vw,28px)!important;margin:4px 0 2px!important}
+.rc-meta{margin-bottom:12px!important}
+/* status pill sits on its own line under the room name */
+.rc-glass .rc-flag{display:inline-block;margin:6px 0 2px;padding:4px 12px;border-radius:999px;background:#fff!important;color:#b24a3a!important;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+/* Personal Reset on wide screens: keep the whole block centred, no empty space on the right */
+@media (min-width:1025px){
+  body.home #reset.pr-full{padding-left:max(clamp(32px,6vw,110px),calc((100vw - 1240px)/2))!important;padding-right:max(clamp(32px,6vw,110px),calc((100vw - 1240px)/2))!important;column-gap:clamp(36px,4vw,72px)!important}
+  body.home #reset.pr-full .pr-side{max-width:none!important}
+}
+/* account button: back to showing her first name next to the icon, in a pill that fits the whole name (no "M…") */
+.me-btn .me-name{display:inline!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
+.me-btn .me-name:empty{display:none!important}
+.me-btn.is-in{width:auto!important;min-width:42px!important;padding:0 16px 0 12px!important;gap:8px!important;justify-content:flex-start!important}
+.me-btn:not(.is-in){width:42px!important;padding:0!important;justify-content:center!important}

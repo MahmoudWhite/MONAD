@@ -117,11 +117,12 @@
     tab = tab || 'clients';
     panel.innerHTML = '<header class="sp-top"><span class="logo-img sp-logo" aria-hidden="true"></span><b>Mona\u2019s space</b><span class="sp-grow"></span>' +
       '<button type="button" class="sp-btn" data-x="backup">Download backup</button><label class="sp-btn">Restore<input type="file" accept=".json,application/json" hidden data-x="restore"></label>' +
-      '<button type="button" class="sp-btn" data-x="pin">Change PIN</button><button type="button" class="sp-btn sp-solid" data-x="lock">Lock</button></header><nav class="sp-tabs" aria-label="Sections"><button type="button" data-tab="clients"' + (tab === 'clients' ? ' aria-current="page"' : '') + '>Client files</button><button type="button" data-tab="rooms"' + (tab === 'rooms' ? ' aria-current="page"' : '') + '>Monad Room</button><button type="button" data-tab="about"' + (tab === 'about' ? ' aria-current="page"' : '') + '>About me</button><button type="button" data-tab="test"' + (tab === 'test' ? ' aria-current="page"' : '') + '>The test</button></nav><main class="sp-main">' + body + '</main>';
+      '<button type="button" class="sp-btn" data-x="pin">Change PIN</button><button type="button" class="sp-btn sp-solid" data-x="lock">Lock</button></header><nav class="sp-tabs" aria-label="Sections"><button type="button" data-tab="clients"' + (tab === 'clients' ? ' aria-current="page"' : '') + '>Client files</button><button type="button" data-tab="rooms"' + (tab === 'rooms' ? ' aria-current="page"' : '') + '>Monad Room</button><button type="button" data-tab="about"' + (tab === 'about' ? ' aria-current="page"' : '') + '>About me</button><button type="button" data-tab="test"' + (tab === 'test' ? ' aria-current="page"' : '') + '>The test</button><button type="button" data-tab="custom"' + (tab === 'custom' ? ' aria-current="page"' : '') + '>Customization</button></nav><main class="sp-main">' + body + '</main>';
     panel.querySelector('[data-tab="clients"]').onclick = function () { list(); };
     panel.querySelector('[data-tab="rooms"]').onclick = function () { rooms(); };
     panel.querySelector('[data-tab="about"]').onclick = function () { aboutMe(); };
     panel.querySelector('[data-tab="test"]').onclick = function () { testEdit(); };
+    panel.querySelector('[data-tab="custom"]').onclick = function () { customize(); };
     panel.querySelector('[data-x="lock"]').onclick = lock;
     panel.querySelector('[data-x="backup"]').onclick = backup;
     panel.querySelector('[data-x="pin"]').onclick = changePin;
@@ -196,15 +197,19 @@
   var uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
   var blankRoom = function () { return { id: uid(), room: '', title: '', date: '', time: '19:00', mode: 'place', place: '', link: '', seats: '', short: '', lead: '', text: '', reserve: '',
     sections: [{ label: 'Details', title: 'About the evening', kind: 'list', items: [{ h: '', t: '' }] }, { label: 'What to expect', title: 'How the evening flows', kind: 'steps', items: [{ h: 'Arrive', t: '' }, { h: 'Gather', t: '' }, { h: 'Reflect', t: '' }] }] }; };
-  function publicCopy() { var site = S.data.site || {}; return { updated: new Date().toISOString(), rooms: JSON.parse(JSON.stringify(S.data.rooms || [])), about: site.about || null, test: site.test || null }; }
+  function publicCopy() { var site = S.data.site || {}; return { updated: new Date().toISOString(), rooms: JSON.parse(JSON.stringify(S.data.rooms || [])), about: site.about || null, test: site.test || null, texts: site.texts || null, images: site.images || null, links: site.links || null }; }
   function preview() { try { localStorage.setItem('monad-content-preview', JSON.stringify(publicCopy())); } catch (e) {} }
   function getFile() { preview(); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(publicCopy(), null, 2)], { type: 'application/json' })); a.download = 'content.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   function rooms() {
     S.data.rooms = S.data.rooms || [];
+    // evenings that are over are removed for good
+    var before = S.data.rooms.length;
+    S.data.rooms = S.data.rooms.filter(function (r) { if (!r.date) return true; var end = new Date(r.date + 'T' + (r.time || '23:59')); end.setHours(end.getHours() + 3); return isNaN(end) || end >= new Date(); });
+    if (S.data.rooms.length !== before) save().then(preview);
     var list = S.data.rooms.slice().sort(function (a, b) { return (a.date || '9').localeCompare(b.date || '9'); });
     frame('<div class="sp-head"><h1>Monad Room</h1><span class="sp-grow"></span><button type="button" class="sp-btn" data-x="publish">Get the file for the website</button><button type="button" class="sp-btn sp-solid" data-x="addroom">Add a room</button></div>' +
       '<div class="sp-grid">' + (list.map(function (r) {
-        return '<button type="button" class="sp-card" data-room="' + r.id + '"><b>' + esc(r.title || 'Untitled evening') + '</b><small>' + esc([r.date, r.time].filter(Boolean).join(' · ')) + '</small><small>' + esc(r.mode === 'online' ? 'Online' : (r.place || 'No place yet')) + (r.seats ? ' · ' + esc(r.seats) + ' seats' : '') + '</small></button>';
+        return '<button type="button" class="sp-card" data-room="' + r.id + '"><b>' + esc(r.title || 'Untitled evening') + (r.status === 'cancelled' ? ' · Cancelled' : r.status === 'postponed' ? ' · Postponed' : '') + '</b><small>' + esc([r.date, r.time].filter(Boolean).join(' · ')) + '</small><small>' + esc(r.mode === 'online' ? 'Online' : (r.place || 'No place yet')) + (r.seats ? ' · ' + esc(r.seats) + ' seats' : '') + '</small></button>';
       }).join('') || '<p class="sp-empty">No rooms yet. Press "Add a room" to set up your first evening.</p>') + '</div>' +
       '<p class="sp-foot">Your rooms show on this device straight away. To show them to everyone, press "Get the file for the website" and upload the content.json file with the rest of the site.</p>', 'rooms');
     panel.querySelector('[data-x="addroom"]').onclick = function () { var r = blankRoom(); S.data.rooms.push(r); save().then(function () { preview(); room(r.id); }); };
@@ -229,6 +234,8 @@
       '<label>About the evening<textarea name="text" placeholder="Write as much as you like. Leave an empty line between paragraphs.">' + esc(r.text) + '</textarea></label>' +
       '<h2>Sections</h2><div class="sp-secs">' + secHtml() + '</div><button type="button" class="sp-btn" data-addsec>Add a section</button>' +
       '<h2>Save your place</h2><p class="sp-note">This part is always on the page, with a button that opens WhatsApp to you.</p>' + inp('reserve', 'One line on how to reserve and what it costs', r.reserve, '', 'e.g. $40, pay at the door. Places are limited.') +
+      '<h2>Status</h2><p class="sp-note">' + (r.status === 'cancelled' ? 'This evening is <b>cancelled</b>. It shows as cancelled on the site until its date passes.' : r.status === 'postponed' ? 'This evening is <b>postponed</b> to ' + esc(r.date) + (r.oldDate ? ' (it was on ' + esc(r.oldDate) + ')' : '') + '. The site shows the new date with "Postponed".' : 'On as planned. Evenings disappear from the site by themselves once their date has passed.') + '</p>' +
+      '<div class="sp-acts">' + (r.status ? '<button type="button" class="sp-btn" data-x="undo">Back to on as planned</button>' : '<label class="sp-pp">New date<input type="date" name="newdate"></label><button type="button" class="sp-btn" data-x="postpone">Postpone to this date</button><button type="button" class="sp-btn sp-danger" data-x="cancelev">Cancel the evening</button>') + '</div>' +
       '<div class="sp-acts"><button type="button" class="sp-btn sp-solid" data-x="saveroom">Save</button><span class="sp-saved"></span><span class="sp-grow"></span><button type="button" class="sp-btn sp-danger" data-x="delroom">Delete room</button></div></form>', 'rooms');
     var f = panel.querySelector('.sp-roomf'), saved = panel.querySelector('.sp-saved');
     function collect() {
@@ -241,6 +248,10 @@
     function commit(msg, again) { collect(); return save().then(function () { preview(); if (again) room(r.id); else saved.textContent = msg || 'Saved'; }); }
     panel.querySelector('.sp-back').onclick = function () { collect(); save().then(function () { preview(); rooms(); }); };
     panel.querySelector('[data-x="saveroom"]').onclick = function () { commit(); };
+    var pp = panel.querySelector('[data-x="postpone"]'); if (pp) pp.onclick = function () { var nd = f.newdate.value; if (!nd) { saved.textContent = 'Pick the new date first.'; f.newdate.focus(); return; }
+      collect(); r.oldDate = r.date; r.date = nd; r.status = 'postponed'; commit('', true); };
+    var cc = panel.querySelector('[data-x="cancelev"]'); if (cc) cc.onclick = function () { if (!confirm('Cancel "' + (r.title || 'this evening') + '"? It will show as cancelled on the site.')) return; collect(); r.status = 'cancelled'; commit('', true); };
+    var ud = panel.querySelector('[data-x="undo"]'); if (ud) ud.onclick = function () { collect(); r.status = ''; delete r.oldDate; commit('', true); };
     f.pic.onchange = function () { var file = f.pic.files[0]; if (!file) return; var img = new Image(), url = URL.createObjectURL(file);
       img.onload = function () { var k = Math.min(1, 1400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); collect(); r.photo = c.toDataURL('image/jpeg', 0.8); URL.revokeObjectURL(url); save().then(function () { preview(); room(r.id); }); };
@@ -333,5 +344,49 @@
         results: d.results.map(function (r) { return { key: String(r.key), title: String(r.title || '').slice(0, 160), text: String(r.text || '').slice(0, 3000), next: nexts.indexOf(r.next) > -1 ? r.next : 'Personal Reset' }; }),
         questions: d.questions.map(function (q) { return { q: String(q.q || '').slice(0, 300), answers: (q.answers || []).map(function (an) { return { a: String(an.a || '').slice(0, 200), to: keys.indexOf(String(an.to)) > -1 ? String(an.to) : keys[0] }; }) }; }) };
       again(); };
+  }
+
+  // ---------- Customization: click any words on the site and type; click a photo to change it ----------
+  var PAGES = [['index.html', 'Homepage'], ['personal-reset.html', 'Personal Reset'], ['monad-room.html', 'Monad Room'], ['companies.html', 'MONAD at Work'], ['next-chapter.html', 'The Next Chapter'], ['about.html', 'About'], ['test.html', 'The test']];
+  function pathOf(el, root) { var p = []; while (el && el !== root && el.parentElement) { var t = el.tagName.toLowerCase(), i = 1, s = el; while ((s = s.previousElementSibling)) if (s.tagName === el.tagName) i++; p.unshift(t + ':nth-of-type(' + i + ')'); el = el.parentElement; } return p.join('>'); }
+  var cleanHTML = function (h) { return String(h).replace(/<(?!\/?(em|strong|br)\b)[^>]*>/gi, '').replace(/&nbsp;/g, ' ').trim().slice(0, 4000); };
+  function customize(page) {
+    S.data.site = S.data.site || {}; var TX = S.data.site.texts = S.data.site.texts || {}, IM = S.data.site.images = S.data.site.images || {}, LK = S.data.site.links = S.data.site.links || {};
+    page = page || 'index.html';
+    frame('<div class="sp-head"><h1>Customization</h1><span class="sp-grow"></span><select class="sp-page">' + PAGES.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === page ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
+      '<button type="button" class="sp-btn" data-x="reset">Undo my changes on this page</button><button type="button" class="sp-btn" data-x="publish">Get the file for the website</button><button type="button" class="sp-btn sp-solid" data-x="savecust">Save</button><span class="sp-saved"></span></div>' +
+      '<p class="sp-note">Click any words and type to change them. Click a button to change its words and where it goes. Click a photo to choose a new one. Press Save when you\u2019re done.</p>' +
+      '<div class="sp-linkbar" hidden><span>This button goes to</span><select class="sp-linkpage"><option value="">Pick a page\u2026</option>' + PAGES.map(function (p) { return '<option value="' + p[0] + '">' + p[1] + '</option>'; }).join('') + '<option value="book.html">Book a session</option><option value="https://wa.me/96179164249">WhatsApp</option></select><span>or a web address</span><input class="sp-linkurl" type="url" placeholder="https://"></div>' +
+      '<iframe class="sp-frame" src="' + page + '?edit=1" title="Your website"></iframe>', 'custom');
+    var fr = panel.querySelector('.sp-frame'), saved = panel.querySelector('.sp-saved'), pend = {}, pimg = {}, plnk = {}, bar = panel.querySelector('.sp-linkbar'), curA = null;
+    panel.querySelector('.sp-page').onchange = function (e) { customize(e.target.value); };
+    panel.querySelector('[data-x="publish"]').onclick = function () { commit().then(getFile); };
+    panel.querySelector('[data-x="reset"]').onclick = function () { if (!confirm('Put this page\u2019s words and photos back to how they were?')) return; delete TX[page]; delete IM[page]; delete LK[page]; save().then(function () { preview(); customize(page); }); };
+    function commit() { if (Object.keys(pend).length) { TX[page] = Object.assign(TX[page] || {}, pend); pend = {}; } if (Object.keys(pimg).length) { IM[page] = Object.assign(IM[page] || {}, pimg); pimg = {}; } if (Object.keys(plnk).length) { LK[page] = Object.assign(LK[page] || {}, plnk); plnk = {}; }
+      return save().then(function () { preview(); saved.textContent = 'Saved'; }); }
+    panel.querySelector('[data-x="savecust"]').onclick = commit;
+    fr.onload = function () {
+      var d = fr.contentDocument; if (!d) return; var body = d.body;
+      var st = d.createElement('style'); st.textContent = '[data-cx]{outline:1px dashed rgba(27,141,197,.0);outline-offset:3px;transition:outline-color .2s;cursor:text}[data-cx]:hover{outline-color:rgba(27,141,197,.7)}[data-cx]:focus{outline:2px solid #1B8DC5;background:rgba(255,255,255,.6)}img[data-ci]{cursor:pointer}img[data-ci]:hover{outline:3px solid #1B8DC5;outline-offset:-3px}.nav-wrap,.me-modal,.sp,.pr-float{pointer-events:none}';
+      d.head.appendChild(st);
+      var fl = d.querySelector('.pr-float'); if (fl) { fl.classList.add('on'); fl.style.pointerEvents = 'auto'; }
+      var picks = [].slice.call(d.querySelectorAll('main h1, main h2, main h3, main h4, main p, main li, main .btn, main a.link, main .chips span, main small, main strong, main .rc-more, .pr-float span, footer p, footer a, footer span.f-label, footer h2, footer h3'));
+      picks = picks.filter(function (el) { return !el.closest('.nav-wrap, script, .sp, .me-modal, .bk-modal, svg') && !picks.some(function (o) { return o !== el && el.contains(o); }) && (el.textContent || '').trim(); });
+      picks.forEach(function (el) { el.setAttribute('data-cx', ''); el.contentEditable = 'true'; el.spellcheck = true;
+        el.addEventListener('input', function () { pend[pathOf(el, body)] = cleanHTML(el.innerHTML); saved.textContent = 'Not saved yet'; }); });
+      var lsel = bar.querySelector('.sp-linkpage'), lurl = bar.querySelector('.sp-linkurl');
+      var setLink = function (v) { if (!curA || !v) return; curA.setAttribute('href', v); plnk[pathOf(curA, body)] = v; saved.textContent = 'Not saved yet'; };
+      lsel.onchange = function () { if (lsel.value) { lurl.value = ''; setLink(lsel.value); } };
+      lurl.onchange = function () { var v = lurl.value.trim(); if (/^(https?:|mailto:|tel:)/.test(v)) { lsel.value = ''; setLink(v); } };
+      d.addEventListener('focusin', function (e) { var a = e.target.closest && e.target.closest('a[href]'); curA = a || null; bar.hidden = !a; if (a) { var h = a.getAttribute('href') || ''; var hit = [].slice.call(lsel.options).some(function (o) { return o.value && h.indexOf(o.value) === 0; }); lsel.value = hit ? [].slice.call(lsel.options).filter(function (o) { return o.value && h.indexOf(o.value) === 0; })[0].value : ''; lurl.value = hit ? '' : h; } });
+      d.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a) e.preventDefault(); var img = e.target.closest('img[data-ci]'); if (!img) return; e.preventDefault();
+        var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+        inp.onchange = function () { var file = inp.files[0]; if (!file) return; var im = new Image(), url = URL.createObjectURL(file);
+          im.onload = function () { var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); var data = c.toDataURL('image/jpeg', .8); URL.revokeObjectURL(url); img.removeAttribute('srcset'); img.src = data; pimg[pathOf(img, body)] = data; saved.textContent = 'Not saved yet'; };
+          im.src = url; };
+        inp.click(); }, true);
+      [].slice.call(d.querySelectorAll('main img, footer img')).forEach(function (img) { if (!img.closest('.nav-wrap')) img.setAttribute('data-ci', ''); });
+    };
   }
 })();
