@@ -650,7 +650,8 @@ document.addEventListener('click', function (e) {
     rail.style.transform = 'translateX(' + (innerWidth / 2 - c0 - p * span) + 'px)';
     var best = 0, bd = 1e9;
     [].forEach.call(cards, function (c, i) { var b = c.getBoundingClientRect(), d = (b.left + b.width / 2 - innerWidth / 2) / innerWidth;
-      c.style.transform = 'rotate(' + (d * 3).toFixed(2) + 'deg)'; if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; } });
+      var tilt = [-4, 3, -2.5, 4, -3.5, 2.5][i % 6];   // each card leans its own way, and turns a little more as it moves
+      c.style.transform = 'rotate(' + (tilt + d * 6).toFixed(2) + 'deg)'; if (Math.abs(d) < bd) { bd = Math.abs(d); best = i; } });
     if (cnt) cnt.textContent = ('0' + (best + 1)).slice(-2);
     if (boat) boat.style.transform = 'translateX(' + Math.round(innerWidth * (0.04 + p * 0.84)) + 'px)';
   };

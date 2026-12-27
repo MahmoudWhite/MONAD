@@ -2497,3 +2497,31 @@ body.testpg .footer>.join-wash{display:none!important}
 .me-btn .me-name:empty{display:none!important}
 .me-btn.is-in{width:auto!important;min-width:42px!important;padding:0 16px 0 12px!important;gap:8px!important;justify-content:flex-start!important}
 .me-btn:not(.is-in){width:42px!important;padding:0!important;justify-content:center!important}
+/* Monad Room cards: no glass box — just the words on the photo, with a soft dark shade low on the photo so they read */
+.rc-glass{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.rc-info{max-width:none!important;right:0!important}
+.rc-glass h3,.rc-glass p,.rc-glass .rc-meta{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.rc-shade{background:linear-gradient(180deg,rgba(0,0,0,.06) 0%,rgba(0,0,0,.08) 40%,rgba(0,0,0,.55) 100%)!important}
+.rc-card.on .rc-shade{opacity:1}
+.rc-card::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.1) 45%,rgba(0,0,0,.58) 100%);border-radius:inherit}
+.rc-card .rc-info{z-index:2}
+/* Personal Reset (homepage, laptops): bigger video and words that fill the width, and a short client quote */
+.pr-quote{display:none}
+@media (min-width:1025px){
+  body.home #reset.pr-full{grid-template-areas:"top quote" "vid side"!important;grid-template-columns:auto minmax(0,1fr)!important;padding-left:max(clamp(32px,5vw,90px),calc((100vw - 1440px)/2))!important;padding-right:max(clamp(32px,5vw,90px),calc((100vw - 1440px)/2))!important;align-items:end!important}
+  body.home #reset.pr-full .rs-media{align-self:start}
+  body.home #reset.pr-full .rs-media video{height:min(84vh,880px)!important}
+  body.home #reset.pr-full .pr-quote{display:block;grid-area:quote;margin:0;align-self:end;max-width:640px;padding-left:22px;border-left:2px solid rgba(27,141,197,.45)}
+  body.home #reset.pr-full .pr-quote blockquote{margin:0;font-size:clamp(18px,1.5vw,23px);line-height:1.45;color:var(--ink,#24465a);font-weight:300}
+  body.home #reset.pr-full .pr-quote figcaption{margin-top:8px;font-size:13px;letter-spacing:.06em;color:#1B8DC5}
+  body.home #reset.pr-full .pr-side{align-self:center}
+  body.home #reset.pr-full .pr-lead{font-size:clamp(17px,1.3vw,20px)}
+  body.home #reset.pr-full .pr-journey strong{font-size:clamp(17px,1.35vw,21px)}
+  body.home #reset.pr-full .pr-journey small{font-size:clamp(13px,1vw,15px)}
+  body.home #reset.pr-full .pr-journey li{padding:clamp(14px,1.6vh,20px) 0}
+  body.home #reset.pr-full .pr-price{font-size:clamp(28px,2.6vw,38px)}
+}
+/* testimonials: more up and down */
+body.home #messages.mg .mg-card:nth-child(odd){margin-top:56px!important}
+body.home #messages.mg .mg-card:nth-child(even){margin-top:-56px!important}
+@media (max-width:760px){body.home #messages.mg .mg-card:nth-child(odd){margin-top:30px!important}body.home #messages.mg .mg-card:nth-child(even){margin-top:-30px!important}}

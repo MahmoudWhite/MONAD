@@ -257,3 +257,6 @@ html.sp-open,html.sp-open body{overflow:hidden}
 .sp-linkbar[hidden]{display:none}
 .sp-linkbar select,.sp-linkbar input{padding:8px 10px;border-radius:10px;border:1px solid rgba(36,70,90,.2);background:#fff;font:inherit}
 .sp-linkbar input{min-width:220px}
+/* Mona's page: the top bar always stays above the page content when scrolling */
+.sp-top{z-index:60!important;background:rgba(255,255,255,.94)!important}
+.sp-main,.sp-tabs{position:relative;z-index:1}
