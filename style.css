@@ -2529,3 +2529,13 @@ body.home #messages.mg .mg-card:nth-child(even){margin-top:-56px!important}
 body.home .hero .hero-media{z-index:0}
 body.home .hero .hero-media img{z-index:0!important;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 body.home .hero .hero-media video{position:relative;z-index:1}
+
+/* Personal Reset on phones and tablets: no box, the text and buttons sit right on the video, with a soft shade under them */
+@media (max-width:1024px){
+  body.home #reset.pr-full .pr-card{background:none!important;border:0!important;box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0 4px!important;text-shadow:0 1px 3px rgba(0,0,0,.45),0 0 18px rgba(0,0,0,.25)}
+  body.home #reset.pr-full .pr-card{isolation:isolate}
+  body.home #reset.pr-full .pr-card::before{content:"";position:absolute;z-index:-1;pointer-events:none;top:-140px;bottom:-60px;left:-40px;right:-40px;
+    background:linear-gradient(180deg,rgba(10,18,24,0),rgba(10,18,24,.38) 40%,rgba(10,18,24,.7))}
+  body.home #reset.pr-full .pr-card .pr-more{text-shadow:0 1px 3px rgba(0,0,0,.5)}
+}

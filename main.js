@@ -1,4 +1,4 @@
-/* MONAD build v16 · 28 Dec 2026 */
+/* MONAD build v32 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -955,3 +955,4 @@ document.addEventListener('click', function (e) {
   w.style.cssText = 'position:absolute;left:0;right:0;top:0;height:clamp(100px,16vh,180px);pointer-events:none;z-index:1;background:linear-gradient(to bottom,' + col + ',color-mix(in srgb,' + col + ' 50%,transparent) 45%,transparent)';
   if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.insertBefore(w, b.firstChild);
 })();
+
