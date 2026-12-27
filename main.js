@@ -1,4 +1,4 @@
-/* MONAD build v2 · 26 Dec 2026 23:05 */
+/* MONAD build v6 · 27 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -425,7 +425,7 @@
     toast(isNew ? 'Welcome to MONAD, ' + me.first + '.' : 'Saved, ' + me.first + '.');
   });
   modal.querySelector('.me-forget').addEventListener('click', function () {
-    me = null; try { localStorage.removeItem(KEY); } catch (x) {}
+    me = null; try { localStorage.removeItem(KEY); localStorage.removeItem('monad-account'); } catch (x) {}
     paint(); close(); toast('Done. Your details are removed from this device.');
   });
 
@@ -713,7 +713,7 @@ document.addEventListener('click', function (e) {
 (function () {
   var html = document.documentElement;
   if (html.classList.contains('arriving')) {
-    var t0 = Date.now(), once = false, done = function () { if (once) return; once = true; setTimeout(function () { html.classList.add('arrived'); setTimeout(function () { html.classList.remove('arriving', 'arrived'); }, 520); }, Math.max(0, 300 - (Date.now() - t0))); };
+    var t0 = Date.now(), once = false, done = function () { if (once) return; once = true; setTimeout(function () { html.classList.add('arrived'); setTimeout(function () { html.classList.remove('arriving', 'arrived'); }, 680); }, Math.max(0, 300 - (Date.now() - t0))); };
     var ready = function () { var hm = document.querySelector('.phero .hero-media img, .phero .hero-media video, .hero .hero-media img, .hero .hero-media video');
       if (!hm) return done(); if (hm.tagName === 'IMG' ? (hm.complete && hm.naturalWidth) : hm.readyState >= 2) return done();
       hm.addEventListener(hm.tagName === 'IMG' ? 'load' : 'loadeddata', done, { once: true }); hm.addEventListener('error', done, { once: true }); setTimeout(done, 1800); };
@@ -729,28 +729,35 @@ document.addEventListener('click', function (e) {
     if (url.pathname === location.pathname) return;
     e.preventDefault();
     try { sessionStorage.setItem('monad-go', '1'); } catch (x) {}
+    var navl = a.closest('.nav-links, .sheet'); if (navl) { document.querySelectorAll('.nav-links a[aria-current], .sheet a[aria-current]').forEach(function (x) { x.removeAttribute('aria-current'); }); a.setAttribute('aria-current', 'page'); }
     html.classList.add('leaving');
-    setTimeout(function () { location.href = url.href; }, 200);
+    setTimeout(function () { location.href = url.href; }, 380);
   });
 })();
 
-/* Monad Room: one big open card, swipe or tap the arrows for the next rooms */
+/* Monad Room: one big open card that loops. Pick a card and the ones before it slide away left and join the end of the row. */
 (function () {
   var sec = document.querySelector('.room-c'); if (!sec) return;
-  var cards = [].slice.call(sec.querySelectorAll('.rc-card')), dots = [].slice.call(sec.querySelectorAll('.rc-dots i')), i = 0;
-  function go(n) {
-    i = Math.max(0, Math.min(cards.length - 1, n));
-    cards.forEach(function (c, k) { c.classList.toggle('on', k === i); c.classList.toggle('past', k < i); });
-    dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
-  }
-  sec.querySelectorAll('.rc-arrow').forEach(function (b) { b.addEventListener('click', function () { go(i + (+b.getAttribute('data-d'))); }); });
-  cards.forEach(function (c, k) { c.addEventListener('click', function (e) { if (k !== i) { e.preventDefault(); go(k); } }); });
-  var x0 = null, t = sec.querySelector('.rc-track');
+  var t = sec.querySelector('.rc-track'), all = [].slice.call(t.querySelectorAll('.rc-card')), dots = [].slice.call(sec.querySelectorAll('.rc-dots i')), busy = false, MS = 720;
+  all.forEach(function (c, k) { c.dataset.k = k; });
+  function row() { return [].slice.call(t.querySelectorAll('.rc-card')); }
+  function mark() { var r = row(); r.forEach(function (c, k) { c.classList.toggle('on', k === 0); c.classList.remove('past'); });
+    dots.forEach(function (d, k) { d.classList.toggle('on', k === +r[0].dataset.k); }); }
+  function fwd(n) { if (busy || n <= 0) return; busy = true; var r = row(), gone = r.slice(0, n);
+    gone.forEach(function (c) { c.classList.add('past'); c.classList.remove('on'); }); r[n].classList.add('on');
+    setTimeout(function () { gone.forEach(function (c) { c.style.transition = 'none'; t.appendChild(c); c.classList.remove('past'); void c.offsetWidth; c.style.transition = ''; }); mark(); busy = false; }, MS); }
+  function back() { if (busy) return; busy = true; var r = row(), last = r[r.length - 1];
+    last.style.transition = 'none'; last.classList.add('past'); t.insertBefore(last, r[0]); void last.offsetWidth; last.style.transition = '';
+    requestAnimationFrame(function () { mark(); setTimeout(function () { busy = false; }, MS); }); }
+  sec.querySelectorAll('.rc-arrow').forEach(function (b) { b.addEventListener('click', function () { +b.getAttribute('data-d') > 0 ? fwd(1) : back(); }); });
+  t.addEventListener('click', function (e) { var c = e.target.closest('.rc-card'); if (!c) return; var k = row().indexOf(c); if (k > 0) { e.preventDefault(); fwd(k); } });
+  dots.forEach(function (d, j) { d.addEventListener('click', function () { var k = row().findIndex(function (c) { return +c.dataset.k === j; }); if (k > 0) fwd(k); }); });
+  var x0 = null;
   t.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
-  t.addEventListener('pointerup', function (e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); });
+  t.addEventListener('pointerup', function (e) { if (x0 === null) return; var dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) dx < 0 ? fwd(1) : back(); });
   t.addEventListener('pointercancel', function () { x0 = null; });
-  sec.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); });
-  go(0);
+  sec.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') fwd(1); if (e.key === 'ArrowLeft') back(); });
+  mark();
 })();
 
 /* Section transitions, mixed per page.
@@ -770,7 +777,7 @@ document.addEventListener('click', function (e) {
   if (home) {
     var g = function (s) { return document.querySelector(s); };
     var msg = g('#messages'), reset = g('#reset'), room = g('#room'), biz = g('#business'), next = g('#next'), test = g('#test-invite'), teaser = g('.mona-teaser');
-    plan = [[msg, reset, 'card'], [reset, room, 'melt'], [room, biz, 'lift'], [biz, next, 'fade'], [next, test, 'melt']];
+    plan = [[msg, reset, 'card'], [reset, room, 'melt'], [room, biz, 'lift'], [biz, next, 'lift'], [next, test, 'melt']];
   } else {
     var orders = { 'about': ['lift', 'fade', 'melt'], 'companies': ['fade', 'melt', 'lift'], 'monad-room': ['melt', 'lift', 'fade'],
       'personal-reset': ['fade', 'lift', 'melt'], 'next-chapter': ['lift', 'melt', 'fade'], 'test': ['melt', 'fade', 'lift'], 'event': ['fade', 'lift', 'melt'] };
@@ -779,6 +786,7 @@ document.addEventListener('click', function (e) {
     var order = orders[key] || ['lift', 'fade', 'melt'], used = { lift: 0, fade: 0, melt: 0 }, k = 0, cardDone = false;
     for (var i = 1; i < secs.length; i++) {
       var a = secs[i - 1], b = secs[i], pick = null;
+      if ((key === 'about' || body.classList.contains('about')) && i === 1) continue;  // About keeps its soft fade into "Hi, I'm Mona"
       for (var t = 0; t < 3 && !pick; t++) {
         var c = order[(k + t) % 3]; if (used[c] >= 2) continue;
         if (c === 'melt' && !(light(a) && light(b) && colour(a) !== colour(b))) continue;
@@ -836,11 +844,18 @@ document.addEventListener('click', function (e) {
   var w = document.querySelector('.nav-wrap'), nav = w && w.querySelector('.nav'); if (!nav) return;
   var parts = [].slice.call(document.querySelectorAll('main > section, .footer'));
   function lum(c) { var n = (String(c).match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number); return n.length > 3 && n[3] === 0 ? -1 : 0.299 * n[0] + 0.587 * n[1] + 0.114 * n[2]; }
-  function dark(el) { if (el.querySelector(':scope > .hero-media, :scope > .bg, :scope > video')) return true; var l = lum(getComputedStyle(el).backgroundColor); return l >= 0 && l < 110; }
+  function dark(el) { if (el.querySelector(':scope > .hero-media, :scope > .bg, :scope > video, :scope > .rs-media')) return true; var l = lum(getComputedStyle(el).backgroundColor); return l >= 0 && l < 110; }
   var t = false, cur = null;
   function f() { t = false; var y = nav.getBoundingClientRect().bottom - 8, hit = null, z = -1;
     parts.forEach(function (p) { var r = p.getBoundingClientRect(); if (r.top <= y && r.bottom > y) { var zi = +getComputedStyle(p).zIndex || 0; if (zi >= z) { z = zi; hit = p; } } });
     var d = !!(hit && dark(hit)); if (d !== cur) { cur = d; w.classList.toggle('lg-dark', d); } }
   addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true });
   addEventListener('resize', f); addEventListener('load', f); f();
+})();
+
+/* Personal Reset: the card appears once the video has come up the screen */
+(function () {
+  var s = document.querySelector('#reset.pr-full'); if (!s) return; var t = false;
+  function f() { t = false; var r = s.getBoundingClientRect(); s.classList.toggle('pr-show', r.top < innerHeight * 0.45 && r.bottom > 0); }
+  addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); addEventListener('resize', f); f();
 })();

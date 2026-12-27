@@ -65,7 +65,7 @@
   }
   function local(method, route, d) {
     var acc = lget(AK, null), list = lget(LK, []), m;
-    if (route === 'info') return { me: acc && acc.signedIn ? acc.email : null, local: true };
+    if (route === 'info') return { me: acc && acc.signedIn && localMe() ? acc.email : null, local: true };
     if (route.indexOf('slots') === 0) { var mg = /manage=([a-z0-9]+)/.exec(route), cur = mg && list.filter(function (x) { return x.token === mg[1]; })[0];
       return { minutes: 20, days: localSlots(cur ? (Date.parse(cur.end) - Date.parse(cur.start)) / 60000 : 20, cur && cur.token) }; }
     if (route === 'enter') {
@@ -221,18 +221,47 @@
         var by = {}; r.days.forEach(function (d) { d.slots.forEach(function (s) { var k = fmtDay(s, { year: 'numeric', month: '2-digit', day: '2-digit' }); (by[k] = by[k] || []).push(s); }); });
         state.days = Object.keys(by).map(function (k) { return { slots: by[k] }; }).sort(function (a, b) { return a.slots[0] < b.slots[0] ? -1 : 1; });
         if (!state.days.length) { timesEl.innerHTML = '<p class="bk-empty">No free times in the next weeks. Message Mona on WhatsApp and she\u2019ll find a time with you.</p>'; return; }
-        daysEl.innerHTML = state.days.map(function (d, i) { var s = d.slots[0]; return '<button type="button" role="option" class="bk-day" data-i="' + i + '" style="--i:' + i + '"><small>' + fmtDay(s, { weekday: 'short' }) + '</small><b>' + fmtDay(s, { day: 'numeric' }) + '</b><small>' + fmtDay(s, { month: 'short' }) + '</small></button>'; }).join('');
-        var choose = function (i) {
-          daysEl.querySelectorAll('.bk-day').forEach(function (b) { b.setAttribute('aria-selected', String(+b.getAttribute('data-i') === i)); });
-          p.querySelector('.bk-month').textContent = fmtDay(state.days[i].slots[0], { weekday: 'long', day: 'numeric', month: 'long' });
-          timesEl.innerHTML = state.days[i].slots.map(function (s, j) { return '<button type="button" class="bk-time" style="--i:' + j + '" data-s="' + s + '">' + fmtTime(s) + '</button>'; }).join('');
+        // one week at a time: the working days, with arrows for the next and previous week
+        var dayKey = function (s) { return fmtDay(s, { year: 'numeric', month: '2-digit', day: '2-digit' }); };
+        var monday = function (s) { var d = new Date(s); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+        var wds = {}; state.days.forEach(function (d) { wds[(new Date(d.slots[0]).getDay() + 6) % 7] = 1; });
+        var cols = Object.keys(wds).map(Number).sort(); if (cols.length < 4) cols = [0, 1, 2, 3].concat(cols).filter(function (v, k, a) { return a.indexOf(v) === k; }).sort();
+        var first = monday(state.days[0].slots[0]), last = monday(state.days[state.days.length - 1].slots[0]), wk = 0, sel = 0;
+        var weeks = Math.round((last - first) / (7 * 864e5)) + 1;
+        var idxOf = {}; state.days.forEach(function (d, i) { idxOf[dayKey(d.slots[0])] = i; });
+        var wrap = document.createElement('div'); wrap.className = 'bk-week';
+        wrap.innerHTML = '<button type="button" class="bk-wk" data-w="-1" aria-label="Previous week">' + I('M15 6l-6 6 6 6') + '</button><span class="bk-wklabel"></span><button type="button" class="bk-wk" data-w="1" aria-label="Next week">' + I('M9 6l6 6-6 6') + '</button>';
+        daysEl.parentNode.insertBefore(wrap, daysEl);
+        var drawWeek = function () {
+          var m0 = new Date(first); m0.setDate(m0.getDate() + wk * 7);
+          var end = new Date(m0); end.setDate(end.getDate() + cols[cols.length - 1]);
+          wrap.querySelector('.bk-wklabel').textContent = m0.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' – ' + end.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+          wrap.querySelector('[data-w="-1"]').disabled = wk <= 0; wrap.querySelector('[data-w="1"]').disabled = wk >= weeks - 1;
+          var firstFree = -1;
+          daysEl.style.setProperty('--cols', cols.length);
+          daysEl.innerHTML = cols.map(function (c, n) { var d = new Date(m0); d.setDate(d.getDate() + c); var i = idxOf[dayKey(d.toISOString())];
+            if (i == null) { var kk = d.toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' }); i = idxOf[kk]; }
+            if (i != null && firstFree < 0) firstFree = i;
+            return '<button type="button" role="option" class="bk-day" style="--i:' + n + '"' + (i == null ? ' disabled' : ' data-i="' + i + '"') + '><small>' + d.toLocaleDateString('en-GB', { weekday: 'short' }) + '</small><b>' + d.getDate() + '</b><small>' + d.toLocaleDateString('en-GB', { month: 'short' }) + '</small></button>'; }).join('');
+          if (firstFree >= 0) choose(firstFree); else { p.querySelector('.bk-month').textContent = 'No free times this week'; timesEl.innerHTML = '<p class="bk-empty">Nothing free this week. Try the next one.</p>'; }
         };
-        daysEl.addEventListener('click', function (e) { var b = e.target.closest('.bk-day'); if (b) choose(+b.getAttribute('data-i')); });
+        var choose = function (i) {
+          sel = i;
+          daysEl.querySelectorAll('.bk-day').forEach(function (b) { b.setAttribute('aria-selected', String(+b.getAttribute('data-i') === i && b.hasAttribute('data-i'))); });
+          p.querySelector('.bk-month').textContent = fmtDay(state.days[i].slots[0], { weekday: 'long', day: 'numeric', month: 'long' });
+          var am = [], pm = [];
+          state.days[i].slots.forEach(function (s) { (new Date(s).getHours() < 12 ? am : pm).push(s); });
+          var len = (state.minutes || 20) * 60000;
+          var grp = function (label, arr) { return arr.length ? '<div class="bk-tgroup"><p class="bk-tlabel">' + label + '</p><div class="bk-tgrid">' + arr.map(function (s, j) { return '<button type="button" class="bk-time" style="--i:' + j + '" data-s="' + s + '"><b>' + fmtTime(s) + '</b><small>to ' + fmtTime(new Date(Date.parse(s) + len).toISOString()) + '</small></button>'; }).join('') + '</div></div>' : ''; };
+          timesEl.innerHTML = grp('Morning', am) + grp('Afternoon & evening', pm);
+        };
+        wrap.addEventListener('click', function (e) { var b = e.target.closest('.bk-wk'); if (!b || b.disabled) return; wk += +b.getAttribute('data-w'); drawWeek(); });
+        daysEl.addEventListener('click', function (e) { var b = e.target.closest('.bk-day'); if (b && b.hasAttribute('data-i')) choose(+b.getAttribute('data-i')); });
         timesEl.addEventListener('click', function (e) {
           var b = e.target.closest('.bk-time'); if (!b) return; state.slot = b.getAttribute('data-s');
           b.classList.add('chosen'); setTimeout(function () { isSession ? confirmSession() : isMove ? confirmMove() : how(); }, 220);
         });
-        choose(0);
+        drawWeek();
       });
     });
   }

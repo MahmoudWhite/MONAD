@@ -2224,3 +2224,116 @@ body.home #messages.mg .mg-boat{top:auto!important;bottom:calc(62% - 9px)!import
 .nav-wrap.lg-dark .nav .nav-links a[aria-current="page"]{background:rgba(255,255,255,.16)!important;color:#fff!important}
 .nav-wrap.lg-dark .nav .logo .logo-img{background:#fff!important;color:#fff!important}
 .nav-wrap .nav .nav-links a,.nav-wrap .nav .logo .logo-img{transition:color .35s ease,background-color .35s ease}
+
+/* Homepage first section: no blue tint, video clear and true to colour; only a light shade low down so the words stay readable */
+body.home .hero::before{display:none!important}
+body.home .hero::after{background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.32) 100%)!important}
+body.home .hero .hero-media{background-color:transparent!important}
+body.home .hero video,body.home .hero .hero-media img{opacity:1!important;filter:none!important}
+body.home .hero .hero-media video:not(.is-playing){opacity:0!important}
+body.home .hero{background-color:#14232c!important}
+/* testimonials: a bit more up and down */
+body.home #messages.mg .mg-card:nth-child(odd){margin-top:32px!important}
+body.home #messages.mg .mg-card:nth-child(even){margin-top:-32px!important}
+@media (max-width:760px){body.home #messages.mg .mg-card:nth-child(odd){margin-top:20px!important}body.home #messages.mg .mg-card:nth-child(even){margin-top:-20px!important}}
+
+/* ---- Personal Reset: full-screen video with a glass pill at the bottom ---- */
+body.home #reset.pr-full{position:relative;display:block;height:100vh;height:100svh;min-height:520px;padding:0!important;overflow:hidden;background:#14232c}
+body.home #reset.pr-full .rs-media{position:absolute;inset:0;margin:0!important;border-radius:0!important;height:auto!important;width:auto!important;z-index:0}
+body.home #reset.pr-full .rs-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1!important;filter:none!important;animation:none!important;transform:none!important}
+body.home #reset.pr-full .rs-media video:not(.is-playing){opacity:0!important}
+body.home #reset.pr-full::after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.28));pointer-events:none;z-index:1}
+.pr-pill{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:22px;
+  padding:10px 10px 10px 28px;border-radius:999px;max-width:calc(100vw - 24px);
+  background:radial-gradient(120% 160% at 15% -40%,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.12));
+  -webkit-backdrop-filter:blur(16px) saturate(180%) brightness(1.05);backdrop-filter:blur(16px) saturate(180%) brightness(1.05);
+  border:1px solid rgba(255,255,255,.4);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.3),inset 0 0 22px rgba(255,255,255,.18),0 18px 40px -18px rgba(0,0,0,.45)}
+.pr-name{display:flex;flex-direction:column;color:#fff;font-size:clamp(18px,1.6vw,22px);font-weight:300;line-height:1.15;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.pr-name small{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.85;margin-bottom:3px}
+.pr-acts{display:flex;align-items:center;gap:8px}
+.pr-acts .btn{margin:0!important;white-space:nowrap}
+.pr-more{display:inline-flex;align-items:center;gap:6px;padding:12px 20px;border-radius:999px;color:#fff;white-space:nowrap;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);transition:background .3s}
+.pr-more:hover{background:rgba(255,255,255,.26)}
+@media (max-width:640px){
+  .pr-pill{flex-direction:column;align-items:stretch;gap:12px;padding:16px;border-radius:26px;width:calc(100vw - 24px);bottom:max(16px,env(safe-area-inset-bottom))}
+  .pr-name{align-items:center;text-align:center}
+  .pr-acts{justify-content:center;flex-wrap:wrap}
+}
+@media (max-width:300px){.pr-acts .btn,.pr-more{width:100%;justify-content:center}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.pr-pill{background:rgba(20,35,44,.82)}}
+body.home #reset.pr-full .rs-media{background:#14232c!important}
+/* menu links in the same blue as the MONAD logo */
+.nav-wrap .nav .nav-links a{color:#1B8DC5!important}
+.nav-wrap .nav .nav-links a[aria-current="page"]{color:#1B8DC5!important}
+.nav-wrap.lg-dark .nav .nav-links a,.nav-wrap.lg-dark .nav .nav-links a[aria-current="page"]{color:#fff!important}
+/* loading screen: just the beige and the MONAD logo, no line */
+html.arriving body::before,html.leaving body::before{background:var(--paper,#F4ECDF)!important;background-size:auto!important}
+html.arriving body::before{animation:none!important}
+html.leaving body::before{animation:pgVeil .2s ease both!important}
+/* between pages: a slow, soft fade to beige and back, no logo */
+html.arriving body::after,html.leaving body::after{content:none!important;display:none!important}
+html.leaving body::before{animation:pgVeil .38s ease both!important}
+html.arrived body::before{animation:pgOut .65s ease forwards!important}
+/* footer: a very small soft fade at its top edge, so there's no hard cut */
+body .footer,body:not(.home) .footer{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(28px,4vw,48px))!important;mask-image:linear-gradient(to bottom,transparent 0,#000 clamp(28px,4vw,48px))!important}
+/* About: the first section melts softly into "Hi, I'm Mona", as before */
+body.about .phero{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - clamp(90px,14vh,170px)),transparent)!important;mask-image:linear-gradient(to bottom,#000 calc(100% - clamp(90px,14vh,170px)),transparent)!important}
+/* Test page: soft fade between the test and the footer */
+body:not(.home) .test-page{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - clamp(70px,10vh,130px)),transparent)!important;mask-image:linear-gradient(to bottom,#000 calc(100% - clamp(70px,10vh,130px)),transparent)!important}
+
+/* ---- Two more footers, same calm feel ---- */
+/* Personal Reset: warm sand at golden hour */
+body.ft-sand .footer>.bg{display:none}
+body.ft-sand .footer{background:#3b2f2a}
+body.ft-sand .footer::before{display:block!important;content:""!important;position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(60% 55% at 78% 8%,rgba(255,214,160,.55),rgba(255,214,160,0) 70%),
+    radial-gradient(90% 60% at 10% 110%,rgba(120,82,60,.55),rgba(120,82,60,0) 70%),
+    linear-gradient(180deg,#c9a582 0%,#a27c5f 38%,#6e5243 72%,#3b2f2a 100%)!important;
+  height:auto!important;top:0!important}
+/* MONAD at Work: a calm dusk horizon */
+body.ft-dusk .footer>.bg{display:none}
+body.ft-dusk .footer{background:#141c2b}
+body.ft-dusk .footer::before{display:block!important;content:""!important;position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(70% 40% at 50% 0%,rgba(244,186,140,.35),rgba(244,186,140,0) 70%),
+    linear-gradient(180deg,rgba(255,255,255,0) 26%,rgba(255,226,196,.18) 27%,rgba(255,255,255,0) 30%),
+    linear-gradient(180deg,#5a6a8a 0%,#3a4766 30%,#222c44 62%,#141c2b 100%)!important;
+  height:auto!important;top:0!important}
+body.ft-sand .footer .wrap,body.ft-dusk .footer .wrap{position:relative;z-index:3}
+
+/* Personal Reset: whole-screen video, glass card on the left (option B) */
+body.home #reset.pr-full::after{display:none}
+.pr-card{position:absolute;left:clamp(16px,5vw,72px);top:50%;transform:translateY(-44%);z-index:2;width:min(420px,calc(100vw - 32px));
+  padding:clamp(22px,2.4vw,32px);border-radius:26px;color:#fff;
+  background:radial-gradient(120% 120% at 10% -20%,rgba(255,255,255,.42),rgba(255,255,255,0) 55%),linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.12));
+  -webkit-backdrop-filter:blur(18px) saturate(170%) brightness(1.04);backdrop-filter:blur(18px) saturate(170%) brightness(1.04);
+  border:1px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.85),inset 0 0 24px rgba(255,255,255,.14),0 24px 50px -24px rgba(0,0,0,.45);text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.pr-eb{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.9;margin:0}
+.pr-h{font-weight:300;font-size:clamp(30px,3.4vw,44px);line-height:1.08;margin:.3em 0 .35em;color:#fff}
+.pr-lead{font-size:15px;line-height:1.5;opacity:.92;margin:0}
+.pr-pts{list-style:none;padding:0;margin:18px 0 0}
+.pr-pts li{display:flex;gap:14px;align-items:baseline;padding:9px 0;border-top:1px solid rgba(255,255,255,.28);font-size:14.5px}
+.pr-pts b{font-weight:400;opacity:.8;font-size:13px}
+.pr-card .pr-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pr-card .btn{margin:0!important}
+@media (max-width:640px){
+  .pr-card{top:auto;bottom:max(16px,env(safe-area-inset-bottom));transform:none;left:12px;width:calc(100vw - 24px)}
+  .pr-pts{display:none}
+  .pr-h{font-size:30px}
+}
+@media (max-height:620px) and (min-width:641px){.pr-pts{display:none}}
+@media (max-width:300px){.pr-card .btn,.pr-card .pr-more{width:100%;justify-content:center}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.pr-card{background:rgba(20,35,44,.82)}}
+
+/* Personal Reset: the whole video, top to bottom; you scroll through it while the card stays fixed at the bottom left */
+body.home #reset.pr-full{height:auto!important;min-height:0!important;overflow:clip!important}
+body.home #reset.pr-full .rs-media{position:relative!important;inset:auto!important;display:block}
+body.home #reset.pr-full .rs-media video{position:relative!important;inset:auto!important;display:block;width:100%!important;height:auto!important;aspect-ratio:9/16;object-fit:cover}
+.pr-stick{position:sticky;bottom:0;height:0;z-index:2}
+.pr-stick .pr-card{position:absolute;top:auto!important;bottom:clamp(16px,3vw,32px);transform:none!important}
+@media (max-width:640px){.pr-stick .pr-card{left:12px;bottom:max(16px,env(safe-area-inset-bottom))}}
+.pr-stick .pr-card{opacity:0;transform:translateY(16px)!important;transition:opacity .5s ease,transform .5s ease}
+#reset.pr-show .pr-stick .pr-card{opacity:1;transform:none!important}

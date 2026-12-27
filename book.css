@@ -152,3 +152,21 @@ html.sp-open,html.sp-open body{overflow:hidden}
 .sp-saved{color:#1B8DC5;font-size:14px}
 @media (max-width:760px){.sp-two,.sp-row{grid-template-columns:1fr}.sp-top b{display:none}.sp-search{max-width:none}}
 .me-card{border:0!important;outline:0!important}
+
+/* week view: one week at a time, arrows for the next and previous week */
+.bk-week{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.bk-wklabel{font-size:14px;letter-spacing:.04em;color:#fff;opacity:.9}
+.bk-wk{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff;cursor:pointer;transition:background .25s,opacity .25s}
+.bk-wk svg{width:18px;height:18px}.bk-wk:hover{background:rgba(255,255,255,.28)}.bk-wk:disabled{opacity:.3;cursor:default}
+.bk-days{display:grid!important;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:8px;overflow:visible!important;padding:2px 0 14px!important;margin:0!important}
+.bk-day{width:auto!important}
+.bk-day:disabled{opacity:.35;cursor:default}
+/* times: grouped, each showing its start and end */
+.bk-times{display:block!important}
+.bk-tgroup+.bk-tgroup{margin-top:12px}
+.bk-tlabel{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#fff;opacity:.8;margin:0 0 8px}
+.bk-tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.bk-time{height:auto!important;padding:10px 8px!important;display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15}
+.bk-time b{font-weight:500;font-size:16px}.bk-time small{font-size:11.5px;opacity:.7}
+@media (max-width:480px){.bk-tgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.bk-time b{font-size:15px}}
+@media (max-width:300px){.bk-tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.bk-days{gap:5px}}
