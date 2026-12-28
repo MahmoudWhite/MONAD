@@ -2566,3 +2566,12 @@ body.home #room.room-c{margin-top:-2px!important;position:relative}
   body.home #reset.pr-full .rs-media::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:12vh;z-index:1;pointer-events:none;
     background:linear-gradient(180deg,rgba(234,241,245,0),rgba(234,241,245,.6) 60%,rgb(234,241,245))}
 }
+/* phones: the account button shows her initials (MD) in a small round button instead of the whole name, so the menu bar has room */
+@media (max-width:760px){
+  .me-btn.is-in{width:42px!important;min-width:42px!important;padding:0!important;justify-content:center!important;gap:0!important}
+  .me-btn.is-in .me-name,.me-btn.is-in svg{display:none!important}
+  .me-btn.is-in::after{content:attr(data-ini);font-size:14px;font-weight:600;letter-spacing:.04em;line-height:1}
+}
+@media (max-width:760px){.me-toast{width:max-content!important;max-width:calc(100vw - 32px)!important}}
+@media (max-width:1024px){body.home #reset.pr-full.pr-holding .rs-media{position:sticky!important}body.home #reset.pr-full.pr-holding{background:#0f1a21}}
+.pr-spacer{display:block;height:0}@media (min-width:1025px){body.home #reset.pr-full .pr-spacer{display:none}}

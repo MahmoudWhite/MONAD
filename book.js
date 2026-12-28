@@ -194,7 +194,7 @@
           if (!r.ok) { err.textContent = r.error || 'Something went wrong.'; if (r.switchTo) p.querySelector('[data-tab="' + r.switchTo + '"]').click(); return; }
           state.me = r.email;
           try { localStorage.setItem(ME_KEY, JSON.stringify({ first: r.first, last: r.last, email: r.email, phone: r.phone })); } catch (x) {}
-          document.querySelectorAll('.me-btn .me-name').forEach(function (n) { n.textContent = r.first || ''; });
+          document.querySelectorAll('.me-btn .me-name').forEach(function (n) { n.textContent = r.first || ''; var bt = n.closest('.me-btn'); if (bt && window.__monadIni) bt.setAttribute('data-ini', window.__monadIni(r.first, r.last)); });
           if (state.after) { var a = state.after; state.after = null; a(); } else pick(r.first);
         });
       });

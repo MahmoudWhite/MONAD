@@ -1,4 +1,4 @@
-/* MONAD build v34 · 28 Dec 2026 */
+/* MONAD build v36 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -22,11 +22,10 @@
   // ---------- Hero video: fall back to the photo if it can't play ----------
   var vid = document.querySelector('.hero-media video');
   if (vid) {
-    var fallback = function () { vid.remove(); };
-    vid.addEventListener('error', fallback, true);
-    var last = vid.querySelector('source:last-of-type');
-    if (last) last.addEventListener('error', fallback);
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { vid.removeAttribute('autoplay'); vid.pause(); }
+    // never remove the video: a single failed try (common while the file is still arriving) used to delete it for good. Try again once instead; the photo shows behind it meanwhile.
+    var tried = false;
+    vid.addEventListener('error', function () { if (tried) return; tried = true; setTimeout(function () { vid.load(); var p = vid.play(); if (p && p.catch) p.catch(function () {}); }, 800); }, true);
+    // background videos always play (they used to stop when the computer had 'reduce motion' on, e.g. Windows animation effects off)
   }
 
   // ---------- Messages in a bottle (slider) ----------
@@ -101,7 +100,7 @@
 
   // ---------- Beach videos: load when near the screen, pause when off it ----------
   var vids = document.querySelectorAll('video.lazyv');
-  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var still = false; // videos play even with 'reduce motion' on
   if (vids.length && 'IntersectionObserver' in window && !still) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -369,10 +368,12 @@
   var form = modal.querySelector('form'), err = modal.querySelector('.me-err');
   var lastFocus = null;
 
+  window.__monadIni = function (f, l) { var a = String(f || '').trim(), z = String(l || '').trim(); if (!z && a.indexOf(' ') > 0) { z = a.split(/\s+/).pop(); a = a.split(/\s+/)[0]; } return ((a.charAt(0) || '') + (z.charAt(0) || '')).toUpperCase(); };
   function paint() {
     document.querySelectorAll('.me-btn').forEach(function (b) {
       var n = b.querySelector('.me-name');
       n.textContent = me ? me.first : '';
+      b.setAttribute('data-ini', me ? window.__monadIni(me.first, me.last) : '');
       b.classList.toggle('is-in', !!me);
       b.setAttribute('aria-label', me ? 'Your details, ' + me.first : 'Enter MONAD');
     });
@@ -956,3 +957,13 @@ document.addEventListener('click', function (e) {
   if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.insertBefore(w, b.firstChild);
 })();
 
+
+/* Personal Reset on phones and tablets: the video holds still for a while before Monad Room comes, like MONAD at Work and The Next Chapter */
+(function () {
+  var s = document.querySelector('body.home #reset.pr-full'), m = s && s.querySelector('.rs-media'); if (!m) return;
+  var sp = document.createElement('div'); sp.className = 'pr-spacer'; sp.setAttribute('aria-hidden', 'true'); s.appendChild(sp);
+  function fit() { if (innerWidth > 1024) { m.style.removeProperty('top'); var st0 = s.querySelector('.pr-stick'); if (st0) st0.style.removeProperty('top'); sp.style.height = '0'; s.classList.remove('pr-holding'); return; }
+    s.classList.add('pr-holding'); m.style.setProperty('top', Math.min(0, innerHeight - m.offsetHeight) + 'px', 'important'); sp.style.height = Math.round(innerHeight * 0.8) + 'px'; var st = s.querySelector('.pr-stick'); if (st) st.style.setProperty('top', innerHeight + 'px', 'important'); }
+  fit(); addEventListener('resize', fit); addEventListener('load', fit);
+  s.querySelectorAll('video').forEach(function (v) { v.addEventListener('loadedmetadata', fit); });
+})();
