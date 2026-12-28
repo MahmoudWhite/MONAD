@@ -23,3 +23,6 @@ services:
       - path: /*.png
         name: Cache-Control
         value: public, max-age=604800
+      - path: /*.mp4
+        name: Cache-Control
+        value: public, max-age=2592000
