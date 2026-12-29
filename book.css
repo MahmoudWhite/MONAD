@@ -330,3 +330,8 @@ html.sp-open,html.sp-open body{overflow:hidden}
 .bk-done::after{content:"";display:block;height:6px}
 /* the box's own colour matches the deep sea at the bottom of its picture, so no lighter strip shows when it scrolls */
 .bk-modal .bk-card,.me-modal .me-card{background:#0b3550!important}
+/* sign-in and booking boxes never scroll inside: the box grows to fit and its sea picture covers it to the bottom; the page behind scrolls if needed */
+.bk-modal .bk-card,.me-modal .me-card{max-height:none!important;overflow:clip!important}
+.bk-modal,.me-modal{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+.bk-modal,.me-modal{place-items:safe center!important}
+.bk-modal,.me-modal{scrollbar-width:none}.bk-modal::-webkit-scrollbar,.me-modal::-webkit-scrollbar{display:none}

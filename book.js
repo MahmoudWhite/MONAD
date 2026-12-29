@@ -70,6 +70,8 @@
     if (route.indexOf('slots') === 0) { var mg = /manage=([a-z0-9]+)/.exec(route), cur = mg && list.filter(function (x) { return x.token === mg[1]; })[0];
       return { minutes: 20, days: localSlots(cur ? (Date.parse(cur.end) - Date.parse(cur.start)) / 60000 : 20, cur && cur.token) }; }
     if (route === 'enter') {
+      var lm = localMe(); if (lm && lm.email && lm.email.toLowerCase() === d.email.toLowerCase()) { d.first = d.first || lm.first; d.last = d.last || lm.last; d.phone = d.phone || lm.phone;
+        if (!acc || acc.email !== d.email.toLowerCase()) acc = { first: lm.first, last: lm.last, email: lm.email.toLowerCase(), phone: lm.phone }; }   // someone this device already knows
       if (d.mode === 'in') { if (!acc || acc.email !== d.email.toLowerCase()) return { error: 'We could not find an account with this email on this device. Are you new?', switchTo: 'new', _s: 401 };
         acc.signedIn = true; lset(AK, acc); return { ok: true, first: acc.first, last: acc.last, email: acc.email, phone: acc.phone }; }
       acc = { first: d.first, last: d.last, email: d.email.toLowerCase(), phone: d.phone, signedIn: true }; lset(AK, acc);
@@ -190,6 +192,7 @@
       f.addEventListener('submit', function (e) {
         e.preventDefault(); var err = f.querySelector('.me-err'), btn = f.querySelector('.bk-go'); err.textContent = '';
         var d = { mode: mode, first: f.first.value.trim(), last: f.last.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim(), password: f.password.value };
+        var km = localMe(); if (km && km.email && km.email.toLowerCase() === d.email.toLowerCase()) { d.first = d.first || km.first || ''; d.last = d.last || km.last || ''; }
         if (mode === 'new' && (!d.first || !d.last)) { err.textContent = 'Please add your first and last name.'; return; }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { err.textContent = 'Please check your email.'; return; }
         if (mode === 'new' && d.password.length < 8) { err.textContent = 'Choose a password of at least 8 characters.'; return; }

@@ -2768,7 +2768,7 @@ body.home .scene.ss-card{box-shadow:none!important}
 
 /* MONAD at Work → messages: the whole scene lifts away like a card (as Personal Reset did over the welcome),
    uncovering the messages already waiting underneath on the blurred sea */
-body.home .scene{position:relative;z-index:3;border-radius:0 0 28px 28px;overflow:clip}
+body.home .scene{position:relative;z-index:3}
 body.home .scene .join-wash.bottom{display:none!important}
 body.home #messages.tn{position:sticky!important;top:0;z-index:1;margin-top:-100vh!important;margin-top:-100svh!important}
 body.home #messages.tn ~ *{position:relative;z-index:3}
@@ -2778,8 +2778,16 @@ body.home #messages.tn ~ *{position:relative;z-index:3}
 @keyframes tnride{0%,100%{transform:translateY(0) rotate(-4deg)}25%{transform:translateY(-3px) rotate(0deg)}50%{transform:translateY(1px) rotate(4deg)}75%{transform:translateY(-2px) rotate(0deg)}}
 @media (max-width:760px){.tn .mg-boat{width:36px!important;top:calc(41% - 22px)!important}}
 /* the lift: the last part shrinks a little as it rises, its corners round, and the messages show around it */
-body.home .scene{background:transparent!important;border-radius:0!important}
+body.home .scene{background:transparent!important}
 body.home .scene>.scene-stage{transform-origin:50% 100%;will-change:transform;background:#14232c}
 body.home #messages.tn{z-index:1!important}body.home #business.scene{z-index:3!important}
 body.home #messages.tn + .mona-teaser{margin-top:calc(100vh - var(--wh, 0px))!important;margin-top:calc(100svh - var(--wh, 0px))!important}
 body.home .hero.stk{z-index:1!important}body.home #messages.tn{z-index:2!important}
+/* messages: held still under the rising scene, then they scroll on normally and About pushes them up (no overlap) */
+body.home #messages.tn{position:relative!important;margin-top:0!important}
+body.home #messages.tn + .mona-teaser{margin-top:0!important}
+body.home #messages.tn + .mona-teaser{margin-top:70vh!important}
+/* small (scrolled) menu bar on laptops: the round account button shows initials too, never a name spilling out */
+.nav-wrap.compact .me-btn.is-in,.nav-wrap.lg-small .me-btn.is-in{width:42px!important;min-width:42px!important;padding:0!important;justify-content:center!important;gap:0!important;overflow:hidden}
+.nav-wrap.compact .me-btn.is-in .me-name,.nav-wrap.compact .me-btn.is-in svg,.nav-wrap.lg-small .me-btn.is-in .me-name,.nav-wrap.lg-small .me-btn.is-in svg{display:none!important}
+.nav-wrap.compact .me-btn.is-in::after,.nav-wrap.lg-small .me-btn.is-in::after{content:attr(data-ini);font-size:14px;font-weight:600;letter-spacing:.04em;line-height:1}

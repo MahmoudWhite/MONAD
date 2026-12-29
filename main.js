@@ -1,4 +1,4 @@
-/* MONAD build v53 · 28 Dec 2026 */
+/* MONAD build v54 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -1076,9 +1076,12 @@ window.__monadGo = function (y) { scrollTo({ top: y, behavior: 'smooth' }); };
    and the messages' blurred sea picks up the welcome film where the visitor left it */
 (function () {
   var sc = document.querySelector('body.home .scene'), st = sc && sc.querySelector('.scene-stage'), tn = document.querySelector('body.home #messages'); if (!st || !tn) return;
-  var hv = document.querySelector('.hero video'), tv = tn.querySelector('.tn-sea video'), synced = false, t = false;
+  var hv = document.querySelector('.hero video'), tv = tn.querySelector('.tn-sea video'), synced = false, t = false, lifted = false;
   function f() { t = false; var b = sc.getBoundingClientRect().bottom, p = Math.max(0, Math.min(1, 1 - b / innerHeight));
-    st.style.transform = p > 0 ? 'scale(' + (1 - 0.08 * p).toFixed(4) + ')' : ''; st.style.borderRadius = p > 0 ? Math.round(8 + 22 * p) + 'px' : '';
+    var H = innerHeight * 0.7, ty = b < innerHeight ? Math.min(H, -b) : 0;   // still under the lifting scene, then held a while to read, then About pushes them up
+    tn.style.transform = ty ? 'translateY(' + Math.round(ty) + 'px)' : '';
+    if (p > 0) { st.style.transform = 'scale(' + (1 - 0.08 * p).toFixed(4) + ')'; st.style.borderRadius = Math.round(8 + 22 * p) + 'px'; lifted = true; }
+    else if (lifted) { st.style.transform = ''; st.style.borderRadius = ''; lifted = false; }   // leave the arrival (rounded card rising) untouched
     if (p > 0 && !synced && tv && hv) { synced = true; try { if (!tv.src) tv.src = tv.dataset.src || hv.currentSrc; var go = function () { try { tv.currentTime = (hv.currentTime || 0) % (tv.duration || 1e9); } catch (e) {} var q = tv.play(); if (q && q.catch) q.catch(function () {}); };
       if (tv.readyState >= 1) go(); else tv.addEventListener('loadedmetadata', go, { once: true }); } catch (e) {} }
     if (p === 0) synced = false; }
