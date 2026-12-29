@@ -1,4 +1,4 @@
-/* MONAD build v52 · 28 Dec 2026 */
+/* MONAD build v53 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -400,7 +400,7 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus({preventScroll:true});
   }
   document.addEventListener('click', function (e) {
-    if (e.target.closest('.me-btn')) { e.preventDefault(); open(); }
+    if (e.target.closest('.me-btn')) { e.preventDefault(); if (window.MonadBook && window.MonadBook.signin && !window.MonadBook.signedIn()) window.MonadBook.signin(); else open(); }
     else if (e.target.closest('[data-close]')) close();
   });
   document.addEventListener('keydown', function (e) {
@@ -964,7 +964,7 @@ document.addEventListener('click', function (e) {
       { transform: base + ' rotate(' + (side * 5) + 'deg)', opacity: 1, offset: 0.46, easing: 'cubic-bezier(.5,0,.9,.6)' },
       { transform: base + ' translate(' + (side * 12) + '%,118%) rotate(' + (side * 21) + 'deg)', opacity: 1, offset: 0.88 },
       { transform: base + ' translate(' + (side * 14) + '%,135%) rotate(' + (side * 24) + 'deg)', opacity: 0, offset: 1 }
-    ], { duration: 1200, fill: 'forwards' });
+    ], { duration: 780, fill: 'forwards' });
     an.onfinish = function () { an.cancel(); top.classList.remove('peeling'); top.style.transformOrigin = ''; k = (k + 1) % N; lay(); lock = false; }; }
   table.setAttribute('role', 'button'); table.tabIndex = 0; table.setAttribute('aria-label', 'Show the next message');
   table.addEventListener('click', next); table.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
@@ -1070,4 +1070,17 @@ window.__monadGo = function (y) { scrollTo({ top: y, behavior: 'smooth' }); };
     '<feImage href="' + c.toDataURL() + '" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>' +
     '<feDisplacementMap in="SourceGraphic" in2="map" scale="36" xChannelSelector="R" yChannelSelector="G"/></filter>';
   document.body.appendChild(svg); document.documentElement.classList.add('lg-refract');
+})();
+
+/* MONAD at Work lifts away: as the scene's last screen rises it shrinks slightly and rounds its corners (Personal Reset's arrival, in reverse),
+   and the messages' blurred sea picks up the welcome film where the visitor left it */
+(function () {
+  var sc = document.querySelector('body.home .scene'), st = sc && sc.querySelector('.scene-stage'), tn = document.querySelector('body.home #messages'); if (!st || !tn) return;
+  var hv = document.querySelector('.hero video'), tv = tn.querySelector('.tn-sea video'), synced = false, t = false;
+  function f() { t = false; var b = sc.getBoundingClientRect().bottom, p = Math.max(0, Math.min(1, 1 - b / innerHeight));
+    st.style.transform = p > 0 ? 'scale(' + (1 - 0.08 * p).toFixed(4) + ')' : ''; st.style.borderRadius = p > 0 ? Math.round(8 + 22 * p) + 'px' : '';
+    if (p > 0 && !synced && tv && hv) { synced = true; try { if (!tv.src) tv.src = tv.dataset.src || hv.currentSrc; var go = function () { try { tv.currentTime = (hv.currentTime || 0) % (tv.duration || 1e9); } catch (e) {} var q = tv.play(); if (q && q.catch) q.catch(function () {}); };
+      if (tv.readyState >= 1) go(); else tv.addEventListener('loadedmetadata', go, { once: true }); } catch (e) {} }
+    if (p === 0) synced = false; }
+  addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); addEventListener('resize', f); f();
 })();

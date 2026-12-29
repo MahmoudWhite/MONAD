@@ -2765,3 +2765,21 @@ body.home .scene.ss-card{box-shadow:none!important}
 /* the page name in the small menu takes the logo's colour */
 .nav-wrap .nav .nav-title{color:#1B8DC5!important}
 .nav-wrap.lg-dark .nav .nav-title{color:#fff!important}
+
+/* MONAD at Work → messages: the whole scene lifts away like a card (as Personal Reset did over the welcome),
+   uncovering the messages already waiting underneath on the blurred sea */
+body.home .scene{position:relative;z-index:3;border-radius:0 0 28px 28px;overflow:clip}
+body.home .scene .join-wash.bottom{display:none!important}
+body.home #messages.tn{position:sticky!important;top:0;z-index:1;margin-top:-100vh!important;margin-top:-100svh!important}
+body.home #messages.tn ~ *{position:relative;z-index:3}
+/* boat: rides on the front swell, its keel just dipping below the surface, rocking with the water */
+.tn .mg-boat{width:44px!important;top:calc(41% - 27px)!important;z-index:2!important;filter:drop-shadow(0 2px 0 rgba(255,255,255,.18))}
+.tn .mg-boat svg{animation:tnride 3.6s ease-in-out infinite!important;transform-origin:50% 85%}
+@keyframes tnride{0%,100%{transform:translateY(0) rotate(-4deg)}25%{transform:translateY(-3px) rotate(0deg)}50%{transform:translateY(1px) rotate(4deg)}75%{transform:translateY(-2px) rotate(0deg)}}
+@media (max-width:760px){.tn .mg-boat{width:36px!important;top:calc(41% - 22px)!important}}
+/* the lift: the last part shrinks a little as it rises, its corners round, and the messages show around it */
+body.home .scene{background:transparent!important;border-radius:0!important}
+body.home .scene>.scene-stage{transform-origin:50% 100%;will-change:transform;background:#14232c}
+body.home #messages.tn{z-index:1!important}body.home #business.scene{z-index:3!important}
+body.home #messages.tn + .mona-teaser{margin-top:calc(100vh - var(--wh, 0px))!important;margin-top:calc(100svh - var(--wh, 0px))!important}
+body.home .hero.stk{z-index:1!important}body.home #messages.tn{z-index:2!important}

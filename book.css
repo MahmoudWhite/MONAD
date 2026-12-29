@@ -328,3 +328,5 @@ html.sp-open,html.sp-open body{overflow:hidden}
 .bk-modal .bk-card{padding-bottom:clamp(28px,4vh,44px)!important}
 .bk-done .bk-note.bk-end{margin:16px 0 22px!important;padding-bottom:2px}
 .bk-done::after{content:"";display:block;height:6px}
+/* the box's own colour matches the deep sea at the bottom of its picture, so no lighter strip shows when it scrolls */
+.bk-modal .bk-card,.me-modal .me-card{background:#0b3550!important}

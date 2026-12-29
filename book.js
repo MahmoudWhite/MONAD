@@ -476,5 +476,9 @@
   else if (q.get('session')) sessionFlow(q.get('session'));
   else if (q.has('account')) { open(); mine(); }
   else if (document.body.classList.contains('bookpage')) start(q.get('for') || 'reset');
-  window.MonadBook = { reserve: reserve, start: start, mine: function () { open(); mine(); } };
+  // the profile button: the same Enter MONAD box as booking (I'm new / I have an account, with password); once in, it just closes
+  function signin() { state.mode = 'call'; state.offer = null; state.manage = null; state.slot = null; open();
+    state.after = function () { close(); }; enter(); }
+  function signedIn() { var acc = lget(AK, null); return !!(acc && acc.signedIn && localMe()); }
+  window.MonadBook = { reserve: reserve, start: start, signin: signin, signedIn: signedIn, mine: function () { open(); mine(); } };
 })();
