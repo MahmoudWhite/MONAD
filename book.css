@@ -102,7 +102,7 @@
 .bk-offer{background:#1B8DC5;color:#fff}.bk-offer small,.bk-offer .st{color:rgba(255,255,255,.9)}
 
 /* the booking page itself (links from emails land here; the card opens on its own) */
-body.bookpage{min-height:100vh;background:url("https://images.pexels.com/photos/1142987/pexels-photo-1142987.jpeg?auto=compress&cs=tinysrgb&w=1800") center/cover fixed,#0e3a52}
+body.bookpage{min-height:100vh;background:url("photo-book.jpg") center/cover fixed,#0e3a52}
 .bk-page{min-height:100vh;display:grid;place-items:center;padding:120px 24px;text-align:center;color:#fff}
 .bk-page h1{font-weight:300;font-size:clamp(30px,4vw,48px);margin:0 0 20px;text-shadow:0 2px 16px rgba(0,0,0,.4)}
 

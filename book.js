@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   var API = '/api/book/';
-  var VIDEO = 'https://videos.pexels.com/video-files/35040292/14844048_1280_720_30fps.mp4';
+  var VIDEO = 'enter.mp4';
   var PROGRAMS = { any: 'A first conversation', reset: 'Personal Reset', work: 'MONAD at Work', chapter: 'The Next Chapter' };
   var METHODS = {
     whatsapp: ['WhatsApp', '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19l-4 1z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2 1-.6 1.6c-3.6.4-7.9-3.9-7.5-7.5l1.6-.6 1 2z"/>'],

@@ -1,4 +1,4 @@
-/* MONAD build v46 · 28 Dec 2026 */
+/* MONAD build v47 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -106,7 +106,7 @@
       entries.forEach(function (e) {
         var v = e.target;
         if (e.isIntersecting) {
-          if (!v.src) { v.src = v.dataset.src; }
+          if (!v.src && v.dataset.src) { v.src = v.dataset.src; }
           var p = v.play(); if (p && p.catch) p.catch(function () {});
         } else if (v.src) { v.pause(); }
       });
@@ -359,9 +359,9 @@
       '</form>' +
     '</div>';
   document.body.appendChild(modal);
-  (function warm(){ var v = modal.querySelector('.me-bgv'); var go = function(){ if (!v.src) { v.src = innerWidth < 760 ? 'https://videos.pexels.com/video-files/35040292/14844047_960_540_30fps.mp4' : 'https://videos.pexels.com/video-files/35040292/14844048_1280_720_30fps.mp4'; v.load(); } };
+  (function warm(){ var v = modal.querySelector('.me-bgv'); var go = function(){ if (!v.src) { v.src = innerWidth < 760 ? 'enter.mp4' : 'enter.mp4'; v.load(); } };
     v.addEventListener('playing', function(){ v.classList.add('on'); });
-    v.addEventListener('error', function(){ if (v.src.indexOf('14844047') > -1) { v.src = 'https://videos.pexels.com/video-files/35040292/14844048_1280_720_30fps.mp4'; v.load(); } });
+    v.addEventListener('error', function(){ if (v.src.indexOf('14844047') > -1) { v.src = 'enter.mp4'; v.load(); } });
     if ('requestIdleCallback' in window) requestIdleCallback(function(){ setTimeout(go, 1500); }); else setTimeout(go, 2500);
     document.addEventListener('pointerover', function(e){ if (e.target.closest && e.target.closest('.me-btn')) go(); }, {passive:true});
     document.addEventListener('touchstart', function(e){ if (e.target.closest && e.target.closest('.me-btn')) go(); }, {passive:true}); })();
@@ -387,7 +387,7 @@
     ['first','last','email','phone'].forEach(function (k) { form[k].value = me ? (me[k] || '') : ''; });
     err.textContent = '';
     var bgv = modal.querySelector('.me-bgv');
-    if (bgv && !bgv.src) bgv.src = 'https://videos.pexels.com/video-files/35040292/14844048_1280_720_30fps.mp4';
+    if (bgv && !bgv.src) bgv.src = 'enter.mp4';
     if (bgv) { var pr = bgv.play(); if (pr && pr.catch) pr.catch(function () {}); }
     modal.hidden = false; document.documentElement.classList.add('me-open');
     requestAnimationFrame(function () { modal.classList.add('show'); });
@@ -852,12 +852,22 @@ document.addEventListener('click', function (e) {
   function shade(el) { // light value (0 dark … 255 light) of what this element shows, or null when it is see-through
     var cs = getComputedStyle(el);
     if (+cs.opacity < 0.15 || cs.visibility === 'hidden') return null;
-    if (el.tagName === 'VIDEO' || el.tagName === 'IMG' || el.tagName === 'CANVAS') return 70;   // photos and films here sit under a dark veil
+    if (el.tagName === 'VIDEO' || el.tagName === 'IMG') { var px = pix(el); return px === null ? 160 : px; }   // read the real picture behind the bar
+    if (el.tagName === 'CANVAS') return 70;
     var bi = cs.backgroundImage;
     if (bi && bi !== 'none') { if (/url\(/.test(bi)) return 70; var cols = bi.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi); if (cols) { var s = 0, k = 0; cols.forEach(function (x) { var c = rgba(x); if (c && c.a > 0.3) { s += L(c); k++; } }); if (k) return s / k; } }
     var c = rgba(cs.backgroundColor); if (c && c.a > 0.5) return L(c);
     return null; }
-  function under(x, y) { var els = document.elementsFromPoint(x, y);
+  var cv = document.createElement('canvas'); cv.width = 24; cv.height = 6; var cx = cv.getContext('2d', { willReadFrequently: true }), PX = 0, PY = 0;
+  function pix(el) { // average light of the picture right under the bar, allowing for object-fit: cover
+    try { var iw = el.videoWidth || el.naturalWidth, ih = el.videoHeight || el.naturalHeight; if (!iw || !ih || (el.tagName === 'VIDEO' && el.readyState < 2)) return null;
+      var r = el.getBoundingClientRect(), s = Math.max(r.width / iw, r.height / ih), ox = r.left + (r.width - iw * s) / 2, oy = r.top + (r.height - ih * s) / 2;
+      var nr = nav.getBoundingClientRect(), sx = (PX - nr.width * 0.15 - ox) / s, sy = (nr.top - oy) / s, sw = nr.width * 0.3 / s, sh = nr.height / s;
+      sx = Math.max(0, Math.min(iw - 1, sx)); sy = Math.max(0, Math.min(ih - 1, sy)); sw = Math.max(1, Math.min(iw - sx, sw)); sh = Math.max(1, Math.min(ih - sy, sh));
+      cx.drawImage(el, sx, sy, sw, sh, 0, 0, 24, 6); var d = cx.getImageData(0, 0, 24, 6).data, t = 0;
+      for (var i = 0; i < d.length; i += 4) t += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      var v = t / (d.length / 4), sh2 = getComputedStyle(el.parentElement).getPropertyValue('--veil'); return v * (sh2 ? +sh2 : 0.85); } catch (e) { return null; } }
+  function under(x, y) { PX = x; PY = y; var els = document.elementsFromPoint(x, y);
     for (var i = 0; i < els.length; i++) { var e = els[i]; if (w.contains(e) || e === document.documentElement) continue; if (e.closest('.pr-float, .chapters, .me-modal, .sheet')) continue;
       var v = shade(e); if (v !== null) return v; }
     return L(rgba(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 255, b: 255 }); }
@@ -925,16 +935,37 @@ document.addEventListener('click', function (e) {
   addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); addEventListener('resize', f); f();
 })();
 
-/* Testimonials: one screen. A click or tap on the top note peels it up over its taped edge and shows the next one */
+/* Testimonials: one screen. A click or tap peels the top note off like a sticker, corner first, and shows the next one; the boat sails on a little each time */
 (function () {
   var sec = document.querySelector('.tn'); if (!sec) return;
-  var table = sec.querySelector('.tn-table'), ns = [].slice.call(sec.querySelectorAll('.note')), cnt = sec.querySelector('.tn-count'), N = ns.length, tilt = [-3, 2.5, -1.5, 3.5, -2.5, 2], k = 0, lock = false;
-  function lay() { ns.forEach(function (n, j) { var d = (j - k + N) % N, tl = tilt[j % 6];   // d = how deep in the stack
-      n.style.zIndex = 20 - d; n.style.transform = 'perspective(1400px) rotate(' + tl + 'deg) translateY(' + Math.min(3, d) * 6 + 'px)'; n.style.opacity = d > 3 ? '0' : '1'; });
+  var table = sec.querySelector('.tn-table'), ns = [].slice.call(sec.querySelectorAll('.note')), cnt = sec.querySelector('.tn-count'), boat = sec.querySelector('.mg-boat'),
+      N = ns.length, tilt = [-3, 2.5, -1.5, 3.5, -2.5, 2], k = 0, lock = false, trip = 0;
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tf(j, d) { return 'rotate(' + tilt[j % 6] + 'deg) translateY(' + Math.min(3, d) * 6 + 'px)'; }
+  function lay() { ns.forEach(function (n, j) { var d = (j - k + N) % N; n.style.zIndex = 20 - d; n.style.transform = tf(j, d); n.style.opacity = d > 3 ? '0' : '1'; n.style.clipPath = ''; });
     if (cnt) cnt.textContent = ('0' + (k + 1)).slice(-2) + ' / ' + ('0' + N).slice(-2); }
-  function next() { if (lock) return; lock = true; var top = ns[k], tl = tilt[k % 6];
-    top.style.transition = 'transform .75s cubic-bezier(.45,.05,.3,1), opacity .35s ease .4s'; top.style.transform = 'perspective(1400px) rotate(' + tl + 'deg) rotateX(100deg)'; top.style.opacity = '0';
-    setTimeout(function () { top.style.transition = 'none'; k = (k + 1) % N; lay(); requestAnimationFrame(function () { top.style.transition = ''; }); lock = false; }, 780); }
+  function sail() { if (!boat) return; trip++; var w = sec.clientWidth, x = (0.08 + ((trip * 0.13) % 0.8)) * w;
+    boat.style.setProperty('--bx', Math.round(x) + 'px'); boat.classList.add('sail'); setTimeout(function () { boat.classList.remove('sail'); }, 1600); }
+  // the part of the note on one side of the fold line x + y = c
+  function cut(W, H, c, keep) { var P = [[0, 0], [W, 0], [W, H], [0, H]], out = [], i, a, b, ia, ib;
+    var inside = function (p) { return keep ? p[0] + p[1] <= c : p[0] + p[1] >= c; };
+    for (i = 0; i < 4; i++) { a = P[i]; b = P[(i + 1) % 4]; ia = inside(a); ib = inside(b);
+      if (ia) out.push(a);
+      if (ia !== ib) { var t = (c - a[0] - a[1]) / ((b[0] + b[1]) - (a[0] + a[1])); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }
+    return out; }
+  var poly = function (pts) { return pts.length ? 'polygon(' + pts.map(function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')' : 'polygon(0 0,0 0,0 0)'; };
+  function next() { if (lock) return; lock = true; sail(); var top = ns[k], j = k;
+    if (still) { k = (k + 1) % N; lay(); lock = false; return; }
+    var W = top.offsetWidth, H = top.offsetHeight, flap = document.createElement('i'); flap.className = 'note-flap';
+    flap.style.transform = top.style.transform; flap.style.zIndex = 40; table.appendChild(flap); top.classList.add('peeling');
+    var t0 = performance.now(), dur = 900;
+    (function f(now) { var x = Math.min(1, (now - t0) / dur), e = x * x * (3 - 2 * x), c = (W + H) * (1 - e * 1.02);
+      top.style.clipPath = poly(cut(W, H, c, true));
+      var back = cut(W, H, c, false).map(function (p) { return [c - p[1], c - p[0]]; });   // the lifted part, folded over the line
+      flap.style.clipPath = poly(back);
+      if (x < 1) requestAnimationFrame(f);
+      else { flap.style.transition = 'transform .45s ease-in, opacity .45s ease-in'; flap.style.transform += ' translate(-40%,-30%) rotate(-18deg)'; flap.style.opacity = '0';
+        setTimeout(function () { flap.remove(); top.classList.remove('peeling'); k = (k + 1) % N; lay(); lock = false; }, 460); } })(t0); }
   table.setAttribute('role', 'button'); table.tabIndex = 0; table.setAttribute('aria-label', 'Show the next message');
   table.addEventListener('click', next); table.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
   lay();
@@ -1021,11 +1052,11 @@ document.addEventListener('click', function (e) {
     stops.sort(function (a, b) { return a - b; }); stops = stops.filter(function (v, i) { return !i || v - stops[i - 1] > 120; });
   }
   build(); addEventListener('resize', build); addEventListener('load', build);
-  var busy = false, lastWheel = 0, lastAbs = 0, stepEnd = 0;
-  function go(y) { busy = true; var from = scrollY, d = y - from, t0 = performance.now(), dur = Math.min(620, Math.max(420, Math.abs(d) * 0.35));
+  var busy = false, lastWheel = 0, lastAbs = 0, stepEnd = 0, queued = 0, pushed = 0;
+  function go(y) { busy = true; var from = scrollY, d = y - from, t0 = performance.now(), dur = Math.min(480, Math.max(340, Math.abs(d) * 0.28));
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) dur = 1;
     (function f(now) { var x = Math.min(1, (now - t0) / dur), e = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-      scrollTo(0, from + d * e); if (x < 1) requestAnimationFrame(f); else setTimeout(function () { busy = false; stepEnd = Date.now(); }, 80); })(t0); }
+      scrollTo(0, from + d * e); if (x < 1) requestAnimationFrame(f); else setTimeout(function () { busy = false; stepEnd = Date.now(); if (queued) { var q = queued; queued = 0; step(q); } }, 40); })(t0); }
   window.__monadGo = function (y) { if (!busy) go(y); };
   function inZone() { return scrollY <= stops[stops.length - 1] + 2; }
   function target(dir) { var y = scrollY, i;
@@ -1041,8 +1072,11 @@ document.addEventListener('click', function (e) {
     e.preventDefault(); var now = Date.now(), gap = now - lastWheel, ad = Math.abs(e.deltaY); lastWheel = now;
     // one gesture = one step. A trackpad keeps sending smaller and smaller events while it glides; a new swipe shows up as a pause or a sudden jump in strength
     var fresh = gap > 160 || (ad > 12 && ad > lastAbs * 1.8) || (ad > 8 && now - stepEnd > 280); lastAbs = ad;   // and if they keep scrolling, keep moving
-    if (busy || !fresh || ad < 3) return;
-    step(e.deltaY > 0 ? 1 : -1);
+    var dir = e.deltaY > 0 ? 1 : -1;
+    // still moving and they keep pushing the same way: line up the next part straight after this one
+    if (busy) { pushed = (now - lastWheel < 200 ? pushed : 0) + ad; if ((fresh || pushed > 260) && target(dir) !== null) { queued = dir; pushed = 0; } return; }
+    if (!fresh || ad < 3) return;
+    step(dir);
   }, { passive: false });
   var ty = null;
   addEventListener('touchstart', function (e) { ty = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });

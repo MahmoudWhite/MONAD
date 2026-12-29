@@ -2,8 +2,8 @@
    Source: content.json on the site (what everyone sees); on Mona's own device her newer saved preview is used. */
 (function () {
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var PICS = ['2422290', '6125822', '5007545', '4450097', '3182772', '4993111'];
-  var pic = function (i, w) { return 'https://images.pexels.com/photos/' + PICS[i % PICS.length] + '/pexels-photo-' + PICS[i % PICS.length] + '.jpeg?auto=compress&cs=tinysrgb&w=' + w; };
+  var PICS = ['photo-room-hero.jpg', 'photo-room.jpg', 'room-2.jpg', 'room-4.jpg', 'room-3.jpg', 'room-5.jpg'];
+  var pic = function (i) { return PICS[i % PICS.length]; };
   var day = function (r, o) { if (!r.date) return ''; var d = new Date(r.date + 'T' + (r.time || '12:00')); return isNaN(d) ? r.date : d.toLocaleDateString('en-GB', o); };
   var hour = function (r) { if (!r.time) return ''; var d = new Date('2000-01-01T' + r.time); return isNaN(d) ? r.time : d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase(); };
   var where = function (r) { return r.mode === 'online' ? 'Online' : (r.place || ''); };

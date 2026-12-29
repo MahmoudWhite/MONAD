@@ -46,7 +46,7 @@
   function showCard(html, after) {
     inner.innerHTML = '<div class="bk-pane">' + html + '</div>';
     modal.hidden = false; document.documentElement.classList.add('me-open'); requestAnimationFrame(function () { modal.classList.add('show'); });
-    var v = modal.querySelector('.me-bgv'); if (!v.src) { v.src = 'https://videos.pexels.com/video-files/35040292/14844048_1280_720_30fps.mp4'; v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true }); } var p = v.play(); if (p && p.catch) p.catch(function () {});
+    var v = modal.querySelector('.me-bgv'); if (!v.src) { v.src = 'enter.mp4'; v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true }); } var p = v.play(); if (p && p.catch) p.catch(function () {});
     if (after) after(inner);
     var f = inner.querySelector('input'); if (f) setTimeout(function () { f.focus(); }, 200);
   }

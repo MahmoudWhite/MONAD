@@ -1,3 +1,4 @@
+@font-face{font-family:'Inter';font-style:normal;font-weight:300 600;font-display:swap;src:url(inter.woff2) format('woff2')}
 /* =========================================================
    MONAD — editorial calm
    ========================================================= */
@@ -1043,7 +1044,7 @@ body:has(.test-page) .footer{
 
 /* ===== Your original MONAD logo, pixel for pixel (the logo file itself, coloured by CSS) ===== */
 .logo-img{display:block;aspect-ratio:1048/198;background:currentColor;
-  -webkit-mask:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=1500w") 49.78% 57.56%/143.13% auto no-repeat;mask:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=1500w") 49.78% 57.56%/143.13% auto no-repeat}
+  -webkit-mask:url("logo.svg?v=47") 49.78% 57.56%/143.13% auto no-repeat;mask:url("logo.svg?v=47") 49.78% 57.56%/143.13% auto no-repeat}
 .logo .logo-img{width:124px}
 .logo svg{display:none}
 .loader-logo{width:min(280px,58vw);color:var(--blue);clip-path:inset(0 100% 0 0);animation:logoWipe 1.15s cubic-bezier(.65,0,.35,1) .15s forwards}
@@ -1059,13 +1060,13 @@ body:has(.test-page) .footer{
 .nav-sea.too-small{display:none}
 
 /* crisp logo at every size: each place loads a copy sized for it, so the browser never shrinks a huge image (no jagged edges) */
-.logo .logo-img{-webkit-mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=500w");mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=500w")}
-.loader-logo{-webkit-mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=1000w");mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=1000w")}
-.f-mark .f-logo{-webkit-mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=2500w");mask-image:url("https://images.squarespace-cdn.com/content/v1/6952b79d5a5a0e1b31db45e7/ecb1a5a5-28d7-44f5-9a37-b0bbc34fc4dc/MONAD+RTT++HYPNOTHERAPY+Beirut+lebanon+f.png?format=2500w")}
+.logo .logo-img{-webkit-mask-image:url("logo.svg?v=47");mask-image:url("logo.svg?v=47")}
+.loader-logo{-webkit-mask-image:url("logo.svg?v=47");mask-image:url("logo.svg?v=47")}
+.f-mark .f-logo{-webkit-mask-image:url("logo.svg?v=47");mask-image:url("logo.svg?v=47")}
 .logo-img{transform:translateZ(0);backface-visibility:hidden}
 
 /* ===== Logo now lives in the site itself (logo.svg, traced from the original): sharp at every size, no outside dependency ===== */
-.logo-img,.logo .logo-img,.loader-logo,.f-mark .f-logo{aspect-ratio:1765/349;-webkit-mask:url("logo.svg?v=46") center/100% 100% no-repeat!important;mask:url("logo.svg?v=46") center/100% 100% no-repeat!important}
+.logo-img,.logo .logo-img,.loader-logo,.f-mark .f-logo{aspect-ratio:1765/349;-webkit-mask:url("logo.svg?v=47") center/100% 100% no-repeat!important;mask:url("logo.svg?v=47") center/100% 100% no-repeat!important}
 
 /* ===== Enter MONAD button + pop-up + greeting ===== */
 .me-btn{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;min-width:44px;padding:0 13px;margin-left:8px;border-radius:999px;border:1px solid rgba(27,141,197,.28);background:rgba(255,255,255,.55);color:#1B8DC5;font:500 14px/1 inherit;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .3s,border-color .3s,transform .3s}
@@ -2035,7 +2036,7 @@ html.arriving body::before,html.leaving body::before{content:"";position:fixed;i
   background:linear-gradient(#1B8DC5,#1B8DC5) center calc(50% + 34px)/0 1px no-repeat,linear-gradient(rgba(27,141,197,.2),rgba(27,141,197,.2)) center calc(50% + 34px)/120px 1px no-repeat,var(--paper);
   animation:pgLine 1.1s cubic-bezier(.65,0,.35,1) forwards}
 html.arriving body::after,html.leaving body::after{content:"";position:fixed;left:50%;top:50%;z-index:99;width:min(220px,50vw);aspect-ratio:1765/349;transform:translate(-50%,-70%);
-  background:#1B8DC5;-webkit-mask:url("logo.svg?v=46") center/contain no-repeat;mask:url("logo.svg?v=46") center/contain no-repeat;pointer-events:none;animation:pgIn .45s ease both}
+  background:#1B8DC5;-webkit-mask:url("logo.svg?v=47") center/contain no-repeat;mask:url("logo.svg?v=47") center/contain no-repeat;pointer-events:none;animation:pgIn .45s ease both}
 html.leaving body::before{animation:pgVeil .35s ease both,pgLine 1.1s cubic-bezier(.65,0,.35,1) forwards}
 html.arrived body::before,html.arrived body::after{animation:pgOut .5s ease forwards!important}
 @keyframes pgLine{to{background-size:120px 1px,120px 1px,auto}}
@@ -2684,3 +2685,42 @@ body.home .scene-card .pr-acts{margin-top:16px}
 @media (max-width:760px){body.home .scene-card{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 84px)!important;translate:none}}
 .scene-media.m-work{background:#14232c url(poster-work.jpg) center/cover}
 .scene-media.s4 video{width:100%;height:100%;object-fit:cover;display:block}
+
+/* testimonials sea: soft layered swells, the boat rides between them */
+.tn .tn-sea2{height:clamp(130px,22vh,220px)!important;overflow:hidden}
+.tn .tn-waves{position:absolute;left:0;top:0;width:200%;height:100%}
+.tn .tn-waves .w1{animation:tnw 16s linear infinite}
+.tn .tn-waves .w2{animation:tnw 11s linear infinite reverse}
+.tn .tn-waves .w3{animation:tnw 8s linear infinite}
+@keyframes tnw{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tn .wv-back{z-index:1}.tn .wv-front{z-index:3}
+.tn .mg-glints{z-index:4;inset:52% 0 0 0!important}
+.tn .mg-boat{z-index:2;left:0;top:calc(41% - clamp(30px,3.4vw,44px))!important;bottom:auto!important;width:clamp(36px,3.4vw,48px)!important;color:#fff;
+  transform:translateX(var(--bx,8vw));transition:transform 1.6s cubic-bezier(.35,.1,.25,1)}
+.tn .mg-boat svg{animation:tnbob 3.4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes tnbob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(5px) rotate(3deg)}}
+.tn .mg-boat.sail svg{animation:tnbob 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.tn .tn-waves path,.tn .mg-boat svg{animation:none}}
+/* sticker peel */
+.tn .note.peeling{transition:none!important}
+.note-flap{position:absolute;inset:0;pointer-events:none;border-radius:3px;
+  background:linear-gradient(135deg,#f3efe4 0%,#fffdf7 45%,#e6e0d2 100%);filter:drop-shadow(-6px 8px 10px rgba(0,10,20,.35))}
+
+/* scene boxes: light frosted glass (not dark), still easy to read on bright photos */
+body.home .scene-card{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.10)),rgba(27,141,197,.14)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(150%) brightness(.86)!important;backdrop-filter:blur(22px) saturate(150%) brightness(.86)!important;
+  border:1px solid rgba(255,255,255,.45)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 24px 50px -24px rgba(0,20,35,.45)!important;
+  text-shadow:0 1px 10px rgba(0,25,40,.45),0 1px 2px rgba(0,25,40,.35)!important}
+/* the menu words keep a soft shadow when they are white, so a busy photo never swallows them */
+.nav-wrap.lg-dark .nav a,.nav-wrap.lg-dark .nav button{text-shadow:0 1px 8px rgba(0,25,40,.55)}
+/* menu bar over light or busy pictures: a whiter frosted bar with deep blue words, always readable */
+.nav-wrap:not(.lg-dark) .nav{background:rgba(255,255,255,.66)!important;-webkit-backdrop-filter:blur(18px) saturate(150%)!important;backdrop-filter:blur(18px) saturate(150%)!important;box-shadow:0 10px 30px -18px rgba(10,40,60,.35),inset 0 1px 0 rgba(255,255,255,.8)!important}
+.nav-wrap:not(.lg-dark) .nav .nav-links a{color:#0f5f8a!important;text-shadow:none!important}
+.nav-wrap:not(.lg-dark) .nav .logo .logo-img{background:#1B8DC5!important}
+/* scene boxes: white frosted glass with dark words, readable on bright and dark photos alike */
+body.home .scene-card{background:rgba(255,255,255,.66)!important;-webkit-backdrop-filter:blur(20px) saturate(140%)!important;backdrop-filter:blur(20px) saturate(140%)!important;
+  border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 24px 50px -26px rgba(0,20,35,.45)!important;color:#16313f!important;text-shadow:none!important}
+body.home .scene-card .pr-h{color:#16313f!important}
+body.home .scene-card .pr-lead,body.home .scene-card .sc-next{color:#3d5663!important}
+body.home .scene-card .pr-eb{color:#1B8DC5!important}
+.nav-wrap.lg-dark .nav{background:rgba(14,48,70,.34)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important}
