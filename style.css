@@ -2567,7 +2567,7 @@ body.home #room.room-c{margin-top:-2px!important;position:relative}
     background:linear-gradient(180deg,rgba(234,241,245,0),rgba(234,241,245,.6) 60%,rgb(234,241,245))}
 }
 /* phones: the account button shows her initials (MD) in a small round button instead of the whole name, so the menu bar has room */
-@media (max-width:760px){
+@media (max-width:1024px){
   .me-btn.is-in{width:42px!important;min-width:42px!important;padding:0!important;justify-content:center!important;gap:0!important}
   .me-btn.is-in .me-name,.me-btn.is-in svg{display:none!important}
   .me-btn.is-in::after{content:attr(data-ini);font-size:14px;font-weight:600;letter-spacing:.04em;line-height:1}
@@ -2575,3 +2575,59 @@ body.home #room.room-c{margin-top:-2px!important;position:relative}
 @media (max-width:760px){.me-toast{width:max-content!important;max-width:calc(100vw - 32px)!important}}
 @media (max-width:1024px){body.home #reset.pr-full.pr-holding .rs-media{position:sticky!important}body.home #reset.pr-full.pr-holding{background:#0f1a21}}
 .pr-spacer{display:block;height:0}@media (min-width:1025px){body.home #reset.pr-full .pr-spacer{display:none}}
+
+/* ===== v41 homepage: one still scene for Personal Reset, Monad Room, MONAD at Work, The Next Chapter ===== */
+body.home .scene{height:640vh!important;height:640svh!important}
+@media (max-width:640px){body.home .scene{height:560vh!important;height:560svh!important}}
+body.home .scene.ss-card{overflow:clip!important}
+.scene-media.s2,.scene-media.s3,.scene-media.s4{opacity:0}
+.scene-media.s2{height:auto!important;bottom:0!important}
+.scene-media.s4{height:130%;bottom:auto}
+.scene-media.s4 img{height:100%}
+.scene-media.m-reset{background:#14232c url(poster-mirror.jpg) center/cover}
+.scene-card .sc-next{margin-top:12px;font-size:14px;opacity:.9}
+.scene-card .sc-next b{font-weight:600}
+.sc-dots{position:absolute;right:clamp(14px,3vw,34px);top:50%;transform:translateY(-50%);display:grid;gap:10px;z-index:3}
+.sc-dots i{display:block;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);transition:transform .4s,background .4s}
+.sc-dots i.on{background:#fff;transform:scale(1.5)}
+
+/* ===== v41 testimonials as paper notes, over the sea ===== */
+.tn{position:relative;height:620vh;height:620svh;background:#0d2c42}
+.tn-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate}
+.tn-sea{position:absolute;inset:0;z-index:-1;background:#0d2c42 url(hero-still.jpg) center/cover}
+.tn-sea video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tn-sea::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,30,46,.62),rgba(8,30,46,.25) 50%,rgba(8,30,46,.66))}
+.tn-head{position:absolute;top:clamp(96px,15vh,150px);left:0;right:0;text-align:center;color:#fff;padding:0 20px}
+.tn-head .eyebrow{color:rgba(255,255,255,.8)}
+.tn-head h2{font-weight:300;font-size:clamp(28px,4vw,48px);line-height:1.1;margin-top:10px}
+.tn-table{position:absolute;left:50%;top:60%;width:min(84vw,420px);height:min(66vw,270px);transform:translate(-50%,-50%)}
+.note{position:absolute;inset:0;background:#fffdf7;color:#16313f;padding:clamp(20px,3.2vw,32px);border-radius:3px;box-shadow:0 26px 44px -22px rgba(0,10,20,.6);display:flex;flex-direction:column;justify-content:center;will-change:transform}
+.note::before{content:"";position:absolute;top:-10px;left:50%;width:76px;height:22px;margin-left:-38px;background:rgba(27,141,197,.3);transform:rotate(-3deg)}
+.note::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 27px,rgba(27,141,197,.08) 27px 28px);pointer-events:none}
+.note blockquote{margin:0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(16px,2vw,20px);line-height:1.5}
+.note .who{margin-top:14px;font-size:12px;color:#6b7a83}.note .who b{color:#16313f;margin-right:6px}
+.tn-count{position:absolute;right:clamp(18px,4vw,48px);bottom:clamp(18px,4.5vh,40px);font-size:11px;letter-spacing:.24em;color:rgba(255,255,255,.75)}
+body.home .scene{height:520vh!important;height:520svh!important}
+@media (max-width:640px){body.home .scene{height:520vh!important;height:520svh!important}}
+.tn{height:600vh;height:600svh}
+.tn-sea video{filter:blur(7px);transform:scale(1.06)}
+.tn-sea{filter:none}
+.tn .mg-sea{z-index:1}
+.tn .mg-boat{color:#fff;top:auto;bottom:calc(78% - 9px)}
+/* the "Book your reset now" pill shows while Personal Reset is on screen, on every device */
+body.home .pr-float{display:inline-flex!important}
+body.home #messages.tn{display:block!important;padding:0!important;margin:0!important;min-height:0!important}
+/* phones: the cards sit above the "Book your reset now" pill */
+@media (max-width:760px){body.home .scene-card{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 74px)!important}}
+/* Monad Room page: a bigger first picture, then room for Mona to write about it */
+.phero.mr-big{min-height:100vh;min-height:100svh}
+.mr-about-in{max-width:760px}
+.mr-about .h2{margin:10px 0 18px}
+.mr-text{font-size:clamp(16px,1.4vw,18px);line-height:1.7;color:var(--ink-2,#3d5463);margin:0 0 16px;max-width:62ch}
+.mr-about .btn{margin-top:14px}
+
+/* the menu buttons appear in their final shape at once, with no grow-in on page load */
+html.me-first-paint .nav-wrap .nav .me-btn,html.me-first-paint .nav-wrap .nav .me-btn *,html.me-first-paint .nav-wrap .nav .menu-btn{transition:none!important;animation:none!important}
+/* never show the phone's own play button over a background video */
+video::-webkit-media-controls,video::-webkit-media-controls-panel,video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none!important;opacity:0!important}
+html.no-autoplay video{visibility:hidden!important}

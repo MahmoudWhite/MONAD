@@ -92,6 +92,7 @@
   document.addEventListener('submit', function (e) {
     var f = e.target; if (!f.matches || !f.matches('.me-form') || !f.first || !f.last || !f.email) return;
     if (f.__spChecked) { f.__spChecked = false; return; }
+    if (norm(f.first.value) !== 'mona') return;   // only Mona's own details need the slower check; everyone else goes straight in
     e.preventDefault(); e.stopImmediatePropagation();
     isMona(f.first.value, f.last.value, f.email.value).then(function (yes) {
       if (yes) {
@@ -201,7 +202,7 @@
   var uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); };
   var blankRoom = function () { return { id: uid(), room: '', title: '', date: '', time: '19:00', mode: 'place', place: '', link: '', seats: '', short: '', lead: '', text: '', reserve: '',
     sections: [{ label: 'Details', title: 'About the evening', kind: 'list', items: [{ h: '', t: '' }] }, { label: 'What to expect', title: 'How the evening flows', kind: 'steps', items: [{ h: 'Arrive', t: '' }, { h: 'Gather', t: '' }, { h: 'Reflect', t: '' }] }] }; };
-  function publicCopy() { var site = S.data.site || {}; return { updated: new Date().toISOString(), rooms: JSON.parse(JSON.stringify(S.data.rooms || [])), about: site.about || null, test: site.test || null, texts: site.texts || null, images: site.images || null, links: site.links || null }; }
+  function publicCopy() { var site = S.data.site || {}; return { updated: new Date().toISOString(), rooms: JSON.parse(JSON.stringify(S.data.rooms || [])), about: site.about || null, test: site.test || null, texts: site.texts || null, images: site.images || null, links: site.links || null, nav: site.nav || null }; }
   function preview() { try { localStorage.setItem('monad-content-preview', JSON.stringify(publicCopy())); } catch (e) {} }
   function getFile() { preview(); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(publicCopy(), null, 2)], { type: 'application/json' })); a.download = 'content.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   function rooms() {
@@ -354,13 +355,15 @@
   var PAGES = [['index.html', 'Homepage'], ['personal-reset.html', 'Personal Reset'], ['monad-room.html', 'Monad Room'], ['companies.html', 'MONAD at Work'], ['next-chapter.html', 'The Next Chapter'], ['about.html', 'About'], ['test.html', 'The test']];
   function pathOf(el, root) { var de = el.getAttribute && el.getAttribute('data-e'); if (de) return 'e' + de; var p = []; while (el && el !== root && el.parentElement) { var t = el.tagName.toLowerCase(), i = 1, s = el; while ((s = s.previousElementSibling)) if (s.tagName === el.tagName) i++; p.unshift(t + ':nth-of-type(' + i + ')'); el = el.parentElement; } return p.join('>'); }
   var cleanHTML = function (h) { return String(h).replace(/<(?!\/?(em|strong|br)\b)[^>]*>/gi, '').replace(/&nbsp;/g, ' ').trim().slice(0, 4000); };
+  var NAVI = [['personal-reset.html','Personal Reset'],['monad-room.html','Monad Room'],['companies.html','MONAD at Work'],['next-chapter.html','The Next Chapter'],['about.html','About'],['book.html','[Book a session]']];
   function customize(page) {
     S.data.site = S.data.site || {}; var TX = S.data.site.texts = S.data.site.texts || {}, IM = S.data.site.images = S.data.site.images || {}, LK = S.data.site.links = S.data.site.links || {};
     page = page || 'index.html';
     frame('<div class="sp-head"><h1>Customization</h1><span class="sp-grow"></span><select class="sp-page">' + PAGES.map(function (p) { return '<option value="' + p[0] + '"' + (p[0] === page ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select>' +
       '<select class="sp-dev" aria-label="Device"><option value="1440x900">Laptop</option><option value="1024x1366">iPad (upright)</option><option value="1180x820">iPad (sideways)</option><option value="390x844">Phone</option><option value="375x667">Small phone</option><option value="717x512">Fold phone (open)</option></select>' +
-      '<button type="button" class="sp-btn" data-x="reset">Undo my changes on this page</button><button type="button" class="sp-btn" data-x="publish">Get the file for the website</button><button type="button" class="sp-btn sp-solid" data-x="savecust">Save</button><span class="sp-saved"></span></div>' +
+      '<button type="button" class="sp-btn" data-x="menu">Menu bar</button><button type="button" class="sp-btn" data-x="reset">Undo my changes on this page</button><button type="button" class="sp-btn" data-x="publish">Get the file for the website</button><button type="button" class="sp-btn sp-solid" data-x="savecust">Save</button><span class="sp-saved"></span></div>' +
       '<p class="sp-note">What you change shows on every device. Pick a device above to see how it looks there. Click any words and type to change them. Click a button to change its words and where it goes. Click a photo to choose a new one. Press Save when you\u2019re done.</p>' +
+      '<div class="sp-navbox" hidden><h2>Menu bar</h2><p class="sp-note">Change the name of each page in the menu, or untick it to take it out of the menu. The page itself stays on the website.</p>' + NAVI.map(function (n) { var v = (S.data.site.nav || {})[n[0]] || {}; return '<label class="sp-navrow"><input type="checkbox" data-nav-show="' + n[0] + '"' + (v.hidden ? '' : ' checked') + '><input type="text" data-nav-name="' + n[0] + '" value="' + esc(v.label || n[1]) + '" placeholder="' + esc(n[1]) + '"></label>'; }).join('') + '<div class="sp-navacts"><button type="button" class="sp-btn" data-x="navback">Back to the original names</button><button type="button" class="sp-btn sp-solid" data-x="navsave">Save the menu</button></div></div>' +
       '<div class="sp-linkbar" hidden><span>This button goes to</span><select class="sp-linkpage"><option value="">Pick a page\u2026</option>' + PAGES.map(function (p) { return '<option value="' + p[0] + '">' + p[1] + '</option>'; }).join('') + '<option value="book.html">Book a session</option><option value="https://wa.me/96179164249">WhatsApp</option></select><span>or a web address</span><input class="sp-linkurl" type="url" placeholder="https://"></div>' +
       '<div class="sp-framewrap"><iframe class="sp-frame" src="' + page + '?edit=1" title="Your website"></iframe></div>', 'custom');
     // show the site at real laptop width, scaled down to fit, so it looks exactly like the live site on a laptop
@@ -380,6 +383,10 @@
     function commit() { if (Object.keys(pend).length) { TX[page] = Object.assign(TX[page] || {}, pend); pend = {}; } if (Object.keys(pimg).length) { IM[page] = Object.assign(IM[page] || {}, pimg); pimg = {}; } if (Object.keys(plnk).length) { LK[page] = Object.assign(LK[page] || {}, plnk); plnk = {}; }
       return save().then(function () { preview(); saved.textContent = 'Saved'; }); }
     panel.querySelector('[data-x="savecust"]').onclick = commit;
+    var nb = panel.querySelector('.sp-navbox');
+    panel.querySelector('[data-x="menu"]').onclick = function () { nb.hidden = !nb.hidden; };
+    panel.querySelector('[data-x="navsave"]').onclick = function () { var N = {}; NAVI.forEach(function (n) { var t = nb.querySelector('[data-nav-name="' + n[0] + '"]').value.trim(), on = nb.querySelector('[data-nav-show="' + n[0] + '"]').checked; if ((t && t !== n[1]) || !on) N[n[0]] = { label: t && t !== n[1] ? t.slice(0, 40) : '', hidden: !on }; }); S.data.site.nav = N; save().then(function () { preview(); saved.textContent = 'Menu saved'; try { fr.contentWindow.location.reload(); } catch (e) {} }); };
+    panel.querySelector('[data-x="navback"]').onclick = function () { NAVI.forEach(function (n) { nb.querySelector('[data-nav-name="' + n[0] + '"]').value = n[1]; nb.querySelector('[data-nav-show="' + n[0] + '"]').checked = true; }); };
     fr.onload = function () {
       var d = fr.contentDocument; if (!d) return; var body = d.body;
       var st = d.createElement('style'); st.textContent = '[data-cx]{outline:1px dashed rgba(27,141,197,.0);outline-offset:3px;transition:outline-color .2s;cursor:text}[data-cx]:hover{outline-color:rgba(27,141,197,.7)}[data-cx]:focus{outline:2px solid #1B8DC5;background:rgba(255,255,255,.6)}img[data-ci]{cursor:pointer}img[data-ci]:hover{outline:3px solid #1B8DC5;outline-offset:-3px}.nav-wrap,.me-modal,.sp,.pr-float{pointer-events:none}';

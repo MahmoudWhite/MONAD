@@ -13,6 +13,9 @@ module.exports = function booking(ctx) {
   const ACC_DIR = path.join(DATA_DIR, 'accounts');
   const SET_FILE = path.join(DATA_DIR, 'booking-settings.json');
   const OUTBOX = path.join(DATA_DIR, 'outbox');
+  const WELCOME = path.join(DATA_DIR, 'welcome.pdf');
+  const gState = { v: '', until: 0 };
+  const welcomePdf = () => { try { return fs.readFileSync(WELCOME); } catch { return null; } };
   fs.mkdirSync(ACC_DIR, { recursive: true, mode: 0o700 });
 
   // ---------------- settings (Mona edits these in her private page) ----------------
@@ -41,7 +44,7 @@ module.exports = function booking(ctx) {
   const settings = () => { try { return Object.assign({}, DEFAULTS, JSON.parse(fs.readFileSync(SET_FILE, 'utf8'))); } catch { return Object.assign({}, DEFAULTS); } };
   const saveSettings = s => fs.writeFileSync(SET_FILE, JSON.stringify(s, null, 2), { mode: 0o600 });
 
-  const PROGRAMS = { reset: 'Personal Reset', work: 'MONAD at Work', chapter: 'The Next Chapter' };
+  const PROGRAMS = { any: 'A first conversation', reset: 'Personal Reset', work: 'MONAD at Work', chapter: 'The Next Chapter' };
   const METHODS = { whatsapp: 'WhatsApp call', meet: 'Google Meet', zoom: 'Zoom', inperson: 'In person (Awkar)' };
 
   // ---------------- storage ----------------
@@ -150,7 +153,7 @@ module.exports = function booking(ctx) {
     const s = settings(), now = Date.now(), from = now + s.leadHours * 3600e3, to = now + s.daysAhead * 864e5;
     const buf = s.bufferMinutes * 60000, len = minutes * 60000;
     const busy = (await googleBusy(s, now, to)).slice();
-    loadAll().forEach(b => { if (b.status === 'booked' && b.id !== ignoreId) busy.push([b.start, b.end]); });
+    loadAll().forEach(b => { if ((b.status === 'booked' || b.status === 'held') && b.id !== ignoreId) busy.push([b.start, b.end]); });
     const hours = minutes > s.callMinutes && s.sessionHours ? s.sessionHours : s.hours;
     const days = [];
     for (let i = 0; i <= s.daysAhead; i++) {
@@ -215,7 +218,8 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
   }
   async function mail(to, subject, html, attach) {
     const s = settings(); const msg = { from: s.fromEmail, to: [to], subject, html, reply_to: s.monaEmail };
-    if (attach) msg.attachments = [{ filename: 'invite.ics', content: Buffer.from(attach).toString('base64'), content_type: 'text/calendar; method=REQUEST' }];
+    if (Array.isArray(attach)) msg.attachments = attach;
+    else if (attach) msg.attachments = [{ filename: 'invite.ics', content: Buffer.from(attach).toString('base64'), content_type: 'text/calendar; method=REQUEST' }];
     if (!s.resendKey) {
       fs.mkdirSync(OUTBOX, { recursive: true, mode: 0o700 });
       fs.writeFileSync(path.join(OUTBOX, Date.now() + '-' + to.replace(/[^a-z0-9@.]/gi, '') + '.json'), JSON.stringify(msg, null, 2), { mode: 0o600 });
@@ -231,6 +235,7 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
     return [`<b>${escH(title(b))}</b>`, escH(nice(b.start, s.tz)) + ' (Beirut time)', escH(where(b, s))];
   }
   async function mailBoth(b, kind) {
+    gcalSync(b);
     const s = settings(), manage = s.siteUrl + '/book.html?manage=' + b.token, file = ics(b, b.status === 'cancelled' ? 'CANCEL' : 'REQUEST');
     const C = {
       booked: [`Your ${b.kind === 'call' ? 'discovery call' : 'session'} is confirmed`, ['Hi ' + escH(b.first) + ',', ...detailsLines(b, s), b.kind === 'call' ? 'Feel free to come with any questions or thoughts you\u2019d like to explore.' : 'Mona is looking forward to seeing you.']],
@@ -242,6 +247,30 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
     const who = escH(b.first + ' ' + b.last);
     const M = { booked: 'New ' + (b.kind === 'call' ? 'discovery call' : 'session') + ': ' + b.first + ' ' + b.last, moved: 'Moved: ' + b.first + ' ' + b.last, updated: 'Details updated: ' + b.first + ' ' + b.last, cancelled: 'Cancelled: ' + b.first + ' ' + b.last }[kind];
     await mail(s.monaEmail, M, letter(M, [who + ' · ' + escH(b.email) + (b.phone ? ' · ' + escH(b.phone) : ''), ...detailsLines(b, s), b.notes ? '<i>“' + escH(b.notes) + '”</i>' : '', b.test ? 'Test result: <b>' + escH(b.test) + '</b>' : ''].filter(Boolean)), file);
+  }
+
+  // ---------------- Google Calendar: every booking goes straight into Mona's calendar (after she connects it once) ----------------
+  const gTok = { t: '', until: 0 };
+  async function gAccess() {
+    const s = settings(); if (!s.googleRefresh || !s.googleClientId || !s.googleClientSecret) return null;
+    if (gTok.t && gTok.until > Date.now() + 60000) return gTok.t;
+    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: s.googleClientId, client_secret: s.googleClientSecret, refresh_token: s.googleRefresh, grant_type: 'refresh_token' }), signal: AbortSignal.timeout(10000) });
+    if (!r.ok) { console.error('Google token:', r.status); return null; }
+    const j = await r.json(); gTok.t = j.access_token; gTok.until = Date.now() + (j.expires_in || 3000) * 1000; return gTok.t;
+  }
+  async function gcalSync(b) {
+    try {
+      const t = await gAccess(); if (!t) return; const s = settings();
+      const base = 'https://www.googleapis.com/calendar/v3/calendars/primary/events', H = { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' };
+      if (b.status === 'cancelled') { if (b.gcal) await fetch(base + '/' + encodeURIComponent(b.gcal), { method: 'DELETE', headers: H, signal: AbortSignal.timeout(10000) }); return; }
+      const ev = { summary: title(b) + ' · ' + b.first + ' ' + b.last, location: where(b, s),
+        description: [where(b, s), 'Email: ' + b.email, b.phone ? 'Phone: ' + b.phone : '', 'Manage: ' + s.siteUrl + '/book.html?manage=' + b.token, b.notes ? '“' + b.notes + '”' : '', b.test ? 'Test result: ' + b.test : ''].filter(Boolean).join('\n'),
+        start: { dateTime: new Date(b.start).toISOString() }, end: { dateTime: new Date(b.end).toISOString() } };
+      const r = await fetch(b.gcal ? base + '/' + encodeURIComponent(b.gcal) : base, { method: b.gcal ? 'PATCH' : 'POST', headers: H, body: JSON.stringify(ev), signal: AbortSignal.timeout(10000) });
+      if (r.ok) { const j = await r.json(); if (j.id && j.id !== b.gcal) { b.gcal = j.id; const list = loadAll(), x = list.find(y => y.id === b.id); if (x) { x.gcal = j.id; saveAll(list); } } }
+      else console.error('Google event:', r.status, await r.text());
+    } catch (e) { console.error('Google event:', e.message); }
   }
 
   // ---------------- client file in Mona's private page ----------------
@@ -260,7 +289,7 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
         const admin = s.siteUrl + '/' + (process.env.ADMIN_PATH || 'mona-space') + '/';
         await mail(s.monaEmail, 'Confirm the session: ' + b.first + ' ' + b.last,
           letter('Confirm the session for ' + b.first, ['Your discovery call with ' + escH(b.first + ' ' + b.last) + ' (' + escH(PROGRAMS[b.program] || '') + ') has just ended.',
-            'Shape their session in your private page, then confirm it. They will get an email to choose their time.'], ['Open your private page', admin]));
+            'Open your private page to say whether you would like to accept them as a client.'], ['Open your private page', admin]));
       }
     }
     if (changed) saveAll(list);
@@ -325,7 +354,7 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
       if (!validEmail(email)) return json(res, 400, { error: 'Please check your email.' });
       const method = METHODS[b.method] && b.method !== 'inperson' ? b.method : 'whatsapp';
       if (method === 'whatsapp' && !phone) return json(res, 400, { error: 'Add your phone number so Mona can call you on WhatsApp.' });
-      const program = PROGRAMS[b.program] ? b.program : 'reset';
+      const program = PROGRAMS[b.program] ? b.program : 'any';
       const start = Date.parse(b.start); if (!start) return json(res, 400, { error: 'Please pick a time.' });
       // account: new, or existing with the right password, or already signed in
       let acc = loadAcc(email), cookie = null;
@@ -400,7 +429,12 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
     if (route === 'booking/waiting' && req.method === 'GET') {
       const list = loadAll();
       return json(res, 200, {
-        waiting: list.filter(x => x.kind === 'call' && x.awaiting && !x.offer).map(x => ({ id: x.id, name: x.first + ' ' + x.last, email: x.email, phone: x.phone, test: x.test || '', program: PROGRAMS[x.program], start: new Date(x.start).toISOString(), notes: x.notes })),
+        waiting: list.filter(x => x.kind === 'call' && !x.declined && !x.offer && ((x.awaiting && !x.accepted) || (x.accepted && x.registered !== true)))
+          .map(x => ({ id: x.id, first: x.first, name: x.first + ' ' + x.last, email: x.email, phone: x.phone, test: x.test || '', program: PROGRAMS[x.program], start: new Date(x.start).toISOString(), notes: x.notes,
+            accepted: x.accepted || null, registered: x.registered === false ? false : null })),
+        followups: list.filter(x => x.kind === 'session' && !x.isFollowup && x.status === 'booked' && !x.followup && !x.noFollowup && Date.now() >= x.start - 10 * 60000)
+          .map(x => ({ id: x.id, first: x.first, name: x.first + ' ' + x.last, email: x.email, start: new Date(x.start).toISOString(), due: new Date(x.start + 21 * 864e5).toISOString() })),
+        welcome: welcomePdf() ? { name: (settings().welcomeName || 'welcome.pdf') } : null,
         upcoming: list.filter(x => x.status === 'booked' && x.end > Date.now()).sort((a, c) => a.start - c.start).map(x => ({ id: x.id, kind: x.kind, name: x.first + ' ' + x.last, title: title(x), start: new Date(x.start).toISOString(), method: METHODS[x.method] }))
       });
     }
@@ -420,11 +454,100 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
       await mail(s.monaEmail, 'Session confirmed for ' + call.first + ' ' + call.last, letter('You confirmed ' + call.first + '\u2019s session', [escH(call.offer.title) + ' · ' + minutes + ' minutes · ' + escH(METHODS[call.offer.format]), 'They have been sent a link to choose their time. You will get another email when they book.']));
       return json(res, 200, { ok: true });
     }
-    if (route === 'booking/settings' && req.method === 'GET') { const x = Object.assign({}, s); x.resendKey = x.resendKey ? '••••' + x.resendKey.slice(-4) : ''; return json(res, 200, x); }
+    // free times for Mona to book a client into (her own private page)
+    if (route.startsWith('booking/slots') && req.method === 'GET') {
+      const q = new URL(req.url, 'http://x').searchParams, minutes = Math.max(15, Math.min(480, +q.get('minutes') || 90));
+      return json(res, 200, { tz: s.tz, minutes, days: await freeSlots(minutes) });
+    }
+    // accept a client after the discovery call: Mona picks their session time, writes the email, and the welcome PDF goes with it
+    m = /^booking\/accept\/([a-z0-9]{6,40})$/.exec(route);
+    if (m && req.method === 'POST') {
+      if (!(b = await read())) return json(res, 400, { error: 'bad request' });
+      const list = loadAll(), call = list.find(x => x.id === m[1] && x.kind === 'call'); if (!call) return json(res, 404, { error: 'Not found' });
+      const subject = clean(b.subject, 160) || 'Welcome to MONAD', text = String(b.message || '').slice(0, 6000).trim();
+      if (!text) return json(res, 400, { error: 'Please write a few words for the email.' });
+      const minutes = Math.max(15, Math.min(480, +b.minutes || 90)), start = Date.parse(b.start), method = METHODS[b.method] ? b.method : 'inperson';
+      if (!start) return json(res, 400, { error: 'Please choose a time for the session.' });
+      if (!(await stillFree(start, minutes))) return json(res, 409, { error: 'That time was just taken. Please choose another one.' });
+      const bk = { id: 's' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'), token: tok(), kind: 'session', program: call.program, method, status: 'booked',
+        start, end: start + minutes * 60000, first: call.first, last: call.last, email: call.email, phone: call.phone, notes: '', from: call.id,
+        offer: { title: clean(b.title, 120) || ((PROGRAMS[call.program] && call.program !== 'any' ? PROGRAMS[call.program] : 'Personal Reset') + ' session'), minutes, used: true }, created: new Date().toISOString() };
+      bk.status = 'held';   // the time is kept for them; the time and details go out once Mona says they have registered
+      const pdf = welcomePdf();
+      const html = letter(subject, text.split(/\n{2,}/).map(p => escH(p).replace(/\n/g, '<br>')));
+      const ok = await mail(call.email, subject, html, pdf ? [{ filename: s.welcomeName || 'MONAD.pdf', content: pdf.toString('base64'), content_type: 'application/pdf' }] : null);
+      if (!ok) return json(res, 502, { error: 'The email could not be sent. Check the email settings and try again.' });
+      list.push(bk); call.awaiting = false; call.accepted = new Date().toISOString(); call.registered = null; call.session = bk.id; saveAll(list);
+      const c = loadClient(idFor(call.email)); if (c) { c.accepted = call.accepted; saveClient(c); }
+      return json(res, 200, { ok: true });
+    }
+    // the follow-up session, 21 days after the session
+    m = /^booking\/followup\/([a-z0-9]{6,40})$/.exec(route);
+    if (m && req.method === 'POST') {
+      if (!(b = await read())) return json(res, 400, { error: 'bad request' });
+      const list = loadAll(), ses = list.find(x => x.id === m[1] && x.kind === 'session'); if (!ses) return json(res, 404, { error: 'Not found' });
+      if (b.skip) { ses.noFollowup = true; saveAll(list); return json(res, 200, { ok: true }); }
+      const minutes = Math.max(15, Math.min(480, +b.minutes || 60)), start = Date.parse(b.start), method = METHODS[b.method] ? b.method : ses.method;
+      if (!start) return json(res, 400, { error: 'Please choose a time for the follow-up.' });
+      if (!(await stillFree(start, minutes))) return json(res, 409, { error: 'That time was just taken. Please choose another one.' });
+      const fu = { id: 'f' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'), token: tok(), kind: 'session', isFollowup: true, program: ses.program, method, status: 'booked',
+        start, end: start + minutes * 60000, first: ses.first, last: ses.last, email: ses.email, phone: ses.phone, notes: '', from: ses.id,
+        offer: { title: clean(b.title, 120) || 'Follow-up session', minutes, used: true }, created: new Date().toISOString() };
+      list.push(fu); ses.followup = fu.id; saveAll(list); toFile(fu); await mailBoth(fu, 'booked');
+      return json(res, 200, { ok: true });
+    }
+    m = /^booking\/notnow\/([a-z0-9]{6,40})$/.exec(route);
+    if (m && req.method === 'POST') {
+      const list = loadAll(), call = list.find(x => x.id === m[1] && x.kind === 'call'); if (!call) return json(res, 404, { error: 'Not found' });
+      call.awaiting = false; call.declined = true; saveAll(list); toFile(call); return json(res, 200, { ok: true });
+    }
+    // after the email: did they finish registering for the session? "No" keeps asking; "Yes" opens their whole file
+    m = /^booking\/registered\/([a-z0-9]{6,40})$/.exec(route);
+    if (m && req.method === 'POST') {
+      if (!(b = await read())) return json(res, 400, { error: 'bad request' });
+      const list = loadAll(), call = list.find(x => x.id === m[1] && x.kind === 'call'); if (!call || !call.accepted) return json(res, 404, { error: 'Not found' });
+      call.registered = b.yes === true ? true : false; saveAll(list);
+      const ses = call.session && list.find(x => x.id === call.session);
+      if (call.registered && ses && ses.status === 'held') { ses.status = 'booked'; saveAll(list); toFile(ses); await mailBoth(ses, 'booked'); }
+      const c = addBooking({ first: call.first, last: call.last, email: call.email, phone: call.phone, ref: call.id, type: title(call), datetime: new Date(call.start).toISOString(), status: call.registered ? 'registered' : 'accepted' });
+      if (c) { c.registered = call.registered; if (call.registered) c.client = true; saveClient(c); }
+      return json(res, 200, { ok: true, id: c && c.id });
+    }
+    // the welcome PDF that goes with every "accept" email
+    if (route === 'booking/welcome' && req.method === 'PUT') {
+      let raw; try { raw = JSON.parse(await body(req, 14 * 1024 * 1024)); } catch { return json(res, 400, { error: 'The file is too big (12 MB at most).' }); }
+      const buf = Buffer.from(String(raw.data || ''), 'base64');
+      if (buf.slice(0, 5).toString() !== '%PDF-') return json(res, 400, { error: 'Please choose a PDF file.' });
+      fs.writeFileSync(WELCOME, buf, { mode: 0o600 });
+      const n = Object.assign({}, s); n.welcomeName = clean(raw.name, 120).replace(/[^\w .()-]/g, '') || 'MONAD.pdf'; saveSettings(n);
+      return json(res, 200, { ok: true, name: n.welcomeName });
+    }
+    if (route === 'booking/welcome' && req.method === 'DELETE') { try { fs.unlinkSync(WELCOME); } catch {} return json(res, 200, { ok: true }); }
+    // connect Google Calendar once, so bookings are written into it
+    if (route === 'booking/google/start' && req.method === 'GET') {
+      if (!s.googleClientId || !s.googleClientSecret) return json(res, 400, { error: 'Add the Google client ID and secret in Settings first.' });
+      const state = crypto.randomBytes(16).toString('hex'); gState.v = state; gState.until = Date.now() + 600000;
+      const redirect = s.siteUrl + '/' + (process.env.ADMIN_PATH || 'mona-space') + '/api/booking/google/back';
+      return json(res, 200, { url: 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: s.googleClientId, redirect_uri: redirect, response_type: 'code',
+        scope: 'https://www.googleapis.com/auth/calendar.events', access_type: 'offline', prompt: 'consent', state }) });
+    }
+    if (route === 'booking/google/back' && req.method === 'GET') {
+      const q = new URL(req.url, 'http://x').searchParams, home = s.siteUrl + '/' + (process.env.ADMIN_PATH || 'mona-space') + '/';
+      if (!gState.v || !safeEq(q.get('state') || '', gState.v) || gState.until < Date.now() || !q.get('code')) { res.writeHead(302, { Location: home + '?google=no' }); return res.end(); }
+      gState.v = '';
+      const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ code: q.get('code'), client_id: s.googleClientId, client_secret: s.googleClientSecret, redirect_uri: s.siteUrl + '/' + (process.env.ADMIN_PATH || 'mona-space') + '/api/booking/google/back', grant_type: 'authorization_code' }), signal: AbortSignal.timeout(10000) }).catch(() => null);
+      const j = r && r.ok ? await r.json() : null;
+      if (j && j.refresh_token) { const n = Object.assign({}, settings()); n.googleRefresh = j.refresh_token; saveSettings(n); gTok.t = ''; }
+      res.writeHead(302, { Location: home + (j && j.refresh_token ? '?google=yes' : '?google=no') }); return res.end();
+    }
+    if (route === 'booking/google/off' && req.method === 'POST') { const n = Object.assign({}, s); n.googleRefresh = ''; saveSettings(n); gTok.t = ''; return json(res, 200, { ok: true }); }
+    if (route === 'booking/settings' && req.method === 'GET') { const x = Object.assign({}, s); x.resendKey = x.resendKey ? '••••' + x.resendKey.slice(-4) : ''; x.googleClientSecret = x.googleClientSecret ? '••••' + x.googleClientSecret.slice(-4) : ''; x.googleConnected = !!x.googleRefresh; delete x.googleRefresh; return json(res, 200, x); }
     if (route === 'booking/settings' && req.method === 'PUT') {
       if (!(b = await read())) return json(res, 400, { error: 'bad request' });
       const n = Object.assign({}, s);
-      ['monaEmail', 'fromEmail', 'siteUrl', 'googleIcsUrl', 'whatsapp', 'meetLink', 'zoomLink', 'awkarAddress'].forEach(k => { if (k in b) n[k] = clean(b[k], 500); });
+      ['monaEmail', 'fromEmail', 'siteUrl', 'googleIcsUrl', 'whatsapp', 'meetLink', 'zoomLink', 'awkarAddress', 'googleClientId'].forEach(k => { if (k in b) n[k] = clean(b[k], 500); });
+      if (b.googleClientSecret && !/^•/.test(b.googleClientSecret)) n.googleClientSecret = clean(b.googleClientSecret, 200);
       ['callMinutes', 'bufferMinutes', 'leadHours', 'daysAhead', 'confirmAfterMinutes'].forEach(k => { if (k in b && +b[k] >= 0) n[k] = Math.min(10000, +b[k]); });
       if (b.resendKey && !/^•/.test(b.resendKey)) n.resendKey = clean(b.resendKey, 200);
       if (b.hours && typeof b.hours === 'object') { const h = {}; for (let d = 0; d < 7; d++) h[d] = (b.hours[d] || []).filter(r => Array.isArray(r) && /^\d\d:\d\d$/.test(r[0]) && /^\d\d:\d\d$/.test(r[1]) && r[0] < r[1]).slice(0, 6); n.hours = h; }

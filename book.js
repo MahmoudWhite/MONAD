@@ -5,7 +5,7 @@
   'use strict';
   var API = '/api/book/';
   var VIDEO = 'https://videos.pexels.com/video-files/35040292/14844048_1280_720_30fps.mp4';
-  var PROGRAMS = { reset: 'Personal Reset', work: 'MONAD at Work', chapter: 'The Next Chapter' };
+  var PROGRAMS = { any: 'A first conversation', reset: 'Personal Reset', work: 'MONAD at Work', chapter: 'The Next Chapter' };
   var METHODS = {
     whatsapp: ['WhatsApp', '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19l-4 1z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2 1-.6 1.6c-3.6.4-7.9-3.9-7.5-7.5l1.6-.6 1 2z"/>'],
     meet: ['Google Meet', '<rect x="3" y="6" width="12" height="12" rx="3"/><path d="M15 10l6-3v10l-6-3"/>'],
@@ -111,7 +111,7 @@
     '<div class="bk-stage"><div class="bk-pane"></div></div></div>';
   document.body.appendChild(modal);
   var card = modal.querySelector('.bk-card'), stage = modal.querySelector('.bk-stage');
-  var state = { program: 'reset', me: null, day: null, slot: null, days: [], mode: 'call', offer: null, manage: null, minutes: 20 };
+  var state = { program: 'any', me: null, day: null, slot: null, days: [], mode: 'call', offer: null, manage: null, minutes: 20 };
 
   function open() {
     var v = modal.querySelector('.me-bgv');
@@ -167,9 +167,9 @@
       '<div class="bk-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-tab="new">I\u2019m new</button><button type="button" role="tab" aria-selected="false" data-tab="in">I have an account</button></div>' +
       '<form class="me-form bk-enter" novalidate>' +
       '<div class="me-row bk-new"><label><span>First name</span><input name="first" autocomplete="given-name" value="' + esc(me.first) + '"></label><label><span>Last name</span><input name="last" autocomplete="family-name" value="' + esc(me.last) + '"></label></div>' +
-      '<label><span>Email</span><input name="email" type="email" inputmode="email" autocomplete="email" value="' + esc(me.email) + '" autofocus></label>' +
+      '<label><span>Email<b class="req" aria-hidden="true"> *</b></span><input name="email" type="email" inputmode="email" autocomplete="email" required value="' + esc(me.email) + '" autofocus></label>' +
       '<label class="bk-new"><span>Phone (WhatsApp)</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+961" value="' + esc(me.phone) + '"></label>' +
-      '<label><span>Password</span><input name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>' +
+      '<label><span>Password<b class="req" aria-hidden="true"> *</b></span><input name="password" required type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>' +
       '<p class="me-err" role="alert"></p>' +
       '<button class="btn btn-solid me-save bk-go" type="submit"><span>Enter MONAD</span></button></form>', function (p) {
       var f = p.querySelector('form'), mode = 'new';
@@ -210,7 +210,7 @@
       : isMove ? '<p class="bk-eyebrow">Reschedule</p><h2 class="me-title" id="bkTitle">Pick a new time</h2><p class="me-sub">Your current time: ' + esc(fmtFull(state.manage.start)) + '</p>'
       : '<p class="bk-eyebrow">' + (first || me.first ? 'Hi, ' + esc(first || me.first) + ' · ' : '') + 'free · 20 minutes</p><h2 class="me-title" id="bkTitle">Book your discovery call</h2>' +
         '<p class="me-sub">A light, relaxed first conversation with Mona. No pressure.</p>' +
-        '<div class="bk-chips" role="radiogroup" aria-label="What is it about?">' + Object.keys(PROGRAMS).map(function (k) { return '<button type="button" role="radio" class="bk-chip" data-p="' + k + '" aria-checked="' + (k === state.program) + '">' + PROGRAMS[k] + '</button>'; }).join('') + '</div>';
+        '';
     show(head + '<div class="bk-cal"><div class="bk-cal-head"><span class="bk-month">&nbsp;</span><span class="bk-tz">Times in your time zone' + (tzLocal ? ' (' + esc(tzLocal.replace(/_/g, ' ')) + ')' : '') + '</span></div>' +
       '<div class="bk-days" role="listbox" aria-label="Day"></div><div class="bk-times" aria-live="polite"><div class="bk-loading"><i></i><i></i><i></i></div></div></div>', function (p) {
       p.querySelectorAll('.bk-chip').forEach(function (c) { c.addEventListener('click', function () { state.program = c.getAttribute('data-p'); p.querySelectorAll('.bk-chip').forEach(function (x) { x.setAttribute('aria-checked', String(x === c)); }); }); });
@@ -318,7 +318,7 @@
         if (d.method === 'whatsapp' && !d.phone) { err.textContent = 'Add your WhatsApp number so Mona can call you.'; return; }
         btn.classList.add('busy');
         try { var tr0 = JSON.parse(localStorage.getItem('monad-test-result') || 'null'); if (tr0 && tr0.title) d.test = tr0.title; } catch (x) {}
-        var wa = null; if (LOCAL === true) { var pre = { first: d.first, last: d.last, email: d.email, phone: d.phone, program: d.program, start: d.start, method: d.method, notes: d.notes }; wa = window.open(waText(pre), '_blank'); }
+        var wa = null; if (LOCAL === true) { var pre = { first: d.first, last: d.last, email: d.email, phone: d.phone, program: d.program, start: d.start, method: d.method, notes: d.notes }; wa = null; }
         call('POST', 'call', d).then(function (r) {
           btn.classList.remove('busy');
           if (r._s === 401 && r.needPassword) { state.after = function () { how(); }; enter('Please enter MONAD again to confirm.'); return; }
@@ -345,7 +345,7 @@
         row(METHODS[b.method] ? METHODS[b.method][1] : '', 'How', esc(b.where || b.methodName)) +
       '</div>' +
       (cx ? '' : '<div class="bk-addcal"><span>Add to your calendar</span><a href="' + esc(b.links.apple) + '">Apple</a><a href="' + esc(b.links.google) + '" target="_blank" rel="noopener">Google</a><a href="' + esc(b.links.outlook) + '" target="_blank" rel="noopener">Outlook</a></div>' +
-        (LOCAL === true ? '<p class="bk-note">Your booking was sent to Mona on WhatsApp. She\u2019ll confirm the call with you there.<br>Feel free to come with any questions or thoughts you\u2019d like to explore.</p><p class="bk-note"><a class="bk-wa" href="' + esc(b._wa || waText(b)) + '" target="_blank" rel="noopener">WhatsApp didn\u2019t open? Send it to Mona</a></p>'
+        (LOCAL === true ? (b.method === 'whatsapp' ? '<a class="btn btn-solid bk-send" href="' + esc(b._wa || waText(b)) + '" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg> Send it to Mona via WhatsApp</a>' : '') + '<p class="bk-note">Feel free to come with any questions or thoughts you\u2019d like to explore.</p>'
           : '<p class="bk-note">You\u2019ll receive the ' + (b.kind === 'call' ? 'call' : 'session') + ' details by email shortly.' + (b.kind === 'call' ? '<br>Feel free to come with any questions or thoughts you\u2019d like to explore.' : '') + '</p>') +
         '<div class="bk-manage"><button type="button" class="bk-pill" data-a="edit">Edit info</button><button type="button" class="bk-pill" data-a="move">Reschedule</button><button type="button" class="bk-pill bk-cx" data-a="cancel">Cancel</button></div>') +
       (LOCAL === true && b._wa && cx ? '<p class="bk-note"><a class="bk-wa" href="' + esc(b._wa) + '" target="_blank" rel="noopener">Let Mona know on WhatsApp</a></p>' : '') +

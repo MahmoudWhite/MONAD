@@ -114,6 +114,14 @@
   }
 
   // Mona's own words and photos from Customization
+  // Mona's menu names, and pages she took out of the menu (menu bar, phone menu and the book button)
+  function nav(N) { if (!N) return;
+    Object.keys(N).forEach(function (href) { var v = N[href] || {};
+      document.querySelectorAll('.nav-links a[href="' + href + '"], #menuSheet a[href="' + href + '"], .nav .nav-cta[href="' + href + '"]').forEach(function (a) {
+        if (v.hidden) { a.style.display = 'none'; return; }
+        if (v.label) { var t = null; for (var i = 0; i < a.childNodes.length; i++) if (a.childNodes[i].nodeType === 3 && a.childNodes[i].textContent.trim()) { t = a.childNodes[i]; break; } if (t) t.textContent = v.label; else a.textContent = v.label; }
+      }); });
+    try { dispatchEvent(new Event('resize')); } catch (e) {} }
   function texts(T, I) {
     var page = (location.pathname.split('/').pop() || 'index.html'); if (!/\.html$/.test(page)) page = 'index.html';
     var clean = function (h) { return String(h).replace(/<(?!\/?(em|strong|br)\b)[^>]*>/gi, ''); };
@@ -124,5 +132,5 @@
   }
 
   load().then(function (d) { if (!d) return; var list = Array.isArray(d.rooms) ? d.rooms : [];
-    if (list.length) { cards(list); evening(list); } about(d.about); test(d.test); window.__monadLinks = d.links || null; texts(d.texts, d.images); });
+    if (list.length) { cards(list); evening(list); } about(d.about); test(d.test); window.__monadLinks = d.links || null; texts(d.texts, d.images); nav(d.nav); });
 })();
