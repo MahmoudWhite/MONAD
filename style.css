@@ -2723,4 +2723,34 @@ body.home .scene-card{background:rgba(255,255,255,.66)!important;-webkit-backdro
 body.home .scene-card .pr-h{color:#16313f!important}
 body.home .scene-card .pr-lead,body.home .scene-card .sc-next{color:#3d5663!important}
 body.home .scene-card .pr-eb{color:#1B8DC5!important}
-.nav-wrap.lg-dark .nav{background:rgba(14,48,70,.34)!important;-webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important}
+
+/* testimonials: nothing overlaps; the note and its hint sit clear above the water */
+.tn .tn-table{top:47%!important}
+.tn .tn-tap{position:absolute;left:0;right:0;top:calc(47% + min(33vw,135px) + 22px)!important;bottom:auto!important;text-align:center;z-index:5}
+.tn .tn-sea2{height:clamp(96px,16vh,160px)!important}
+@media (max-width:760px){.tn .tn-table{top:45%!important}.tn .tn-sea2{height:96px!important}}
+/* the boat floats IN the water: its hull dips behind the front wave */
+.tn .mg-boat{top:calc(60% - clamp(30px,3.4vw,44px))!important}
+.tn .note.peeling{transition:none!important;z-index:40!important}
+.tn .note.peeling::after{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;background:linear-gradient(315deg,rgba(255,255,255,.95) 0%,rgba(230,224,210,.7) 12%,rgba(0,0,0,.08) 22%,transparent 34%);animation:tnsheen 1.05s ease forwards}
+@keyframes tnsheen{from{opacity:0}30%{opacity:1}to{opacity:1}}
+
+/* ===== One look for the menu bar and the homepage boxes: liquid glass that catches the light at its edges ===== */
+.nav-wrap .nav,.nav-wrap:not(.lg-dark) .nav,.nav-wrap.lg-dark .nav,body.home .scene-card{
+  background:radial-gradient(120% 140% at 18% -30%,rgba(255,255,255,.34),rgba(255,255,255,0) 55%),linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07))!important;
+  -webkit-backdrop-filter:blur(18px) saturate(170%) brightness(.9)!important;backdrop-filter:blur(18px) saturate(170%) brightness(.9)!important;
+  border:1px solid rgba(255,255,255,.38)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.28),inset -1px 0 0 rgba(255,255,255,.28),
+    inset 0 0 22px rgba(255,255,255,.14),0 22px 44px -26px rgba(0,15,30,.5)!important}
+/* boxes: white words like the menu over photos, kept readable by the glass */
+body.home .scene-card{color:#fff!important;text-shadow:0 1px 10px rgba(0,25,40,.45),0 1px 2px rgba(0,25,40,.3)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(160%) brightness(.8)!important;backdrop-filter:blur(20px) saturate(160%) brightness(.8)!important}
+body.home .scene-card .pr-h{color:#fff!important}
+body.home .scene-card .pr-lead,body.home .scene-card .sc-next{color:rgba(255,255,255,.92)!important}
+body.home .scene-card .pr-eb{color:rgba(255,255,255,.85)!important}
+/* menu words: white over pictures and dark parts, deep blue over light page backgrounds */
+.nav-wrap.lg-dark .nav .nav-links a{color:#fff!important;text-shadow:0 1px 8px rgba(0,25,40,.5)!important}
+.nav-wrap:not(.lg-dark) .nav .nav-links a{color:#0f5f8a!important;text-shadow:none!important}
+/* the lens bend at the edges (Chrome, Edge); other browsers keep the plain frosted glass */
+html.lg-refract .nav-wrap .nav{-webkit-backdrop-filter:url(#lg-refract) blur(14px) saturate(170%) brightness(.9)!important;backdrop-filter:url(#lg-refract) blur(14px) saturate(170%) brightness(.9)!important}
+html.lg-refract body.home .scene-card{backdrop-filter:url(#lg-refract) blur(16px) saturate(160%) brightness(.8)!important}

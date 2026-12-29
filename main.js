@@ -1,4 +1,4 @@
-/* MONAD build v47 · 28 Dec 2026 */
+/* MONAD build v48 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -852,7 +852,7 @@ document.addEventListener('click', function (e) {
   function shade(el) { // light value (0 dark … 255 light) of what this element shows, or null when it is see-through
     var cs = getComputedStyle(el);
     if (+cs.opacity < 0.15 || cs.visibility === 'hidden') return null;
-    if (el.tagName === 'VIDEO' || el.tagName === 'IMG') { var px = pix(el); return px === null ? 160 : px; }   // read the real picture behind the bar
+    if (el.tagName === 'VIDEO' || el.tagName === 'IMG') { return 60; }   // read the real picture behind the bar
     if (el.tagName === 'CANVAS') return 70;
     var bi = cs.backgroundImage;
     if (bi && bi !== 'none') { if (/url\(/.test(bi)) return 70; var cols = bi.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi); if (cols) { var s = 0, k = 0; cols.forEach(function (x) { var c = rgba(x); if (c && c.a > 0.3) { s += L(c); k++; } }); if (k) return s / k; } }
@@ -920,7 +920,7 @@ document.addEventListener('click', function (e) {
     var k = Math.min(n - 1, Math.floor(body)), x = body - k, q = x * x * (3 - 2 * x); // one scroll moves a whole part: the pictures blur across during the move
     if (k === n - 1) q = 0;
     ms.forEach(function (m, i) { var o = i === k ? 1 - q : i === k + 1 ? q : 0, bl = i === k ? q * 14 : i === k + 1 ? (1 - q) * 14 : 14;
-      m.style.opacity = o.toFixed(3); m.style.filter = o > 0 && o < 1 ? 'blur(' + bl.toFixed(1) + 'px)' : 'none'; });
+      m.style.opacity = o.toFixed(3); m.style.filter = 'none'; });
     var cur = q < 0.5 ? k : k + 1;
     cs.forEach(function (c, i) { c.classList.toggle('on', i === cur); });
     dots.forEach(function (d, i) { d.classList.toggle('on', i === cur); });
@@ -954,18 +954,17 @@ document.addEventListener('click', function (e) {
       if (ia !== ib) { var t = (c - a[0] - a[1]) / ((b[0] + b[1]) - (a[0] + a[1])); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } }
     return out; }
   var poly = function (pts) { return pts.length ? 'polygon(' + pts.map(function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')' : 'polygon(0 0,0 0,0 0)'; };
-  function next() { if (lock) return; lock = true; sail(); var top = ns[k], j = k;
-    if (still) { k = (k + 1) % N; lay(); lock = false; return; }
-    var W = top.offsetWidth, H = top.offsetHeight, flap = document.createElement('i'); flap.className = 'note-flap';
-    flap.style.transform = top.style.transform; flap.style.zIndex = 40; table.appendChild(flap); top.classList.add('peeling');
-    var t0 = performance.now(), dur = 900;
-    (function f(now) { var x = Math.min(1, (now - t0) / dur), e = x * x * (3 - 2 * x), c = (W + H) * (1 - e * 1.02);
-      top.style.clipPath = poly(cut(W, H, c, true));
-      var back = cut(W, H, c, false).map(function (p) { return [c - p[1], c - p[0]]; });   // the lifted part, folded over the line
-      flap.style.clipPath = poly(back);
-      if (x < 1) requestAnimationFrame(f);
-      else { flap.style.transition = 'transform .45s ease-in, opacity .45s ease-in'; flap.style.transform += ' translate(-40%,-30%) rotate(-18deg)'; flap.style.opacity = '0';
-        setTimeout(function () { flap.remove(); top.classList.remove('peeling'); k = (k + 1) % N; lay(); lock = false; }, 460); } })(t0); }
+  function next() { if (lock) return; lock = true; sail(); var top = ns[k];
+    if (still || !top.animate) { k = (k + 1) % N; lay(); lock = false; return; }
+    var base = top.style.transform; top.classList.add('peeling'); top.style.transformOrigin = '0% 0%';
+    // a sticker: the far corner lifts and curls first, then the whole note comes away and drifts off
+    var an = top.animate([
+      { transform: base, boxShadow: '0 26px 44px -22px rgba(0,10,20,.6)', offset: 0 },
+      { transform: base + ' rotate3d(1,-1,0,-14deg)', boxShadow: '0 34px 50px -20px rgba(0,10,20,.55)', offset: 0.28 },
+      { transform: base + ' translate(10%,2%) rotate(5deg) rotate3d(1,-1,0,-32deg)', boxShadow: '0 44px 60px -18px rgba(0,10,20,.45)', offset: 0.55, opacity: 1 },
+      { transform: base + ' translate(75%,14%) rotate(16deg) rotate3d(1,-1,0,-55deg)', boxShadow: '0 60px 70px -20px rgba(0,10,20,.25)', opacity: 0, offset: 1 }
+    ], { duration: 1050, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
+    an.onfinish = function () { an.cancel(); top.classList.remove('peeling'); top.style.transformOrigin = ''; k = (k + 1) % N; lay(); lock = false; }; }
   table.setAttribute('role', 'button'); table.tabIndex = 0; table.setAttribute('aria-label', 'Show the next message');
   table.addEventListener('click', next); table.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
   lay();
@@ -1037,55 +1036,52 @@ document.addEventListener('click', function (e) {
 })();
 
 
-/* Homepage: one scroll = one whole part. A wheel turn, a swipe or an arrow key moves from the welcome to Personal Reset,
-   then to The Next Chapter, Monad Room, MONAD at Work, then note by note through the messages, and on to "Hi, I'm Mona". After that, the page scrolls freely. */
+/* Homepage: one scroll = the next part, straight away. The first nudge of a wheel or swipe moves at once; the rest of that same
+   gesture (a trackpad keeps gliding) is ignored, so one swipe never skips ahead; a new swipe moves again. After the last part the page scrolls freely. */
 (function () {
-  if (!document.body.classList.contains('home')) return;
+  if (!document.body.classList.contains('home')) { window.__monadGo = function (y) { scrollTo({ top: y, behavior: 'smooth' }); }; return; }
   var sc = document.querySelector('.scene'), tn = document.querySelector('.tn'); if (!sc || !tn) return;
+  document.documentElement.style.scrollBehavior = 'auto';
   var stops = [];
   function top(el) { return el.getBoundingClientRect().top + scrollY; }
   function build() { stops = [0];
     var n = sc.querySelectorAll('.scene-media').length, s0 = top(sc), span = sc.offsetHeight - innerHeight;
     for (var i = 0; i < n; i++) stops.push(Math.round(s0 + span * 0.88 * i / (n - 1)));
-    stops.push(Math.round(top(tn)));
-    var nx = tn.nextElementSibling; if (nx) stops.push(Math.round(top(nx)));
-    stops.sort(function (a, b) { return a - b; }); stops = stops.filter(function (v, i) { return !i || v - stops[i - 1] > 120; });
-  }
+    stops.push(Math.round(top(tn))); for (var nx = tn.nextElementSibling; nx; nx = nx.nextElementSibling) if (nx.offsetHeight > 80 && !nx.hidden) stops.push(Math.round(top(nx)));
+    stops.push(Math.max(0, document.documentElement.scrollHeight - innerHeight)); stops = stops.map(function (v) { return Math.min(v, document.documentElement.scrollHeight - innerHeight); });
+    stops.sort(function (a, b) { return a - b; }); stops = stops.filter(function (v, i) { return !i || v - stops[i - 1] > 120; }); }
   build(); addEventListener('resize', build); addEventListener('load', build);
-  var busy = false, lastWheel = 0, lastAbs = 0, stepEnd = 0, queued = 0, pushed = 0;
-  function go(y) { busy = true; var from = scrollY, d = y - from, t0 = performance.now(), dur = Math.min(480, Math.max(340, Math.abs(d) * 0.28));
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) dur = 1;
-    (function f(now) { var x = Math.min(1, (now - t0) / dur), e = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-      scrollTo(0, from + d * e); if (x < 1) requestAnimationFrame(f); else setTimeout(function () { busy = false; stepEnd = Date.now(); if (queued) { var q = queued; queued = 0; step(q); } }, 40); })(t0); }
-  window.__monadGo = function (y) { if (!busy) go(y); };
-  function inZone() { return scrollY <= stops[stops.length - 1] + 2; }
+  var busy = false, until = 0, lastT = 0, lastA = 0, raf = 0;
+  function go(y) { cancelAnimationFrame(raf); busy = true; var from = scrollY, d = y - from, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 560;
+    (function f(now) { var x = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - x, 3);   // quick start, soft landing
+      scrollTo(0, Math.round(from + d * e)); if (x < 1) raf = requestAnimationFrame(f); else { busy = false; until = Date.now() + 60; } })(t0); }
+  window.__monadGo = function (y) { go(y); };
+  var last = function () { return stops[stops.length - 1]; };
   function target(dir) { var y = scrollY, i;
     if (dir > 0) { for (i = 0; i < stops.length; i++) if (stops[i] > y + 4) return stops[i]; }
     else { for (i = stops.length - 1; i >= 0; i--) if (stops[i] < y - 4) return stops[i]; }
     return null; }
-  function step(dir) { var t = target(dir); if (t !== null) go(t); }
-  function locked() { return document.documentElement.classList.contains('me-open') || document.querySelector('.sheet:not([hidden])') || document.querySelector('.bk-modal:not([hidden]), .me-modal:not([hidden])'); }
+  function inZone(dir) { return dir > 0 ? scrollY < last() - 4 : scrollY <= last() + 40; }
+  function locked() { return document.documentElement.classList.contains('me-open') || document.querySelector('.bk-modal:not([hidden]), .me-modal:not([hidden]), .sheet:not([hidden])'); }
   addEventListener('wheel', function (e) {
     if (locked() || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-    if (!inZone() && !(e.deltaY < 0 && scrollY <= stops[stops.length - 1] + 40)) return;
-    if (!busy && target(e.deltaY > 0 ? 1 : -1) === null) return;   // past the last part: the page scrolls normally down to the footer
-    e.preventDefault(); var now = Date.now(), gap = now - lastWheel, ad = Math.abs(e.deltaY); lastWheel = now;
-    // one gesture = one step. A trackpad keeps sending smaller and smaller events while it glides; a new swipe shows up as a pause or a sudden jump in strength
-    var fresh = gap > 160 || (ad > 12 && ad > lastAbs * 1.8) || (ad > 8 && now - stepEnd > 280); lastAbs = ad;   // and if they keep scrolling, keep moving
-    var dir = e.deltaY > 0 ? 1 : -1;
-    // still moving and they keep pushing the same way: line up the next part straight after this one
-    if (busy) { pushed = (now - lastWheel < 200 ? pushed : 0) + ad; if ((fresh || pushed > 260) && target(dir) !== null) { queued = dir; pushed = 0; } return; }
-    if (!fresh || ad < 3) return;
-    step(dir);
+    var dir = e.deltaY > 0 ? 1 : -1; if (!inZone(dir)) return;
+    var t = target(dir); if (t === null) return;
+    e.preventDefault();
+    var now = Date.now(), ad = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), gap = now - lastT; lastT = now;
+    var fresh = gap > 90 || ad > lastA * 1.25 + 2; lastA = ad;   // a new swipe or wheel turn, not the glide of the last one
+    if (busy || now < until || !fresh) return;
+    go(t);
   }, { passive: false });
   var ty = null;
   addEventListener('touchstart', function (e) { ty = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
-  addEventListener('touchmove', function (e) { if (ty === null || locked()) return; var dy = ty - e.touches[0].clientY; if ((inZone() || (dy < 0 && scrollY <= stops[stops.length - 1] + 40)) && (busy || target(dy > 0 ? 1 : -1) !== null)) e.preventDefault(); }, { passive: false });
-  addEventListener('touchend', function (e) { if (ty === null || locked()) return; var dy = ty - e.changedTouches[0].clientY; ty = null;
-    if (Math.abs(dy) < 30 || busy) return; if (!inZone() && !(dy < 0 && scrollY <= stops[stops.length - 1] + 40)) return; step(dy > 0 ? 1 : -1); }, { passive: true });
-  addEventListener('keydown', function (e) { if (locked() || /input|textarea|select/i.test((e.target.tagName || '')) || e.target.isContentEditable) return;
+  addEventListener('touchmove', function (e) { if (ty === null || locked()) return; var dy = ty - e.touches[0].clientY, dir = dy > 0 ? 1 : -1;
+    if (Math.abs(dy) > 4 && inZone(dir) && (busy || target(dir) !== null)) e.preventDefault(); }, { passive: false });
+  addEventListener('touchend', function (e) { if (ty === null || locked()) return; var dy = ty - e.changedTouches[0].clientY, dir = dy > 0 ? 1 : -1; ty = null;
+    if (Math.abs(dy) < 24 || busy || !inZone(dir)) return; var t = target(dir); if (t !== null) go(t); }, { passive: true });
+  addEventListener('keydown', function (e) { if (locked() || /input|textarea|select/i.test(e.target.tagName || '') || e.target.isContentEditable) return;
     var k = e.key, dir = (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) ? 1 : (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) ? -1 : 0;
-    if (!dir || (!inZone() && !(dir < 0 && scrollY <= stops[stops.length - 1] + 40)) || target(dir) === null) return; e.preventDefault(); if (!busy) step(dir); });
+    if (!dir || !inZone(dir)) return; var t = target(dir); if (t === null) return; e.preventDefault(); if (!busy) go(t); });
 })();
 
 /* Low Power Mode (and any phone that blocks moving video): show still pictures instead, with no play button on top.
@@ -1103,4 +1099,19 @@ document.addEventListener('click', function (e) {
   // if it still has not moved after a few seconds although the page is open and visible, treat it as blocked
   setTimeout(function () { if (!document.hidden && v.paused && v.currentTime === 0 && v.readyState >= 2) stills(); }, 3500);
   addEventListener('touchstart', function once() { if (done) return; var q = v.play(); if (q && q.catch) q.catch(function () { stills(); }); removeEventListener('touchstart', once); }, { passive: true });
+})();
+
+/* Liquid glass: on browsers that can do it (Chrome, Edge), the menu bar and the homepage boxes bend the picture behind them at their edges, like a thick lens */
+(function () {
+  if (!window.chrome || !CSS.supports('backdrop-filter', 'blur(1px)')) return;
+  var n = 128, c = document.createElement('canvas'); c.width = c.height = n; var x = c.getContext('2d'), im = x.createImageData(n, n), e = 0.22;
+  function bend(t) { if (t < e) { var s = 1 - t / e; return -s * s; } if (t > 1 - e) { var s2 = 1 - (1 - t) / e; return s2 * s2; } return 0; }
+  for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) { var k = (j * n + i) * 4, fx = bend(i / (n - 1)), fy = bend(j / (n - 1));
+    im.data[k] = 128 + 127 * fx; im.data[k + 1] = 128 + 127 * fy; im.data[k + 2] = 128; im.data[k + 3] = 255; }
+  x.putImageData(im, 0, 0);
+  var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true'); svg.style.position = 'absolute';
+  svg.innerHTML = '<filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB" filterUnits="objectBoundingBox">' +
+    '<feImage href="' + c.toDataURL() + '" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="map" scale="36" xChannelSelector="R" yChannelSelector="G"/></filter>';
+  document.body.appendChild(svg); document.documentElement.classList.add('lg-refract');
 })();

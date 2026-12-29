@@ -318,20 +318,8 @@ html.sp-open,html.sp-open body{overflow:hidden}
 /* v45: the big check mark stays on top as before; the title is bold; the week's times fit without scrolling */
 .bk-modal .bk-card .bk-check{width:104px!important;height:104px!important;margin:4px auto 16px!important}
 .bk-modal .bk-card #bkTitle{font-weight:600!important}
-@media (min-width:1025px){
-  .bk-wcol{gap:4px!important}
-  .bk-wcol .bk-time{padding:5px 4px!important;min-height:0!important}
-  .bk-wcol .bk-time b{font-size:13.5px!important}
-  .bk-wcol .bk-time small,.bk-wcol .bk-time span:not(:first-child){display:none!important}
-  .bk-wcol .bk-wdhead{padding-top:6px!important;padding-bottom:6px!important}
-  .bk-wcol .bk-wdhead b{font-size:20px!important}
-}
-@media (min-width:761px) and (max-height:820px){
-  .bk-modal .bk-card .bk-done .bk-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .bk-modal .bk-card .bk-done .bk-summary > *{margin:0!important}
-}
 
-.bk-done .bk-note{text-align:center!important;margin-left:auto!important;margin-right:auto!important;max-width:44ch}
+.bk-done .bk-note{text-align:center!important;max-width:none!important;width:100%}
 .bk-summary a{color:#1B8DC5;word-break:break-all}
 
 .bk-done .bk-note{align-self:center!important;width:100%}
@@ -355,3 +343,9 @@ html.sp-open,html.sp-open body{overflow:hidden}
 .sp-count{font-size:16px}
 .sp-closed{color:#c0392b}
 .sp-h2{margin:14px 0 4px;font-weight:400}
+
+/* booking box: room to breathe again, with space above the greeting */
+.bk-modal .bk-card{padding-top:clamp(34px,5vh,52px)!important}
+.bk-modal .bk-card .bk-x,.bk-modal .bk-card .me-x{top:14px!important}
+.bk-done .bk-note.bk-end{margin:14px 0 0!important}
+.bk-modal .bk-card .bk-note{max-width:none!important;width:100%!important}
