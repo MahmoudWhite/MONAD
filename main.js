@@ -1,4 +1,4 @@
-/* MONAD build v48 · 28 Dec 2026 */
+/* MONAD build v52 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -956,14 +956,15 @@ document.addEventListener('click', function (e) {
   var poly = function (pts) { return pts.length ? 'polygon(' + pts.map(function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')' : 'polygon(0 0,0 0,0 0)'; };
   function next() { if (lock) return; lock = true; sail(); var top = ns[k];
     if (still || !top.animate) { k = (k + 1) % N; lay(); lock = false; return; }
-    var base = top.style.transform; top.classList.add('peeling'); top.style.transformOrigin = '0% 0%';
-    // a sticker: the far corner lifts and curls first, then the whole note comes away and drifts off
+    var base = top.style.transform, side = (k % 2) ? -1 : 1; top.classList.add('peeling'); top.style.transformOrigin = side > 0 ? '12% 6%' : '88% 6%';
+    // the note comes unstuck: it swings from one taped corner, then drops away down the screen
     var an = top.animate([
-      { transform: base, boxShadow: '0 26px 44px -22px rgba(0,10,20,.6)', offset: 0 },
-      { transform: base + ' rotate3d(1,-1,0,-14deg)', boxShadow: '0 34px 50px -20px rgba(0,10,20,.55)', offset: 0.28 },
-      { transform: base + ' translate(10%,2%) rotate(5deg) rotate3d(1,-1,0,-32deg)', boxShadow: '0 44px 60px -18px rgba(0,10,20,.45)', offset: 0.55, opacity: 1 },
-      { transform: base + ' translate(75%,14%) rotate(16deg) rotate3d(1,-1,0,-55deg)', boxShadow: '0 60px 70px -20px rgba(0,10,20,.25)', opacity: 0, offset: 1 }
-    ], { duration: 1050, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
+      { transform: base, offset: 0 },
+      { transform: base + ' rotate(' + (side * 9) + 'deg)', offset: 0.32, easing: 'cubic-bezier(.3,0,.6,1)' },
+      { transform: base + ' rotate(' + (side * 5) + 'deg)', opacity: 1, offset: 0.46, easing: 'cubic-bezier(.5,0,.9,.6)' },
+      { transform: base + ' translate(' + (side * 12) + '%,118%) rotate(' + (side * 21) + 'deg)', opacity: 1, offset: 0.88 },
+      { transform: base + ' translate(' + (side * 14) + '%,135%) rotate(' + (side * 24) + 'deg)', opacity: 0, offset: 1 }
+    ], { duration: 1200, fill: 'forwards' });
     an.onfinish = function () { an.cancel(); top.classList.remove('peeling'); top.style.transformOrigin = ''; k = (k + 1) % N; lay(); lock = false; }; }
   table.setAttribute('role', 'button'); table.tabIndex = 0; table.setAttribute('aria-label', 'Show the next message');
   table.addEventListener('click', next); table.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
@@ -1036,53 +1037,8 @@ document.addEventListener('click', function (e) {
 })();
 
 
-/* Homepage: one scroll = the next part, straight away. The first nudge of a wheel or swipe moves at once; the rest of that same
-   gesture (a trackpad keeps gliding) is ignored, so one swipe never skips ahead; a new swipe moves again. After the last part the page scrolls freely. */
-(function () {
-  if (!document.body.classList.contains('home')) { window.__monadGo = function (y) { scrollTo({ top: y, behavior: 'smooth' }); }; return; }
-  var sc = document.querySelector('.scene'), tn = document.querySelector('.tn'); if (!sc || !tn) return;
-  document.documentElement.style.scrollBehavior = 'auto';
-  var stops = [];
-  function top(el) { return el.getBoundingClientRect().top + scrollY; }
-  function build() { stops = [0];
-    var n = sc.querySelectorAll('.scene-media').length, s0 = top(sc), span = sc.offsetHeight - innerHeight;
-    for (var i = 0; i < n; i++) stops.push(Math.round(s0 + span * 0.88 * i / (n - 1)));
-    stops.push(Math.round(top(tn))); for (var nx = tn.nextElementSibling; nx; nx = nx.nextElementSibling) if (nx.offsetHeight > 80 && !nx.hidden) stops.push(Math.round(top(nx)));
-    stops.push(Math.max(0, document.documentElement.scrollHeight - innerHeight)); stops = stops.map(function (v) { return Math.min(v, document.documentElement.scrollHeight - innerHeight); });
-    stops.sort(function (a, b) { return a - b; }); stops = stops.filter(function (v, i) { return !i || v - stops[i - 1] > 120; }); }
-  build(); addEventListener('resize', build); addEventListener('load', build);
-  var busy = false, until = 0, lastT = 0, lastA = 0, raf = 0;
-  function go(y) { cancelAnimationFrame(raf); busy = true; var from = scrollY, d = y - from, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 560;
-    (function f(now) { var x = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - x, 3);   // quick start, soft landing
-      scrollTo(0, Math.round(from + d * e)); if (x < 1) raf = requestAnimationFrame(f); else { busy = false; until = Date.now() + 60; } })(t0); }
-  window.__monadGo = function (y) { go(y); };
-  var last = function () { return stops[stops.length - 1]; };
-  function target(dir) { var y = scrollY, i;
-    if (dir > 0) { for (i = 0; i < stops.length; i++) if (stops[i] > y + 4) return stops[i]; }
-    else { for (i = stops.length - 1; i >= 0; i--) if (stops[i] < y - 4) return stops[i]; }
-    return null; }
-  function inZone(dir) { return dir > 0 ? scrollY < last() - 4 : scrollY <= last() + 40; }
-  function locked() { return document.documentElement.classList.contains('me-open') || document.querySelector('.bk-modal:not([hidden]), .me-modal:not([hidden]), .sheet:not([hidden])'); }
-  addEventListener('wheel', function (e) {
-    if (locked() || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-    var dir = e.deltaY > 0 ? 1 : -1; if (!inZone(dir)) return;
-    var t = target(dir); if (t === null) return;
-    e.preventDefault();
-    var now = Date.now(), ad = Math.abs(e.deltaY) * (e.deltaMode ? 30 : 1), gap = now - lastT; lastT = now;
-    var fresh = gap > 90 || ad > lastA * 1.25 + 2; lastA = ad;   // a new swipe or wheel turn, not the glide of the last one
-    if (busy || now < until || !fresh) return;
-    go(t);
-  }, { passive: false });
-  var ty = null;
-  addEventListener('touchstart', function (e) { ty = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
-  addEventListener('touchmove', function (e) { if (ty === null || locked()) return; var dy = ty - e.touches[0].clientY, dir = dy > 0 ? 1 : -1;
-    if (Math.abs(dy) > 4 && inZone(dir) && (busy || target(dir) !== null)) e.preventDefault(); }, { passive: false });
-  addEventListener('touchend', function (e) { if (ty === null || locked()) return; var dy = ty - e.changedTouches[0].clientY, dir = dy > 0 ? 1 : -1; ty = null;
-    if (Math.abs(dy) < 24 || busy || !inZone(dir)) return; var t = target(dir); if (t !== null) go(t); }, { passive: true });
-  addEventListener('keydown', function (e) { if (locked() || /input|textarea|select/i.test(e.target.tagName || '') || e.target.isContentEditable) return;
-    var k = e.key, dir = (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) ? 1 : (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) ? -1 : 0;
-    if (!dir || !inZone(dir)) return; var t = target(dir); if (t === null) return; e.preventDefault(); if (!busy) go(t); });
-})();
+/* Homepage dots: a tap glides to that part. Scrolling is the browser's own, regular scrolling */
+window.__monadGo = function (y) { scrollTo({ top: y, behavior: 'smooth' }); };
 
 /* Low Power Mode (and any phone that blocks moving video): show still pictures instead, with no play button on top.
    The first picture is the sea video's own frame; every other video falls back to its poster picture. */

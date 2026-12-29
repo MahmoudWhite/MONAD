@@ -2732,7 +2732,7 @@ body.home .scene-card .pr-eb{color:#1B8DC5!important}
 /* the boat floats IN the water: its hull dips behind the front wave */
 .tn .mg-boat{top:calc(60% - clamp(30px,3.4vw,44px))!important}
 .tn .note.peeling{transition:none!important;z-index:40!important}
-.tn .note.peeling::after{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;background:linear-gradient(315deg,rgba(255,255,255,.95) 0%,rgba(230,224,210,.7) 12%,rgba(0,0,0,.08) 22%,transparent 34%);animation:tnsheen 1.05s ease forwards}
+.tn .note.peeling::after{display:none;content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;background:linear-gradient(315deg,rgba(255,255,255,.95) 0%,rgba(230,224,210,.7) 12%,rgba(0,0,0,.08) 22%,transparent 34%);animation:tnsheen 1.05s ease forwards}
 @keyframes tnsheen{from{opacity:0}30%{opacity:1}to{opacity:1}}
 
 /* ===== One look for the menu bar and the homepage boxes: liquid glass that catches the light at its edges ===== */
@@ -2754,3 +2754,14 @@ body.home .scene-card .pr-eb{color:rgba(255,255,255,.85)!important}
 /* the lens bend at the edges (Chrome, Edge); other browsers keep the plain frosted glass */
 html.lg-refract .nav-wrap .nav{-webkit-backdrop-filter:url(#lg-refract) blur(14px) saturate(170%) brightness(.9)!important;backdrop-filter:url(#lg-refract) blur(14px) saturate(170%) brightness(.9)!important}
 html.lg-refract body.home .scene-card{backdrop-filter:url(#lg-refract) blur(16px) saturate(160%) brightness(.8)!important}
+.scene > .join-wash.top{display:none!important}
+body.home .scene .join-wash.top{display:none!important}
+body.home .scene.ss-card{box-shadow:none!important}
+/* testimonials: no "Testimonials" label, just "Messages left for Mona" */
+.tn .tn-head .eyebrow{display:none!important}
+/* the boat floats on top of the water */
+.tn .mg-boat{top:calc(36% - clamp(30px,3.4vw,44px))!important;z-index:4!important}
+.tn .tn-head h2{font-size:12px!important;font-weight:600!important;letter-spacing:.24em!important;text-transform:uppercase!important;line-height:1.4!important;margin-top:0!important;color:rgba(255,255,255,.85)!important}
+/* the page name in the small menu takes the logo's colour */
+.nav-wrap .nav .nav-title{color:#1B8DC5!important}
+.nav-wrap.lg-dark .nav .nav-title{color:#fff!important}
