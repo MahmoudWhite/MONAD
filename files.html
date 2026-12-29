@@ -43,6 +43,9 @@
     <h2 class="sub">Waiting for you</h2>
     <p class="hint">20 minutes after each discovery call starts, the person appears here. Choose whether to accept them as a client. If you do, you write them an email and your welcome PDF goes with it. Then tell us when they have finished registering for their session.</p>
     <div class="grid" id="waiting"></div>
+    <h2 class="sub">Monad Room places</h2>
+    <p class="hint">People who reserved a seat. Mark it paid when you receive the money; unpaid places are released by themselves after the days you set in Settings.</p>
+    <ul class="appts glass" id="places"></ul>
     <h2 class="sub">Coming up</h2>
     <ul class="appts glass" id="upcoming"></ul>
   </section>
@@ -54,21 +57,27 @@
       <h2 class="sub">Your calendar</h2>
       <label>Google Calendar secret address (iCal)<input name="googleIcsUrl" placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"></label>
       <p class="hint">Google Calendar → Settings → your calendar → "Secret address in iCal format". Busy times in your calendar are hidden from the booking. Every booking is emailed to you as an invitation, so it lands in your calendar.</p>
-      <h2 class="sub">Write bookings into my Google Calendar</h2>
-      <p class="hint">Connect once, and every discovery call and session appears in your Google Calendar by itself, with the name, details and meeting link. Moves and cancellations update it too.</p>
+      <h2 class="sub">Google Calendar and Google Meet</h2>
+      <p class="hint">Connect once, and every discovery call, session and follow-up appears in your Google Calendar by itself, with the name, details and link. Google Meet bookings get their own Meet link made for them. Moves and cancellations update it too.</p>
       <label>Google client ID<input name="googleClientId" autocomplete="off"></label>
       <label>Google client secret<input name="googleClientSecret" autocomplete="off"></label>
       <div class="actions"><button class="btn ghost" type="button" id="gConnect">Connect Google Calendar</button><span class="saved" id="gState"></span></div>
+      <h2 class="sub">Zoom</h2>
+      <p class="hint">Add your Zoom account, and every Zoom booking gets its own meeting link by itself. In Zoom's App Marketplace, create a "Server-to-Server OAuth" app and copy its three keys here.</p>
+      <div class="row4"><label>Account ID<input name="zoomAccountId" autocomplete="off"></label><label>Client ID<input name="zoomClientId" autocomplete="off"></label><label>Client secret<input name="zoomClientSecret" autocomplete="off"></label></div>
       <h2 class="sub">Meeting links</h2>
-      <label>WhatsApp number<input name="whatsapp"></label>
-      <label>Google Meet link<input name="meetLink" placeholder="https://meet.google.com/..."></label>
-      <label>Zoom link<input name="zoomLink" placeholder="https://zoom.us/j/..."></label>
+      <label>Your phone number (WhatsApp)<input name="whatsapp" placeholder="+961 79 16 42 49"></label>
+      <label>Google Meet link, only if Google is not connected<input name="meetLink" placeholder="https://meet.google.com/..."></label>
+      <label>Zoom link, only if Zoom is not added<input name="zoomLink" placeholder="https://zoom.us/j/..."></label>
       <label>In-person address<input name="awkarAddress"></label>
       <h2 class="sub">Timing</h2>
       <div class="row4"><label>Call length (min)<input name="callMinutes" type="number" min="10"></label><label>Gap between (min)<input name="bufferMinutes" type="number" min="0"></label>
       <label>Earliest booking (hours ahead)<input name="leadHours" type="number" min="0"></label><label>Book up to (days ahead)<input name="daysAhead" type="number" min="1"></label></div>
       <label>Ask me to confirm the session (minutes after the call starts)<input name="confirmAfterMinutes" type="number" min="0"></label>
       <h2 class="sub">Welcome PDF</h2><p class="hint">This PDF is attached to the email you send when you accept a client.</p><div class="row4"><span id="pdfName" class="hint">No PDF yet</span><label class="btn ghost">Choose a PDF<input type="file" id="pdfIn" accept="application/pdf" hidden></label></div>
+      <h2 class="sub">Monad Room payments</h2>
+      <label>How people pay for a place (sent in their email)<textarea name="payInfo" rows="3" placeholder="e.g. Whish: +961 79 16 42 49 · OMT · bank transfer details"></textarea></label>
+      <label>Days to pay before the seat is released<input name="reserveDays" type="number" min="1" max="14"></label>
       <h2 class="sub">Emails</h2>
       <label>Your email (gets every booking)<input name="monaEmail" type="email"></label>
       <label>Sender name and email<input name="fromEmail"></label>

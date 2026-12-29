@@ -76,6 +76,31 @@
     }
   }
 
+
+  // Monad Room page: every evening shown in full on the page, with a "Reserve your spot" button
+  function roomList(list) {
+    var box = document.querySelector('.mr-evs'); if (!box) return; var up = upcoming(list); if (!up.length) return;
+    box.innerHTML = up.map(function (r, i) {
+      var cx = r.status === 'cancelled', pp = r.status === 'postponed';
+      var wa = 'https://wa.me/96179164249?text=' + encodeURIComponent('Hi Mona, I would like to reserve my spot at ' + (r.title || 'Monad Room') + (r.date ? ' on ' + day(r, { day: 'numeric', month: 'long' }) : '') + '.');
+      return '<article class="mr-ev">' +
+        '<div class="date"><span>' + esc(day(r, { weekday: 'short' })) + '</span><b>' + esc(day(r, { day: 'numeric' })) + '</b><span>' + esc(day(r, { month: 'short' })) + '</span></div>' +
+        '<div class="mr-ev-body">' + (cx ? '<span class="next off">Cancelled</span>' : pp ? '<span class="next off">Postponed' + (r.date ? ' to ' + esc(day(r, { day: 'numeric', month: 'long' })) : '') + '</span>' : '<span class="next open mr-ev-state">Open' + (i === 0 ? ' \u00b7 next up' : '') + '</span>') +
+        '<h3>' + esc(r.title || r.name || 'Monad Room') + '</h3>' + (r.short ? '<p class="mr-ev-short">' + esc(r.short) + '</p>' : '') +
+        (r.lead || r.text ? '<p class="mr-ev-text">' + esc(r.lead || String(r.text).split(/\n{2,}/)[0]) + '</p>' : '') +
+        '<ul class="mr-ev-facts">' + [hour(r), where(r), r.seats ? r.seats + ' seats' : ''].filter(Boolean).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        (cx ? '' : '<span class="mr-ev-full" hidden>Closed \u00b7 all seats are taken</span><a class="btn btn-solid mr-ev-go" data-id="' + esc(r.id) + '" data-seats="' + esc(r.seats || '') + '" href="' + esc(wa) + '" data-reserve="' + esc(JSON.stringify({ id: r.id, title: r.title || r.name || 'Monad Room', short: r.short || '', date: r.date || '', time: r.time || '', dateText: day(r, { weekday: 'long', day: 'numeric', month: 'long' }), timeText: hour(r), place: where(r), price: r.price || '', seats: r.seats || '' })) + '">Reserve your spot</a>') + '</div></article>';
+    }).join('');
+    closeFull(box);
+  }
+  // an evening with every seat taken shows Closed, and nobody can reserve it any more
+  function closeFull(box) {
+    fetch('/api/book/places', { cache: 'no-store' }).then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (d) { var t = d.taken || {};
+      box.querySelectorAll('.mr-ev-go[data-id]').forEach(function (a) { var s = +a.getAttribute('data-seats') || 0, n = t[a.getAttribute('data-id')] || 0;
+        if (s && n >= s) { var f = a.previousElementSibling; if (f) f.hidden = false; var st = a.parentNode.querySelector('.mr-ev-state'); if (st) { st.textContent = 'Closed'; st.className = 'next full'; } a.remove(); }
+        else if (s) { var li = a.parentNode.querySelector('.mr-ev-facts li:last-child'); if (li) li.textContent = (s - n) + ' of ' + s + ' seats left'; } }); }).catch(function () {});
+  }
+
   // "Hi, I'm Mona": her words and photo
   function about(a) {
     if (!a) return;
@@ -132,5 +157,5 @@
   }
 
   load().then(function (d) { if (!d) return; var list = Array.isArray(d.rooms) ? d.rooms : [];
-    if (list.length) { cards(list); evening(list); } about(d.about); test(d.test); window.__monadLinks = d.links || null; texts(d.texts, d.images); nav(d.nav); });
+    if (list.length) { cards(list); evening(list); roomList(list); } about(d.about); test(d.test); window.__monadLinks = d.links || null; texts(d.texts, d.images); nav(d.nav); });
 })();

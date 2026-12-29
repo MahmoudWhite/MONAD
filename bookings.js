@@ -31,6 +31,11 @@
       }).join(''));
       if (c) { var n = waiting.length + fups.length; c.hidden = !n; c.textContent = n; }
       welcome = r.welcome; var pn = $('#pdfName'); if (pn) pn.textContent = welcome ? 'Attached to every welcome email: ' + welcome.name : 'No PDF yet';
+      call('GET', 'booking/rooms').then(function (p) {
+        var el = $('#places'); if (!el) return; var L = p.places || [];
+        el.innerHTML = L.length ? L.map(function (x) { return '<li><span>' + esc(x.title) + (x.date ? ' · ' + esc(x.date) + (x.time ? ' ' + esc(x.time) : '') : '') + ' · <b>' + esc(x.name) + '</b> · ' + esc(x.email) + (x.phone ? ' · ' + esc(x.phone) : '') + '</span><span>' +
+          (x.status === 'paid' ? 'Paid' : (x.price ? esc(x.price) + ' · ' : '') + 'waiting for payment' + (x.until ? ' until ' + when(x.until) : '') + ' <button type="button" class="btn" data-paid="' + esc(x.id) + '">Mark paid</button> <button type="button" class="btn ghost" data-rel="' + esc(x.id) + '">Release</button>') + '</span></li>'; }).join('') : '<li>No places reserved yet</li>';
+      });
       $('#upcoming').innerHTML = (r.upcoming || []).map(function (u) { return '<li><span>' + when(u.start) + ' · ' + esc(u.name) + '</span><span>' + esc(u.title) + ' · ' + esc(u.method || '') + '</span></li>'; }).join('') || '<li>Nothing booked yet</li>';
     });
   }
@@ -90,7 +95,7 @@
   }
   f.addEventListener('submit', function (e) {
     e.preventDefault(); var d = {}, bad = '';
-    ['monaEmail', 'fromEmail', 'siteUrl', 'googleIcsUrl', 'whatsapp', 'meetLink', 'zoomLink', 'awkarAddress', 'resendKey', 'googleClientId', 'googleClientSecret', 'callMinutes', 'bufferMinutes', 'leadHours', 'daysAhead', 'confirmAfterMinutes'].forEach(function (k) { d[k] = f[k].value; });
+    ['monaEmail', 'fromEmail', 'siteUrl', 'googleIcsUrl', 'whatsapp', 'meetLink', 'zoomLink', 'awkarAddress', 'resendKey', 'googleClientId', 'googleClientSecret', 'zoomAccountId', 'zoomClientId', 'zoomClientSecret', 'payInfo', 'reserveDays', 'callMinutes', 'bufferMinutes', 'leadHours', 'daysAhead', 'confirmAfterMinutes'].forEach(function (k) { d[k] = f[k].value; });
     d.hours = {}; document.querySelectorAll('[data-day]').forEach(function (i) {
       d.hours[i.getAttribute('data-day')] = i.value.split(',').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) {
         var m = /^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/.exec(x); if (!m) { bad = x; return null; }
@@ -104,6 +109,9 @@
     call('PUT', 'booking/settings', d).then(function () { return call('GET', 'booking/google/start'); }).then(function (r) { if (r.url) location.href = r.url; else $('#gState').textContent = r.error || 'Could not start'; });
   });
   if (/[?&]google=(yes|no)/.test(location.search)) { go('settings'); setTimeout(function () { $('#gState').textContent = /google=yes/.test(location.search) ? 'Connected: bookings go into your calendar' : 'Not connected. Please try again.'; }, 600); history.replaceState(null, '', location.pathname); }
+  var pl = $('#places'); if (pl) pl.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-paid')) call('POST', 'booking/place/' + b.getAttribute('data-paid'), { paid: true }).then(loadBookings);
+    if (b.hasAttribute('data-rel') && confirm('Release this seat? It becomes free for someone else.')) call('POST', 'booking/place/' + b.getAttribute('data-rel'), { release: true }).then(loadBookings); });
   // the existing Back button returns to Clients
   var back = $('#back'); if (back) back.addEventListener('click', function () { go('list'); });
   loadBookings();

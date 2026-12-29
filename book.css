@@ -287,7 +287,6 @@ html.sp-open,html.sp-open body{overflow:hidden}
   .bk-modal .bk-card .me-sub{margin-bottom:clamp(8px,1.6vh,18px)!important}
   .bk-modal .bk-card .me-form label{margin-bottom:clamp(6px,1.1vh,12px)}
   .bk-modal .bk-card input,.bk-modal .bk-card select{padding-top:clamp(8px,1.2vh,13px)!important;padding-bottom:clamp(8px,1.2vh,13px)!important}
-  .bk-modal .bk-card .bk-check{width:clamp(56px,9vh,96px);height:clamp(56px,9vh,96px);margin-bottom:clamp(6px,1.4vh,16px)}
   .bk-modal .bk-card .bk-summary{margin:clamp(8px,1.6vh,18px) 0}
 }
 @media (min-width:761px) and (max-height:800px){
@@ -304,7 +303,6 @@ html.sp-open,html.sp-open body{overflow:hidden}
   .bk-modal .bk-card .bk-days{margin-bottom:6px!important}
 }
 @media (min-width:761px) and (max-height:820px){
-  .bk-modal .bk-card .bk-check{width:44px!important;height:44px!important;margin:0 auto 4px!important}
   .bk-modal .bk-card .bk-done .me-title{font-size:22px!important;margin-bottom:6px!important}
   .bk-modal .bk-card .bk-summary{margin:6px 0!important;padding-top:10px!important;padding-bottom:10px!important}
   .bk-modal .bk-card .bk-summary > *{margin-top:4px!important;margin-bottom:4px!important}
@@ -316,3 +314,44 @@ html.sp-open,html.sp-open body{overflow:hidden}
   .bk-modal .bk-card .bk-foot{margin-top:6px!important}
   .bk-modal .bk-card .bk-eyebrow{margin-bottom:2px!important}
 }
+
+/* v45: the big check mark stays on top as before; the title is bold; the week's times fit without scrolling */
+.bk-modal .bk-card .bk-check{width:104px!important;height:104px!important;margin:4px auto 16px!important}
+.bk-modal .bk-card #bkTitle{font-weight:600!important}
+@media (min-width:1025px){
+  .bk-wcol{gap:4px!important}
+  .bk-wcol .bk-time{padding:5px 4px!important;min-height:0!important}
+  .bk-wcol .bk-time b{font-size:13.5px!important}
+  .bk-wcol .bk-time small,.bk-wcol .bk-time span:not(:first-child){display:none!important}
+  .bk-wcol .bk-wdhead{padding-top:6px!important;padding-bottom:6px!important}
+  .bk-wcol .bk-wdhead b{font-size:20px!important}
+}
+@media (min-width:761px) and (max-height:820px){
+  .bk-modal .bk-card .bk-done .bk-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .bk-modal .bk-card .bk-done .bk-summary > *{margin:0!important}
+}
+
+.bk-done .bk-note{text-align:center!important;margin-left:auto!important;margin-right:auto!important;max-width:44ch}
+.bk-summary a{color:#1B8DC5;word-break:break-all}
+
+.bk-done .bk-note{align-self:center!important;width:100%}
+@media (max-width:760px){
+  .bk-modal .bk-card .bk-check{width:88px!important;height:88px!important;margin:0 auto 10px!important}
+  .bk-done .me-title{font-size:24px!important;margin-bottom:8px!important}
+  .bk-done .bk-summary{padding:10px 14px!important;margin:8px 0!important}
+  .bk-done .bk-summary > *{margin:3px 0!important}
+  .bk-done .bk-summary b,.bk-done .bk-summary span{font-size:14px}
+  .bk-done .bk-addcal{margin:6px 0!important}
+  .bk-done .bk-send{padding-top:10px!important;padding-bottom:10px!important;margin:8px 0 4px!important;font-size:15px}
+  .bk-done .bk-note{margin:4px auto!important;font-size:13.5px}
+  .bk-done .bk-manage{margin:6px 0!important}
+  .bk-done .bk-manage .bk-pill{padding:7px 12px!important}
+  .bk-done .bk-foot{margin-top:4px!important}
+}
+.sp-guests{list-style:decimal;padding-left:22px;display:grid;gap:10px}
+.sp-guests li b{display:block}
+.sp-guests li span{opacity:.8;font-size:14px}
+.sp-guests li em{display:block;font-style:normal;font-size:13px;color:#1B8DC5}
+.sp-count{font-size:16px}
+.sp-closed{color:#c0392b}
+.sp-h2{margin:14px 0 4px;font-weight:400}

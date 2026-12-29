@@ -122,9 +122,10 @@
     tab = tab || 'clients';
     panel.innerHTML = '<header class="sp-top"><span class="logo-img sp-logo" aria-hidden="true"></span><b>Mona\u2019s space</b><span class="sp-grow"></span>' +
       '<button type="button" class="sp-btn" data-x="backup">Download backup</button><label class="sp-btn">Restore<input type="file" accept=".json,application/json" hidden data-x="restore"></label>' +
-      '<button type="button" class="sp-btn" data-x="pin">Change PIN</button><button type="button" class="sp-btn sp-solid" data-x="lock">Lock</button></header><nav class="sp-tabs" aria-label="Sections"><button type="button" data-tab="clients"' + (tab === 'clients' ? ' aria-current="page"' : '') + '>Client files</button><button type="button" data-tab="rooms"' + (tab === 'rooms' ? ' aria-current="page"' : '') + '>Monad Room</button><button type="button" data-tab="about"' + (tab === 'about' ? ' aria-current="page"' : '') + '>About me</button><button type="button" data-tab="test"' + (tab === 'test' ? ' aria-current="page"' : '') + '>The test</button><button type="button" data-tab="custom"' + (tab === 'custom' ? ' aria-current="page"' : '') + '>Customization</button></nav><main class="sp-main">' + body + '</main>';
+      '<button type="button" class="sp-btn" data-x="pin">Change PIN</button><button type="button" class="sp-btn sp-solid" data-x="lock">Lock</button></header><nav class="sp-tabs" aria-label="Sections"><button type="button" data-tab="clients"' + (tab === 'clients' ? ' aria-current="page"' : '') + '>Client files</button><button type="button" data-tab="rooms"' + (tab === 'rooms' ? ' aria-current="page"' : '') + '>Monad Room</button><button type="button" data-tab="guests"' + (tab === 'guests' ? ' aria-current="page"' : '') + '>Room guests</button><button type="button" data-tab="about"' + (tab === 'about' ? ' aria-current="page"' : '') + '>About me</button><button type="button" data-tab="test"' + (tab === 'test' ? ' aria-current="page"' : '') + '>The test</button><button type="button" data-tab="custom"' + (tab === 'custom' ? ' aria-current="page"' : '') + '>Customization</button></nav><main class="sp-main">' + body + '</main>';
     panel.querySelector('[data-tab="clients"]').onclick = function () { list(); };
     panel.querySelector('[data-tab="rooms"]').onclick = function () { rooms(); };
+    panel.querySelector('[data-tab="guests"]').onclick = function () { guests(); };
     panel.querySelector('[data-tab="about"]').onclick = function () { aboutMe(); };
     panel.querySelector('[data-tab="test"]').onclick = function () { testEdit(); };
     panel.querySelector('[data-tab="custom"]').onclick = function () { customize(); };
@@ -205,6 +206,30 @@
   function publicCopy() { var site = S.data.site || {}; return { updated: new Date().toISOString(), rooms: JSON.parse(JSON.stringify(S.data.rooms || [])), about: site.about || null, test: site.test || null, texts: site.texts || null, images: site.images || null, links: site.links || null, nav: site.nav || null }; }
   function preview() { try { localStorage.setItem('monad-content-preview', JSON.stringify(publicCopy())); } catch (e) {} }
   function getFile() { preview(); var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(publicCopy(), null, 2)], { type: 'application/json' })); a.download = 'content.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+  // ---------- Room guests: who reserved a seat at each evening (from the private server) ----------
+  var ADMIN = '/mona-space/api/';
+  function places() { return fetch(ADMIN + 'booking/rooms', { credentials: 'same-origin', headers: { 'X-Monad': '1' } }).then(function (r) { if (r.status === 401) throw { login: true }; if (!r.ok) throw {}; return r.json(); }); }
+  function guests(openId) {
+    var list = (S.data.rooms || []).slice().sort(function (a, b) { return (a.date || '9').localeCompare(b.date || '9'); });
+    frame('<div class="sp-head"><h1>Room guests</h1></div><div id="spGuests"><p class="sp-empty">Loading…</p></div>', 'guests');
+    var box = panel.querySelector('#spGuests');
+    places().then(function (d) {
+      var P = d.places || [], by = {}; P.forEach(function (p) { (by[p.roomId] = by[p.roomId] || []).push(p); });
+      if (openId) { var r = list.filter(function (x) { return x.id === openId; })[0]; if (!r) return guests();
+        var g = by[r.id] || [], seats = +r.seats || 0, full = seats && g.length >= seats;
+        box.innerHTML = '<button type="button" class="sp-btn" data-x="gback">\u2190 All rooms</button><h2 class="sp-h2">' + esc(r.title || 'Untitled evening') + '</h2>' +
+          '<p class="sp-count">' + g.length + (seats ? ' of ' + seats : '') + ' seats taken' + (full ? ' · <b class="sp-closed">Closed</b>' : '') + '</p>' +
+          (g.length ? '<ol class="sp-guests">' + g.map(function (p) { return '<li><b>' + esc(p.name) + '</b><span>' + esc(p.email) + (p.phone ? ' · ' + esc(p.phone) : '') + '</span><em>' + (p.status === 'paid' ? 'Paid' : 'Waiting for payment') + '</em></li>'; }).join('') + '</ol>' : '<p class="sp-empty">Nobody has reserved yet.</p>');
+        box.querySelector('[data-x="gback"]').onclick = function () { guests(); }; return; }
+      box.innerHTML = '<div class="sp-grid">' + (list.map(function (r) { var n = (by[r.id] || []).length, seats = +r.seats || 0, full = seats && n >= seats;
+        return '<button type="button" class="sp-card" data-g="' + r.id + '"><b>' + esc(r.title || 'Untitled evening') + (full ? ' · Closed' : '') + '</b><small>' + esc([r.date, r.time].filter(Boolean).join(' · ')) + '</small><small>' + n + (seats ? ' of ' + seats : '') + ' seats taken</small></button>'; }).join('') || '<p class="sp-empty">No rooms yet.</p>') + '</div>';
+      box.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { guests(b.getAttribute('data-g')); }; });
+    }).catch(function (e) {
+      box.innerHTML = '<p class="sp-empty">' + (e && e.login ? 'To see who reserved, sign in to your private page first: <a href="/mona-space/" target="_blank" rel="noopener">open it</a>, then come back here.' : 'The guest list appears here once your private server is online. Until then, reservations come to you on WhatsApp.') + '</p>';
+    });
+  }
+
   function rooms() {
     S.data.rooms = S.data.rooms || [];
     // evenings that are over are removed for good
@@ -232,7 +257,7 @@
     frame('<button type="button" class="sp-back">&larr; All rooms</button><h1>' + esc(r.title || 'New evening') + '</h1><form class="sp-box sp-roomf" novalidate>' +
       '<div class="sp-roompic"><div class="sp-photo">' + (r.photo ? '<img src="' + r.photo + '" alt="">' : '<span>No photo yet</span>') + '</div><label class="sp-btn">' + (r.photo ? 'Change photo' : 'Add a photo') + '<input type="file" accept="image/*" hidden name="pic"></label>' + (r.photo ? ' <button type="button" class="sp-btn sp-danger" data-x="nopic">Remove photo</button>' : '') + '</div>' +
       '<div class="sp-row">' + inp('room', 'Room name', r.room, '', 'e.g. The Listening Room') + inp('title', 'Title of the evening', r.title, '', 'e.g. Letting go of the year') + '</div>' +
-      '<div class="sp-row">' + inp('date', 'Date', r.date, 'date') + inp('time', 'Time', r.time, 'time') + inp('seats', 'Seats', r.seats, 'number', 'e.g. 12') + '</div>' +
+      '<div class="sp-row">' + inp('date', 'Date', r.date, 'date') + inp('time', 'Time', r.time, 'time') + inp('seats', 'Seats', r.seats, 'number', 'e.g. 12') + inp('price', 'Price', r.price || '', 'text', 'e.g. $40') + '</div>' +
       '<div class="sp-row"><label>Where<select name="mode"><option value="place"' + (r.mode !== 'online' ? ' selected' : '') + '>In person</option><option value="online"' + (r.mode === 'online' ? ' selected' : '') + '>Online</option></select></label>' +
       inp('place', 'Place', r.place, '', 'e.g. MONAD, Awkar') + inp('link', 'Online link (only shared after they reserve)', r.link, 'url', 'https://') + '</div>' +
       inp('lead', 'One line under the title', r.lead, '', 'The feeling of this evening, in a line') + inp('short', 'Short title for the evening', r.short, '', 'e.g. A quiet evening to reset') +
@@ -244,7 +269,7 @@
       '<div class="sp-acts"><button type="button" class="sp-btn sp-solid" data-x="saveroom">Save</button><span class="sp-saved"></span><span class="sp-grow"></span><button type="button" class="sp-btn sp-danger" data-x="delroom">Delete room</button></div></form>', 'rooms');
     var f = panel.querySelector('.sp-roomf'), saved = panel.querySelector('.sp-saved');
     function collect() {
-      ['room', 'title', 'date', 'time', 'mode', 'place', 'link', 'seats', 'lead', 'short', 'reserve'].forEach(function (k) { r[k] = String(f[k].value || '').trim().slice(0, 300); });
+      ['room', 'title', 'date', 'time', 'mode', 'place', 'link', 'seats', 'price', 'lead', 'short', 'reserve'].forEach(function (k) { r[k] = String(f[k].value || '').trim().slice(0, 300); });
       r.text = f.text.value.slice(0, 20000);
       panel.querySelectorAll('.sp-sec').forEach(function (el) { var s = r.sections[+el.getAttribute('data-k')]; if (!s) return;
         s.label = el.querySelector('[data-f="label"]').value.trim().slice(0, 80); s.title = el.querySelector('[data-f="title"]').value.trim().slice(0, 160); s.kind = el.querySelector('[data-f="kind"]').value;

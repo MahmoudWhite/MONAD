@@ -1065,7 +1065,7 @@ body:has(.test-page) .footer{
 .logo-img{transform:translateZ(0);backface-visibility:hidden}
 
 /* ===== Logo now lives in the site itself (logo.svg, traced from the original): sharp at every size, no outside dependency ===== */
-.logo-img,.logo .logo-img,.loader-logo,.f-mark .f-logo{aspect-ratio:1765/349;-webkit-mask:url("logo.svg") center/100% 100% no-repeat!important;mask:url("logo.svg") center/100% 100% no-repeat!important}
+.logo-img,.logo .logo-img,.loader-logo,.f-mark .f-logo{aspect-ratio:1765/349;-webkit-mask:url("logo.svg?v=46") center/100% 100% no-repeat!important;mask:url("logo.svg?v=46") center/100% 100% no-repeat!important}
 
 /* ===== Enter MONAD button + pop-up + greeting ===== */
 .me-btn{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;min-width:44px;padding:0 13px;margin-left:8px;border-radius:999px;border:1px solid rgba(27,141,197,.28);background:rgba(255,255,255,.55);color:#1B8DC5;font:500 14px/1 inherit;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .3s,border-color .3s,transform .3s}
@@ -2035,7 +2035,7 @@ html.arriving body::before,html.leaving body::before{content:"";position:fixed;i
   background:linear-gradient(#1B8DC5,#1B8DC5) center calc(50% + 34px)/0 1px no-repeat,linear-gradient(rgba(27,141,197,.2),rgba(27,141,197,.2)) center calc(50% + 34px)/120px 1px no-repeat,var(--paper);
   animation:pgLine 1.1s cubic-bezier(.65,0,.35,1) forwards}
 html.arriving body::after,html.leaving body::after{content:"";position:fixed;left:50%;top:50%;z-index:99;width:min(220px,50vw);aspect-ratio:1765/349;transform:translate(-50%,-70%);
-  background:#1B8DC5;-webkit-mask:url("logo.svg") center/contain no-repeat;mask:url("logo.svg") center/contain no-repeat;pointer-events:none;animation:pgIn .45s ease both}
+  background:#1B8DC5;-webkit-mask:url("logo.svg?v=46") center/contain no-repeat;mask:url("logo.svg?v=46") center/contain no-repeat;pointer-events:none;animation:pgIn .45s ease both}
 html.leaving body::before{animation:pgVeil .35s ease both,pgLine 1.1s cubic-bezier(.65,0,.35,1) forwards}
 html.arrived body::before,html.arrived body::after{animation:pgOut .5s ease forwards!important}
 @keyframes pgLine{to{background-size:120px 1px,120px 1px,auto}}
@@ -2584,7 +2584,7 @@ body.home .scene.ss-card{overflow:clip!important}
 .scene-media.s2{height:auto!important;bottom:0!important}
 .scene-media.s4{height:130%;bottom:auto}
 .scene-media.s4 img{height:100%}
-.scene-media.m-reset{background:#14232c url(poster-mirror.jpg) center/cover}
+.scene-media.m-reset{background:#14232c url(poster-reset.jpg) center/cover}
 .scene-card .sc-next{margin-top:12px;font-size:14px;opacity:.9}
 .scene-card .sc-next b{font-weight:600}
 .sc-dots{position:absolute;right:clamp(14px,3vw,34px);top:50%;transform:translateY(-50%);display:grid;gap:10px;z-index:3}
@@ -2631,3 +2631,56 @@ html.me-first-paint .nav-wrap .nav .me-btn,html.me-first-paint .nav-wrap .nav .m
 /* never show the phone's own play button over a background video */
 video::-webkit-media-controls,video::-webkit-media-controls-panel,video::-webkit-media-controls-start-playback-button,video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none!important;opacity:0!important}
 html.no-autoplay video{visibility:hidden!important}
+
+.sc-dots i{cursor:pointer;position:relative}
+.sc-dots i::after{content:"";position:absolute;inset:-9px}
+.sc-dots i:hover{background:rgba(255,255,255,.8)}
+.sc-dots i:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* testimonials: wavy water with the boat riding it (no straight line), and notes that peel up gently */
+.tn .mg-sea{height:clamp(120px,20vh,200px);background:none}
+.tn .mg-sea::before{display:none}
+.tn-waves{position:absolute;left:0;top:0;width:200%;height:100%}
+.tn-waves .w1{fill:rgba(170,215,235,.28);animation:tnw 9s linear infinite}
+.tn-waves .w2{fill:rgba(27,141,197,.35);animation:tnw 13s linear infinite reverse}
+@keyframes tnw{from{transform:translateX(0)}to{transform:translateX(-25%)}}
+.tn .mg-boat{top:calc(33% - clamp(30px,3.6vw,44px) + 4px)!important;bottom:auto!important;width:clamp(34px,3.4vw,46px)!important}
+.tn .note{transform-origin:50% 0;transition:opacity .2s linear;backface-visibility:hidden}
+@media (prefers-reduced-motion:reduce){.tn-waves path{animation:none}}
+
+.tn{height:100vh!important;height:100svh!important}
+.tn-table{cursor:pointer;outline:none}
+.tn .note{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.tn-tap{position:absolute;left:0;right:0;top:calc(60% + min(33vw,135px) + 28px);text-align:center;color:rgba(255,255,255,.8);font-size:13px;letter-spacing:.04em;pointer-events:none}
+
+/* Monad Room page: each evening in full, with Reserve your spot */
+.mr-evs{display:grid;gap:18px;margin-top:28px}
+.mr-ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start;background:#fff;border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 18px 40px -30px rgba(15,40,60,.35)}
+.mr-ev .date{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:76px;padding:12px 10px;border-radius:16px;background:rgba(27,141,197,.08);color:#16313f;text-transform:uppercase;font-size:11px;letter-spacing:.14em}
+.mr-ev .date b{font-size:30px;font-weight:300;letter-spacing:0;line-height:1.1}
+.mr-ev h3{font-size:clamp(20px,2vw,26px);font-weight:400;margin:4px 0 2px}
+.mr-ev .next{display:inline-block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#1B8DC5}
+.mr-ev .next.off{color:#c0392b}
+.mr-ev-short{font-weight:600;margin:6px 0 4px;color:#16313f}
+.mr-ev-text{margin:0 0 10px;color:#4b6170;line-height:1.6;max-width:62ch}
+.mr-ev-facts{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 16px}
+.mr-ev-facts li{font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(27,141,197,.08);color:#16313f}
+@media (max-width:560px){.mr-ev{grid-template-columns:1fr}.mr-ev .date{flex-direction:row;gap:8px;justify-content:flex-start;min-width:0;width:max-content}.mr-ev .date b{font-size:20px}}
+.mr-ev-full{display:inline-block;padding:10px 18px;border-radius:999px;background:rgba(192,57,43,.1);color:#c0392b;font-weight:600}
+.mr-ev-full[hidden]{display:none}
+.mr-ev .next.open{color:#1f8a4c}
+.mr-ev .next.full{color:#c0392b}
+
+/* scene cards: smaller, a little below the middle, always readable, never level with the pill */
+body.home .scene-card{width:min(360px,calc(100vw - 32px));padding:clamp(18px,1.8vw,24px);border-radius:22px;
+  top:57%;bottom:auto!important;translate:0 -50%;
+  background:linear-gradient(180deg,rgba(14,32,44,.52),rgba(14,32,44,.38));border-color:rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 24px 50px -24px rgba(0,0,0,.5);text-shadow:0 1px 3px rgba(0,0,0,.35)}
+body.home .scene-card .pr-h{font-size:clamp(28px,2.6vw,38px);line-height:1.08;margin:6px 0 8px}
+body.home .scene-card .pr-lead{font-size:15px;line-height:1.55;margin:0}
+body.home .scene-card .pr-eb{font-size:10.5px}
+body.home .scene-card .pr-acts{margin-top:16px}
+@media (max-height:620px){body.home .scene-card{top:50%}}
+@media (max-width:760px){body.home .scene-card{top:auto;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 84px)!important;translate:none}}
+.scene-media.m-work{background:#14232c url(poster-work.jpg) center/cover}
+.scene-media.s4 video{width:100%;height:100%;object-fit:cover;display:block}

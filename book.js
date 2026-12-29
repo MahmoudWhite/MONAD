@@ -48,7 +48,7 @@
     return days;
   }
   var stamp = function (iso) { return new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
-  function whereOf(b) { return b.method === 'whatsapp' ? 'Mona will call you on WhatsApp at ' + (b.phone || 'your number') + '.' : b.method === 'meet' ? 'Google Meet: Mona will send you the link.' : b.method === 'zoom' ? 'Zoom: Mona will send you the link.' : 'In person, Awkar'; }
+  function whereOf(b) { return b.method === 'whatsapp' ? 'Mona will call you on WhatsApp at ' + (b.phone || 'your number') + '.' : b.method === 'meet' ? 'Google Meet. Your meeting link comes by email with your confirmation.' : b.method === 'zoom' ? 'Zoom. Your meeting link comes by email with your confirmation.' : 'In person, Awkar'; }
   function decorate(b) {
     b.title = b.kind === 'call' ? 'Discovery call with Mona · ' + PROGRAMS[b.program] : b.title; b.where = whereOf(b); b.methodName = METHODS[b.method] ? METHODS[b.method][0] : '';
     var t = encodeURIComponent(b.title), d = encodeURIComponent(b.where);
@@ -76,6 +76,11 @@
       return { ok: true, first: acc.first, last: acc.last, email: acc.email, phone: acc.phone };
     }
     if (route === 'logout') { if (acc) { acc.signedIn = false; lset(AK, acc); } return { ok: true }; }
+    if (route === 'reserve') { if (!acc || !acc.signedIn) return { _s: 401, needPassword: true, error: 'Please enter MONAD first.' };
+      var rl = lget('monad-places', []); if (rl.some(function (x) { return x.id === d.id && x.email === acc.email; })) return { _s: 409, error: 'You already have a place at this evening.' };
+      rl.push({ id: d.id, email: acc.email, at: Date.now() }); lset('monad-places', rl);
+      var wa = 'https://wa.me/' + MONA_WA + '?text=' + encodeURIComponent(['New Monad Room place (from the website)', 'Name: ' + acc.first + ' ' + acc.last, 'Email: ' + acc.email, 'Phone: ' + (acc.phone || '-'), 'Evening: ' + d.title, 'When: ' + [d.date, d.time].filter(Boolean).join(' at '), d.price ? 'Price: ' + d.price : ''].filter(Boolean).join('\n'));
+      return { ok: true, kind: 'room', title: d.title, date: d.date, time: d.time, place: d.place, price: d.price, days: 3, first: acc.first, _wa: wa }; }
     if (route === 'call') {
       var b = { token: Math.random().toString(36).slice(2) + Date.now().toString(36), kind: 'call', program: d.program, method: d.method, status: 'booked', start: d.start,
         end: new Date(Date.parse(d.start) + 20 * 60000).toISOString(), first: d.first || (acc && acc.first), last: d.last || (acc && acc.last), email: d.email, phone: d.phone, notes: d.notes };
@@ -318,7 +323,7 @@
         if (d.method === 'whatsapp' && !d.phone) { err.textContent = 'Add your WhatsApp number so Mona can call you.'; return; }
         btn.classList.add('busy');
         try { var tr0 = JSON.parse(localStorage.getItem('monad-test-result') || 'null'); if (tr0 && tr0.title) d.test = tr0.title; } catch (x) {}
-        var wa = null; if (LOCAL === true) { var pre = { first: d.first, last: d.last, email: d.email, phone: d.phone, program: d.program, start: d.start, method: d.method, notes: d.notes }; wa = null; }
+        var wa = d.method === 'whatsapp' ? window.open(waText(pre), '_blank') : null; if (LOCAL === true) { var pre = { first: d.first, last: d.last, email: d.email, phone: d.phone, program: d.program, start: d.start, method: d.method, notes: d.notes }; wa = null; }
         call('POST', 'call', d).then(function (r) {
           btn.classList.remove('busy');
           if (r._s === 401 && r.needPassword) { state.after = function () { how(); }; enter('Please enter MONAD again to confirm.'); return; }
@@ -342,10 +347,10 @@
       '<div class="bk-summary">' +
         row('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'When', esc(fmtFull(b.start)), cx ? 'cx' : '') +
         row('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'What', esc(b.title)) +
-        row(METHODS[b.method] ? METHODS[b.method][1] : '', 'How', esc(b.where || b.methodName)) +
+        row(METHODS[b.method] ? METHODS[b.method][1] : '', 'How', esc(b.where || b.methodName).replace(/(https?:\/\/[^\s<]+[^\s<.,])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')) +
       '</div>' +
       (cx ? '' : '<div class="bk-addcal"><span>Add to your calendar</span><a href="' + esc(b.links.apple) + '">Apple</a><a href="' + esc(b.links.google) + '" target="_blank" rel="noopener">Google</a><a href="' + esc(b.links.outlook) + '" target="_blank" rel="noopener">Outlook</a></div>' +
-        (LOCAL === true ? (b.method === 'whatsapp' ? '<a class="btn btn-solid bk-send" href="' + esc(b._wa || waText(b)) + '" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg> Send it to Mona via WhatsApp</a>' : '') + '<p class="bk-note">Feel free to come with any questions or thoughts you\u2019d like to explore.</p>'
+        (LOCAL === true ? (true ? '<a class="btn btn-solid bk-send" href="' + esc(b._wa || waText(b)) + '" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg> Send it to Mona via WhatsApp</a>' : '') + '<p class="bk-note">Feel free to come with any questions or thoughts you\u2019d like to explore.</p>'
           : '<p class="bk-note">You\u2019ll receive the ' + (b.kind === 'call' ? 'call' : 'session') + ' details by email shortly.' + (b.kind === 'call' ? '<br>Feel free to come with any questions or thoughts you\u2019d like to explore.' : '') + '</p>') +
         '<div class="bk-manage"><button type="button" class="bk-pill" data-a="edit">Edit info</button><button type="button" class="bk-pill" data-a="move">Reschedule</button><button type="button" class="bk-pill bk-cx" data-a="cancel">Cancel</button></div>') +
       (LOCAL === true && b._wa && cx ? '<p class="bk-note"><a class="bk-wa" href="' + esc(b._wa) + '" target="_blank" rel="noopener">Let Mona know on WhatsApp</a></p>' : '') +
@@ -429,11 +434,47 @@
     });
   }
 
+
+  // ---------- Monad Room: reserve a place ----------
+  function reserve(room) {
+    state.after = null; open(); show('<div class="bk-loading"><i></i><i></i><i></i></div>');
+    call('GET', 'info').then(function (r) { if (r.me) { state.me = r.me; placeCard(room); } else { state.after = function () { placeCard(room); }; enter('Enter MONAD to reserve your place.'); } });
+  }
+  function placeCard(room) {
+    var when = [room.dateText || room.date, room.timeText || room.time].filter(Boolean).join(' · ');
+    show('<p class="bk-eyebrow">Monad Room</p><h2 class="me-title" id="bkTitle">' + esc(room.title || 'Monad Room') + '</h2>' + (room.short ? '<p class="me-sub">' + esc(room.short) + '</p>' : '') +
+      '<div class="bk-summary">' + row('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'When', esc(when || 'To be announced')) +
+        row('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>', 'Where', esc(room.place || 'To be announced')) +
+        row('<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.4-.9-1.4-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2.1-.6-2.5-1.5M12 6.5v11"/>', 'Price', esc(room.price || 'Mona will let you know')) +
+        row('<circle cx="9" cy="8" r="3"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5M16 11a3 3 0 1 0 0-6M18 20c-.3-1.9-1.2-3.3-2.6-4.2"/>', 'Seats', esc(room.seats ? room.seats + ' places in total' : 'Limited')) + '</div>' +
+      '<p class="me-err" role="alert"></p><button class="btn btn-solid me-save bk-go" type="button"><span>Reserve my place</span></button>' +
+      '<p class="bk-note">Your seat is kept for 3 days while you pay. After that, it goes to someone else.</p>', function (p) {
+      var btn = p.querySelector('.bk-go'), err = p.querySelector('.me-err');
+      btn.addEventListener('click', function () { btn.classList.add('busy');
+        call('POST', 'reserve', { id: room.id, title: room.title, date: room.date, time: room.time, place: room.place, price: room.price, seats: room.seats }).then(function (r) { btn.classList.remove('busy');
+          if (r._s === 401) { state.after = function () { placeCard(room); }; enter('Please enter MONAD again to reserve.'); return; }
+          if (!r.ok) { err.textContent = r.error || 'Something went wrong.'; return; }
+          placeDone(r, room); }); });
+    });
+  }
+  function placeDone(r, room) {
+    var when = [room.dateText || r.date, room.timeText || r.time].filter(Boolean).join(' · ');
+    show('<div class="bk-done"><div class="bk-check" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="ring" cx="60" cy="60" r="52"/><path class="tick" d="M38 62 l15 15 l30 -32"/></svg></div>' +
+      '<p class="bk-eyebrow">Place reserved</p><h2 class="me-title" id="bkTitle">' + esc(r.first || '') + (r.first ? ', your' : 'Your') + ' place is kept</h2>' +
+      '<div class="bk-summary">' + row('<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>', esc(r.title), esc(when || '')) +
+        (r.price ? row('<circle cx="12" cy="12" r="9"/><path d="M12 6.5v11"/>', 'Price', esc(r.price)) : '') + '</div>' +
+      '<p class="bk-note">You will get an email with how to pay. Please pay within ' + (r.days || 3) + ' days to keep your seat; after that, it goes to someone else.</p>' +
+      (r._wa ? '<a class="btn btn-solid bk-send" href="' + esc(r._wa) + '" target="_blank" rel="noopener">Send it to Mona via WhatsApp</a>' : '') +
+      '<div class="bk-foot"><button type="button" class="bk-link" data-bk-close>Back to the evenings</button></div></div>');
+  }
+  document.addEventListener('click', function (e) { var a = e.target.closest('[data-reserve]'); if (!a) return; e.preventDefault();
+    var room = {}; try { room = JSON.parse(a.getAttribute('data-reserve')); } catch (x) {} reserve(room); });
+
   // ---------- links from emails, and the booking page ----------
   var q = new URLSearchParams(location.search);
   if (q.get('manage')) { open(); show('<div class="bk-loading"><i></i><i></i><i></i></div>'); call('GET', 'manage/' + q.get('manage')).then(function (b) { if (b.token) done(b, 'Your appointment', true); else show('<h2 class="me-title">Not found</h2><p class="me-sub">' + esc(b.error || '') + '</p>'); }); }
   else if (q.get('session')) sessionFlow(q.get('session'));
   else if (q.has('account')) { open(); mine(); }
   else if (document.body.classList.contains('bookpage')) start(q.get('for') || 'reset');
-  window.MonadBook = { start: start, mine: function () { open(); mine(); } };
+  window.MonadBook = { reserve: reserve, start: start, mine: function () { open(); mine(); } };
 })();

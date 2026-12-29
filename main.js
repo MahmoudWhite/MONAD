@@ -1,4 +1,4 @@
-/* MONAD build v42 · 28 Dec 2026 */
+/* MONAD build v46 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -919,24 +919,25 @@ document.addEventListener('click', function (e) {
     var shift = tail * 0.22 * last.offsetHeight;
     if (tail > 0) { lastC.style.transition = 'opacity .45s ease'; lastC.style.transform = 'translateY(' + (-shift).toFixed(1) + 'px)'; } else { lastC.style.transition = ''; lastC.style.transform = ''; }
     if (bw) { bw.style.opacity = Math.min(1, tail * 1.6).toFixed(3); bw.style.height = (16 + tail * 46).toFixed(1) + 'vh'; } }
+  dots.forEach(function (d, i) { var jump = function () { var y = sc.getBoundingClientRect().top + scrollY + (sc.offsetHeight - innerHeight) * 0.88 * i / (n - 1);
+      if (window.__monadGo) window.__monadGo(Math.round(y)); else scrollTo({ top: y, behavior: 'smooth' }); };
+    d.addEventListener('click', jump); d.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(); } }); });
   addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); addEventListener('resize', f); f();
 })();
 
-/* Testimonials: a stack of notes; as you scroll, the top one lifts, spins and flies off to show the next */
+/* Testimonials: one screen. A click or tap on the top note peels it up over its taped edge and shows the next one */
 (function () {
   var sec = document.querySelector('.tn'); if (!sec) return;
-  var ns = [].slice.call(sec.querySelectorAll('.note')), cnt = sec.querySelector('.tn-count'), N = ns.length, tilt = [-3, 2.5, -1.5, 3.5, -2.5, 2], t = false;
-  ns.forEach(function (n, i) { n.style.zIndex = 20 - i; });
-  var ease = function (x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
-  function f() { t = false; var r = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight; if (span <= 0) return;
-    var p = Math.max(0, Math.min(.9999, -r.top / span)) * N, k = Math.floor(p), x = p - k;
-    ns.forEach(function (n, i) { var s = i % 2 ? 1 : -1, tl = tilt[i % 6];
-      if (i < k) n.style.transform = 'translate(' + (s * 120) + 'vw,-30vh) rotate(' + (s * 40) + 'deg)';
-      else if (i === k && k < N - 1) { var fl = ease(Math.max(0, Math.min(1, (x - .65) / .35))), lift = ease(Math.min(1, x / .2)); n.style.transform = 'translate(' + (fl * s * 120) + 'vw,' + (-fl * 30 - lift * 1.2) + 'vh) rotate(' + (tl + fl * s * 40) + 'deg) scale(' + (1 + lift * .03) + ')'; }
-      else n.style.transform = 'rotate(' + tl + 'deg) translateY(' + Math.min(3, i - k) * 6 + 'px)'; });
-    if (cnt) cnt.textContent = ('0' + (k + 1)).slice(-2) + ' / ' + ('0' + N).slice(-2);
-    var bt = sec.querySelector('.mg-boat'); if (bt) bt.style.transform = 'translateX(' + Math.round(innerWidth * (0.04 + Math.max(0, Math.min(1, -r.top / span)) * 0.84)) + 'px)'; }
-  addEventListener('scroll', function () { if (!t) { t = true; requestAnimationFrame(f); } }, { passive: true }); addEventListener('resize', f); f();
+  var table = sec.querySelector('.tn-table'), ns = [].slice.call(sec.querySelectorAll('.note')), cnt = sec.querySelector('.tn-count'), N = ns.length, tilt = [-3, 2.5, -1.5, 3.5, -2.5, 2], k = 0, lock = false;
+  function lay() { ns.forEach(function (n, j) { var d = (j - k + N) % N, tl = tilt[j % 6];   // d = how deep in the stack
+      n.style.zIndex = 20 - d; n.style.transform = 'perspective(1400px) rotate(' + tl + 'deg) translateY(' + Math.min(3, d) * 6 + 'px)'; n.style.opacity = d > 3 ? '0' : '1'; });
+    if (cnt) cnt.textContent = ('0' + (k + 1)).slice(-2) + ' / ' + ('0' + N).slice(-2); }
+  function next() { if (lock) return; lock = true; var top = ns[k], tl = tilt[k % 6];
+    top.style.transition = 'transform .75s cubic-bezier(.45,.05,.3,1), opacity .35s ease .4s'; top.style.transform = 'perspective(1400px) rotate(' + tl + 'deg) rotateX(100deg)'; top.style.opacity = '0';
+    setTimeout(function () { top.style.transition = 'none'; k = (k + 1) % N; lay(); requestAnimationFrame(function () { top.style.transition = ''; }); lock = false; }, 780); }
+  table.setAttribute('role', 'button'); table.tabIndex = 0; table.setAttribute('aria-label', 'Show the next message');
+  table.addEventListener('click', next); table.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
+  lay();
 })();
 
 
@@ -1015,37 +1016,42 @@ document.addEventListener('click', function (e) {
   function build() { stops = [0];
     var n = sc.querySelectorAll('.scene-media').length, s0 = top(sc), span = sc.offsetHeight - innerHeight;
     for (var i = 0; i < n; i++) stops.push(Math.round(s0 + span * 0.88 * i / (n - 1)));
-    var t0 = top(tn), tspan = tn.offsetHeight - innerHeight, N = tn.querySelectorAll('.note').length;
-    for (var j = 0; j < N; j++) stops.push(Math.round(t0 + tspan * (j + 0.3) / N));
+    stops.push(Math.round(top(tn)));
     var nx = tn.nextElementSibling; if (nx) stops.push(Math.round(top(nx)));
     stops.sort(function (a, b) { return a - b; }); stops = stops.filter(function (v, i) { return !i || v - stops[i - 1] > 120; });
   }
   build(); addEventListener('resize', build); addEventListener('load', build);
-  var busy = false, lastWheel = 0;
-  function go(y) { busy = true; var from = scrollY, d = y - from, t0 = performance.now(), dur = Math.min(1100, Math.max(650, Math.abs(d) * 0.6));
+  var busy = false, lastWheel = 0, lastAbs = 0, stepEnd = 0;
+  function go(y) { busy = true; var from = scrollY, d = y - from, t0 = performance.now(), dur = Math.min(620, Math.max(420, Math.abs(d) * 0.35));
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) dur = 1;
     (function f(now) { var x = Math.min(1, (now - t0) / dur), e = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-      scrollTo(0, from + d * e); if (x < 1) requestAnimationFrame(f); else setTimeout(function () { busy = false; }, 120); })(t0); }
+      scrollTo(0, from + d * e); if (x < 1) requestAnimationFrame(f); else setTimeout(function () { busy = false; stepEnd = Date.now(); }, 80); })(t0); }
+  window.__monadGo = function (y) { if (!busy) go(y); };
   function inZone() { return scrollY <= stops[stops.length - 1] + 2; }
-  function step(dir) { var y = scrollY, i;
-    if (dir > 0) { for (i = 0; i < stops.length; i++) if (stops[i] > y + 4) return go(stops[i]); }
-    else { for (i = stops.length - 1; i >= 0; i--) if (stops[i] < y - 4) return go(stops[i]); } }
+  function target(dir) { var y = scrollY, i;
+    if (dir > 0) { for (i = 0; i < stops.length; i++) if (stops[i] > y + 4) return stops[i]; }
+    else { for (i = stops.length - 1; i >= 0; i--) if (stops[i] < y - 4) return stops[i]; }
+    return null; }
+  function step(dir) { var t = target(dir); if (t !== null) go(t); }
   function locked() { return document.documentElement.classList.contains('me-open') || document.querySelector('.sheet:not([hidden])') || document.querySelector('.bk-modal:not([hidden]), .me-modal:not([hidden])'); }
   addEventListener('wheel', function (e) {
     if (locked() || e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     if (!inZone() && !(e.deltaY < 0 && scrollY <= stops[stops.length - 1] + 40)) return;
-    e.preventDefault(); var now = Date.now(), gap = now - lastWheel; lastWheel = now;
-    if (busy || gap < 200 || Math.abs(e.deltaY) < 4) return;   // one gesture = one step (trackpads keep sending events while they glide)
+    if (!busy && target(e.deltaY > 0 ? 1 : -1) === null) return;   // past the last part: the page scrolls normally down to the footer
+    e.preventDefault(); var now = Date.now(), gap = now - lastWheel, ad = Math.abs(e.deltaY); lastWheel = now;
+    // one gesture = one step. A trackpad keeps sending smaller and smaller events while it glides; a new swipe shows up as a pause or a sudden jump in strength
+    var fresh = gap > 160 || (ad > 12 && ad > lastAbs * 1.8) || (ad > 8 && now - stepEnd > 280); lastAbs = ad;   // and if they keep scrolling, keep moving
+    if (busy || !fresh || ad < 3) return;
     step(e.deltaY > 0 ? 1 : -1);
   }, { passive: false });
   var ty = null;
   addEventListener('touchstart', function (e) { ty = e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
-  addEventListener('touchmove', function (e) { if (ty === null || locked()) return; var dy = ty - e.touches[0].clientY; if (inZone() || (dy < 0 && scrollY <= stops[stops.length - 1] + 40)) e.preventDefault(); }, { passive: false });
+  addEventListener('touchmove', function (e) { if (ty === null || locked()) return; var dy = ty - e.touches[0].clientY; if ((inZone() || (dy < 0 && scrollY <= stops[stops.length - 1] + 40)) && (busy || target(dy > 0 ? 1 : -1) !== null)) e.preventDefault(); }, { passive: false });
   addEventListener('touchend', function (e) { if (ty === null || locked()) return; var dy = ty - e.changedTouches[0].clientY; ty = null;
     if (Math.abs(dy) < 30 || busy) return; if (!inZone() && !(dy < 0 && scrollY <= stops[stops.length - 1] + 40)) return; step(dy > 0 ? 1 : -1); }, { passive: true });
   addEventListener('keydown', function (e) { if (locked() || /input|textarea|select/i.test((e.target.tagName || '')) || e.target.isContentEditable) return;
     var k = e.key, dir = (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) ? 1 : (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) ? -1 : 0;
-    if (!dir || (!inZone() && !(dir < 0 && scrollY <= stops[stops.length - 1] + 40))) return; e.preventDefault(); if (!busy) step(dir); });
+    if (!dir || (!inZone() && !(dir < 0 && scrollY <= stops[stops.length - 1] + 40)) || target(dir) === null) return; e.preventDefault(); if (!busy) step(dir); });
 })();
 
 /* Low Power Mode (and any phone that blocks moving video): show still pictures instead, with no play button on top.

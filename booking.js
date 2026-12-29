@@ -25,7 +25,9 @@ module.exports = function booking(ctx) {
     siteUrl: 'https://monadtherapy.com',
     tz: 'Asia/Beirut',
     callMinutes: 20,
-    confirmAfterMinutes: 20,          // email Mona this many minutes after the call starts
+    confirmAfterMinutes: 20,
+    reserveDays: 3,                   // a Monad Room place is kept this many days for payment
+    payInfo: '',                      // how to pay for a Monad Room place (Whish number, bank, etc.)          // email Mona this many minutes after the call starts
     bufferMinutes: 10,                // breathing room between appointments
     leadHours: 12,                    // no bookings sooner than this
     daysAhead: 30,
@@ -190,9 +192,9 @@ module.exports = function booking(ctx) {
   }
   const title = b => b.kind === 'call' ? 'Discovery call with Mona · ' + (PROGRAMS[b.program] || 'MONAD') : (b.offer && b.offer.title) || (PROGRAMS[b.program] || 'Session') + ' with Mona';
   function where(b, s) {
-    if (b.method === 'whatsapp') return 'Mona will call you on WhatsApp at ' + (b.phone || 'your number') + '. Her number: ' + s.whatsapp;
-    if (b.method === 'meet') return 'Google Meet: ' + (s.meetLink || 'Mona will send the link before the call.');
-    if (b.method === 'zoom') return 'Zoom: ' + (s.zoomLink || 'Mona will send the link before the call.');
+    if (b.method === 'whatsapp') return 'Mona will call you on WhatsApp at ' + (b.phone || 'your number') + '. Her WhatsApp: https://wa.me/' + String(s.whatsapp || '').replace(/\D/g, '');
+    if (b.method === 'meet') return 'Google Meet: ' + (b.meetUrl || s.meetLink || 'your link is on its way by email.');
+    if (b.method === 'zoom') return 'Zoom: ' + (b.zoomUrl || s.zoomLink || 'your link is on its way by email.');
     if (b.method === 'inperson') return 'In person: ' + s.awkarAddress;
     return '';
   }
@@ -235,7 +237,8 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
     return [`<b>${escH(title(b))}</b>`, escH(nice(b.start, s.tz)) + ' (Beirut time)', escH(where(b, s))];
   }
   async function mailBoth(b, kind) {
-    gcalSync(b);
+    if (b.status !== 'cancelled') await zoomLink(b);
+    await gcalSync(b);   // first, so a new Google Meet or Zoom link is in the emails
     const s = settings(), manage = s.siteUrl + '/book.html?manage=' + b.token, file = ics(b, b.status === 'cancelled' ? 'CANCEL' : 'REQUEST');
     const C = {
       booked: [`Your ${b.kind === 'call' ? 'discovery call' : 'session'} is confirmed`, ['Hi ' + escH(b.first) + ',', ...detailsLines(b, s), b.kind === 'call' ? 'Feel free to come with any questions or thoughts you\u2019d like to explore.' : 'Mona is looking forward to seeing you.']],
@@ -259,6 +262,22 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
     if (!r.ok) { console.error('Google token:', r.status); return null; }
     const j = await r.json(); gTok.t = j.access_token; gTok.until = Date.now() + (j.expires_in || 3000) * 1000; return gTok.t;
   }
+  // ---------------- Zoom: a meeting link made by itself for every Zoom booking (once Mona adds her Zoom account) ----------------
+  const zTok = { t: '', until: 0 };
+  async function zoomLink(b) {
+    const s = settings(); if (b.method !== 'zoom' || b.zoomUrl || !s.zoomAccountId || !s.zoomClientId || !s.zoomClientSecret) return;
+    try {
+      if (!zTok.t || zTok.until < Date.now() + 60000) {
+        const r = await fetch('https://zoom.us/oauth/token?grant_type=account_credentials&account_id=' + encodeURIComponent(s.zoomAccountId), { method: 'POST',
+          headers: { Authorization: 'Basic ' + Buffer.from(s.zoomClientId + ':' + s.zoomClientSecret).toString('base64') }, signal: AbortSignal.timeout(10000) });
+        if (!r.ok) { console.error('Zoom token:', r.status); return; } const j = await r.json(); zTok.t = j.access_token; zTok.until = Date.now() + (j.expires_in || 3000) * 1000;
+      }
+      const r = await fetch('https://api.zoom.us/v2/users/me/meetings', { method: 'POST', headers: { Authorization: 'Bearer ' + zTok.t, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic: title(b) + ' · ' + b.first, type: 2, start_time: new Date(b.start).toISOString(), duration: Math.round((b.end - b.start) / 60000), settings: { join_before_host: false, waiting_room: true } }), signal: AbortSignal.timeout(10000) });
+      if (r.ok) { const j = await r.json(); if (j.join_url) { b.zoomUrl = j.join_url; const list = loadAll(), x = list.find(y => y.id === b.id); if (x) { x.zoomUrl = j.join_url; saveAll(list); } } }
+      else console.error('Zoom meeting:', r.status, await r.text());
+    } catch (e) { console.error('Zoom meeting:', e.message); }
+  }
   async function gcalSync(b) {
     try {
       const t = await gAccess(); if (!t) return; const s = settings();
@@ -267,8 +286,12 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
       const ev = { summary: title(b) + ' · ' + b.first + ' ' + b.last, location: where(b, s),
         description: [where(b, s), 'Email: ' + b.email, b.phone ? 'Phone: ' + b.phone : '', 'Manage: ' + s.siteUrl + '/book.html?manage=' + b.token, b.notes ? '“' + b.notes + '”' : '', b.test ? 'Test result: ' + b.test : ''].filter(Boolean).join('\n'),
         start: { dateTime: new Date(b.start).toISOString() }, end: { dateTime: new Date(b.end).toISOString() } };
-      const r = await fetch(b.gcal ? base + '/' + encodeURIComponent(b.gcal) : base, { method: b.gcal ? 'PATCH' : 'POST', headers: H, body: JSON.stringify(ev), signal: AbortSignal.timeout(10000) });
-      if (r.ok) { const j = await r.json(); if (j.id && j.id !== b.gcal) { b.gcal = j.id; const list = loadAll(), x = list.find(y => y.id === b.id); if (x) { x.gcal = j.id; saveAll(list); } } }
+      if (b.method === 'meet' && !b.meetUrl) ev.conferenceData = { createRequest: { requestId: b.id + '-' + (b.seq || 0), conferenceSolutionKey: { type: 'hangoutsMeet' } } };   // Google makes the Meet link
+      const r = await fetch((b.gcal ? base + '/' + encodeURIComponent(b.gcal) : base) + '?conferenceDataVersion=1', { method: b.gcal ? 'PATCH' : 'POST', headers: H, body: JSON.stringify(ev), signal: AbortSignal.timeout(10000) });
+      if (r.ok) { const j = await r.json(); let ch = false;
+        if (j.id && j.id !== b.gcal) { b.gcal = j.id; ch = true; }
+        if (j.hangoutLink && j.hangoutLink !== b.meetUrl) { b.meetUrl = j.hangoutLink; ch = true; }
+        if (ch) { const list = loadAll(), x = list.find(y => y.id === b.id); if (x) { x.gcal = b.gcal; if (b.meetUrl) x.meetUrl = b.meetUrl; saveAll(list); } } }
       else console.error('Google event:', r.status, await r.text());
     } catch (e) { console.error('Google event:', e.message); }
   }
@@ -292,6 +315,12 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
             'Open your private page to say whether you would like to accept them as a client.'], ['Open your private page', admin]));
       }
     }
+    for (const b of list) {
+      if (b.kind === 'room' && b.status === 'reserved' && b.until && Date.now() > b.until) {
+        b.status = 'released'; changed = true;
+        await mail(b.email, 'Your place at ' + b.title + ' was released', letter('Your place was released', ['Hi ' + escH(b.first) + ',', 'We did not receive the payment in time, so your seat at <b>' + escH(b.title) + '</b> went to someone else.', 'You are always welcome to reserve a place at the next evening.']));
+      }
+    }
     if (changed) saveAll(list);
   }
   setInterval(() => tick().catch(e => console.error(e)), 60000); setTimeout(() => tick().catch(() => {}), 5000);
@@ -304,7 +333,7 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
   const tries = new Map();
   const tooMany = k => { const t = tries.get(k) || { n: 0, at: Date.now() }; if (Date.now() - t.at > 15 * 60000) { t.n = 0; t.at = Date.now(); } t.n++; tries.set(k, t); return t.n > 8; };
   function signIn(res, email) { const t = crypto.randomBytes(32).toString('hex'); csess.set(t, { email, until: Date.now() + 30 * 864e5 }); return cCookie(t, 30 * 86400); }
-  const pub = b => ({ token: b.token, kind: b.kind, program: b.program, programName: PROGRAMS[b.program] || '', title: title(b), start: new Date(b.start).toISOString(),
+  const pub = b => ({ where: where(b, settings()), meetUrl: b.meetUrl || '', zoomUrl: b.zoomUrl || '', token: b.token, kind: b.kind, program: b.program, programName: PROGRAMS[b.program] || '', title: title(b), start: new Date(b.start).toISOString(),
     end: new Date(b.end).toISOString(), method: b.method, methodName: METHODS[b.method] || '', where: where(b, settings()), status: b.status,
     first: b.first, last: b.last, email: b.email, phone: b.phone, notes: b.notes, links: calLinks(b) });
 
@@ -379,6 +408,31 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
       return json(res, 200, { ok: true, first: acc.first, last: acc.last, phone: acc.phone, email }, { 'Set-Cookie': signIn(res, email) });
     }
     if (route === 'logout') { const t = cTok(req); if (t) csess.delete(t); return json(res, 200, { ok: true }, { 'Set-Cookie': cCookie('0'.repeat(64), 0) }); }
+    // how many seats are taken at each Monad Room evening (numbers only, no names)
+    if (route === 'places' && req.method === 'GET') {
+      const c = {}; loadAll().forEach(x => { if (x.kind === 'room' && (x.status === 'reserved' || x.status === 'paid')) c[x.roomId] = (c[x.roomId] || 0) + 1; });
+      return json(res, 200, { taken: c });
+    }
+    // Monad Room: reserve a place (kept for a few days until it is paid)
+    if (route === 'reserve' && req.method === 'POST') {
+      const email = cUser(req); if (!email) return json(res, 401, { error: 'Please enter MONAD first.', needPassword: true });
+      if (!(b = await read())) return json(res, 400, { error: 'bad request' });
+      const acc = loadAcc(email) || {}, roomId = clean(b.id, 60) || clean(b.title, 60), seats = Math.max(0, Math.min(500, +b.seats || 0));
+      const list = loadAll();
+      if (list.some(x => x.kind === 'room' && x.roomId === roomId && x.email === email && (x.status === 'reserved' || x.status === 'paid'))) return json(res, 409, { error: 'You already have a place at this evening.' });
+      const taken = list.filter(x => x.kind === 'room' && x.roomId === roomId && (x.status === 'reserved' || x.status === 'paid')).length;
+      if (seats && taken >= seats) return json(res, 409, { error: 'This evening is full. Please choose another one.' });
+      const r = { id: 'r' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'), token: tok(), kind: 'room', roomId, status: 'reserved', title: clean(b.title, 140) || 'Monad Room',
+        date: clean(b.date, 20), time: clean(b.time, 10), place: clean(b.place, 200), price: clean(b.price, 60), first: acc.first || '', last: acc.last || '', email, phone: acc.phone || '',
+        created: new Date().toISOString(), until: Date.now() + (s.reserveDays || 3) * 864e5 };
+      list.push(r); saveAll(list);
+      const when = [r.date, r.time].filter(Boolean).join(' at ');
+      await mail(email, 'Your place at ' + r.title + ' is kept for you', letter('Your place is kept for you', ['Hi ' + escH(r.first) + ',', '<b>' + escH(r.title) + '</b>' + (when ? ' · ' + escH(when) : '') + (r.place ? ' · ' + escH(r.place) : ''),
+        r.price ? 'Price: <b>' + escH(r.price) + '</b>' : '', s.payInfo ? 'How to pay:<br>' + escH(s.payInfo).replace(/\n/g, '<br>') : 'Mona will send you how to pay.',
+        'Please pay within ' + (s.reserveDays || 3) + ' days to keep your seat. After that, it goes to someone else.'].filter(Boolean)));
+      await mail(s.monaEmail, 'New Monad Room place: ' + r.first + ' ' + r.last, letter('New place reserved', [escH(r.first + ' ' + r.last) + ' · ' + escH(email) + (r.phone ? ' · ' + escH(r.phone) : ''), '<b>' + escH(r.title) + '</b>' + (when ? ' · ' + escH(when) : ''), r.price ? 'Price: ' + escH(r.price) : '', 'Mark it paid in your private page when they pay.'].filter(Boolean)));
+      return json(res, 200, { ok: true, kind: 'room', title: r.title, date: r.date, time: r.time, place: r.place, price: r.price, days: s.reserveDays || 3, first: r.first, left: seats ? Math.max(0, seats - taken - 1) : null });
+    }
     if (route === 'mine') {
       const email = cUser(req); if (!email) return json(res, 401, { error: 'Please sign in.' });
       const acc = loadAcc(email) || {};
@@ -542,13 +596,28 @@ ${button ? `<p style="margin:28px 0"><a href="${escH(button[1])}" style="display
       res.writeHead(302, { Location: home + (j && j.refresh_token ? '?google=yes' : '?google=no') }); return res.end();
     }
     if (route === 'booking/google/off' && req.method === 'POST') { const n = Object.assign({}, s); n.googleRefresh = ''; saveSettings(n); gTok.t = ''; return json(res, 200, { ok: true }); }
-    if (route === 'booking/settings' && req.method === 'GET') { const x = Object.assign({}, s); x.resendKey = x.resendKey ? '••••' + x.resendKey.slice(-4) : ''; x.googleClientSecret = x.googleClientSecret ? '••••' + x.googleClientSecret.slice(-4) : ''; x.googleConnected = !!x.googleRefresh; delete x.googleRefresh; return json(res, 200, x); }
+    if (route === 'booking/rooms' && req.method === 'GET') {
+      return json(res, 200, { places: loadAll().filter(x => x.kind === 'room' && (x.status === 'reserved' || x.status === 'paid')).sort((a, c) => (a.date || '').localeCompare(c.date || ''))
+        .map(x => ({ id: x.id, roomId: x.roomId, name: x.first + ' ' + x.last, email: x.email, phone: x.phone, title: x.title, date: x.date, time: x.time, price: x.price, status: x.status, until: x.until ? new Date(x.until).toISOString() : null })) });
+    }
+    m = /^booking\/place\/([a-z0-9]{6,40})$/.exec(route);
+    if (m && req.method === 'POST') {
+      if (!(b = await read())) return json(res, 400, { error: 'bad request' });
+      const list = loadAll(), p = list.find(x => x.id === m[1] && x.kind === 'room'); if (!p) return json(res, 404, { error: 'Not found' });
+      if (b.paid) { p.status = 'paid'; p.paid = new Date().toISOString(); saveAll(list);
+        await mail(p.email, 'Your place at ' + p.title + ' is confirmed', letter('Your place is confirmed', ['Hi ' + escH(p.first) + ',', 'Thank you, your payment is received. See you at <b>' + escH(p.title) + '</b>' + (p.date ? ' on ' + escH(p.date) + (p.time ? ' at ' + escH(p.time) : '') : '') + '.'])); }
+      if (b.release) { p.status = 'released'; saveAll(list); }
+      return json(res, 200, { ok: true });
+    }
+    if (route === 'booking/settings' && req.method === 'GET') { const x = Object.assign({}, s); x.resendKey = x.resendKey ? '••••' + x.resendKey.slice(-4) : ''; x.googleClientSecret = x.googleClientSecret ? '••••' + x.googleClientSecret.slice(-4) : ''; x.zoomClientSecret = x.zoomClientSecret ? '••••' + x.zoomClientSecret.slice(-4) : ''; x.googleConnected = !!x.googleRefresh; delete x.googleRefresh; return json(res, 200, x); }
     if (route === 'booking/settings' && req.method === 'PUT') {
       if (!(b = await read())) return json(res, 400, { error: 'bad request' });
       const n = Object.assign({}, s);
-      ['monaEmail', 'fromEmail', 'siteUrl', 'googleIcsUrl', 'whatsapp', 'meetLink', 'zoomLink', 'awkarAddress', 'googleClientId'].forEach(k => { if (k in b) n[k] = clean(b[k], 500); });
+      ['monaEmail', 'fromEmail', 'siteUrl', 'googleIcsUrl', 'whatsapp', 'meetLink', 'zoomLink', 'awkarAddress', 'googleClientId', 'zoomAccountId', 'zoomClientId'].forEach(k => { if (k in b) n[k] = clean(b[k], 500); });
+      if ('payInfo' in b) n.payInfo = clean(b.payInfo, 1000);
+      if (b.zoomClientSecret && !/^•/.test(b.zoomClientSecret)) n.zoomClientSecret = clean(b.zoomClientSecret, 200);
       if (b.googleClientSecret && !/^•/.test(b.googleClientSecret)) n.googleClientSecret = clean(b.googleClientSecret, 200);
-      ['callMinutes', 'bufferMinutes', 'leadHours', 'daysAhead', 'confirmAfterMinutes'].forEach(k => { if (k in b && +b[k] >= 0) n[k] = Math.min(10000, +b[k]); });
+      ['callMinutes', 'bufferMinutes', 'leadHours', 'daysAhead', 'confirmAfterMinutes', 'reserveDays'].forEach(k => { if (k in b && +b[k] >= 0) n[k] = Math.min(10000, +b[k]); });
       if (b.resendKey && !/^•/.test(b.resendKey)) n.resendKey = clean(b.resendKey, 200);
       if (b.hours && typeof b.hours === 'object') { const h = {}; for (let d = 0; d < 7; d++) h[d] = (b.hours[d] || []).filter(r => Array.isArray(r) && /^\d\d:\d\d$/.test(r[0]) && /^\d\d:\d\d$/.test(r[1]) && r[0] < r[1]).slice(0, 6); n.hours = h; }
       saveSettings(n); busyCache.at = 0; return json(res, 200, { ok: true });
