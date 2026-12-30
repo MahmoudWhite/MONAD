@@ -2844,3 +2844,20 @@ body.home .tn-wrap{height:calc(270vh)!important;height:calc(200lvh + 70svh)!impo
   body.home .tn .tn-tap{top:calc(100dvh * .45 + min(33vw,135px) + 22px)!important}
   body.home .tn .tn-count{bottom:calc(100lvh - 100dvh + 12px)!important}
 }
+/* phones: the messages screen is laid out from the top down (heading, note, hint, then the water with the boat right under it),
+   so Safari's bars can never push the water into the middle or the hint into the boat */
+@media (max-width:760px){
+  body.home .tn .tn-table{top:40svh!important;width:min(80vw,330px)!important}
+  body.home .tn .tn-tap{top:calc(40svh + min(33vw,135px) + 18px)!important;font-size:13px!important}
+  body.home .tn .tn-sea2{top:calc(40svh + min(33vw,135px) + 58px)!important;bottom:auto!important;height:118px!important}
+  body.home .tn .tn-count{top:calc(40svh + min(33vw,135px) + 58px + 74px)!important;bottom:auto!important}
+}
+@media (max-width:760px){
+  body.home .tn .tn-table{top:max(40svh, calc(min(33vw,135px) + 150px))!important}
+  body.home .tn .tn-tap{top:calc(max(40svh, calc(min(33vw,135px) + 150px)) + min(33vw,135px) + 18px)!important}
+  body.home .tn .tn-sea2{top:calc(max(40svh, calc(min(33vw,135px) + 150px)) + min(33vw,135px) + 54px)!important;bottom:0!important;height:auto!important}
+  body.home .tn .tn-sea2 .tn-waves{height:160px!important}
+  body.home .tn .tn-sea2::after{content:"";position:absolute;left:0;right:0;top:150px;bottom:0;background:linear-gradient(180deg,rgba(13,79,115,.9),#0a3047);z-index:3}
+  body.home .tn .tn-count{top:calc(max(40svh, calc(min(33vw,135px) + 150px)) + min(33vw,135px) + 54px + 100px)!important}
+  body.home .tn .mg-boat{top:calc(160px * .41 - 22px)!important}
+}
