@@ -2815,3 +2815,10 @@ body.home .tn-wrap{height:calc(270vh)!important;height:calc(200lvh + 70svh)!impo
   body.home .scene-card .btn{padding:9px 18px!important;font-size:14px!important}
   body.home .scene-card .sc-next{display:none!important}
 }
+@media (max-width:760px){
+  /* boxes sit low on the screen; Personal Reset's box stays just above its "Book your reset now" button */
+  body.home .scene-card.c2,body.home .scene-card.c3,body.home .scene-card.c4{bottom:max(18px,env(safe-area-inset-bottom))!important}
+  body.home .scene-card.c1{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 84px)!important}
+  body.home .scene-media{height:calc(100% - 190px)!important}
+  body.home .scene-media.s1{height:calc(100% - 264px)!important}
+}
