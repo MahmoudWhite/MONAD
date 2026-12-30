@@ -2791,3 +2791,27 @@ body.home #messages.tn + .mona-teaser{margin-top:70vh!important}
 .nav-wrap.compact .me-btn.is-in,.nav-wrap.lg-small .me-btn.is-in{width:42px!important;min-width:42px!important;padding:0!important;justify-content:center!important;gap:0!important;overflow:hidden}
 .nav-wrap.compact .me-btn.is-in .me-name,.nav-wrap.compact .me-btn.is-in svg,.nav-wrap.lg-small .me-btn.is-in .me-name,.nav-wrap.lg-small .me-btn.is-in svg{display:none!important}
 .nav-wrap.compact .me-btn.is-in::after,.nav-wrap.lg-small .me-btn.is-in::after{content:attr(data-ini);font-size:14px;font-weight:600;letter-spacing:.04em;line-height:1}
+
+/* messages: pure CSS hold (smooth on phones): they wait under the lifting scene, stay a while to read, then scroll up as About arrives */
+body.home .tn-wrap{position:relative;z-index:2;margin-top:-100vh;margin-top:-100svh;height:calc(200vh + 70vh);height:calc(200svh + 70svh)}
+body.home .tn-wrap > #messages.tn{position:sticky!important;top:0!important;transform:none!important;margin:0!important;z-index:auto!important}
+body.home .tn-wrap + .mona-teaser{margin-top:0!important}
+/* phones: one set of section dots only */
+@media (max-width:760px){body.home .sc-dots{display:none!important}}
+/* phones: full-screen parts use the tall viewport height, so no beige band shows under them when Safari's bars slide away */
+.scene-stage{height:100vh!important;height:100lvh!important}
+body.home .tn-wrap > #messages.tn{height:100vh!important;height:100lvh!important}
+body.home .tn-wrap{height:calc(270vh)!important;height:calc(200lvh + 70svh)!important;margin-top:-100vh!important;margin-top:-100lvh!important}
+/* phones: a smaller box, and the picture or film sits above it so its main subject is never covered */
+@media (max-width:760px){
+  body.home .scene-media{top:0!important;bottom:auto!important;height:calc(100% - 262px)!important;
+    -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
+  body.home .scene-media img,body.home .scene-media video{object-position:50% 50%}
+  body.home .scene-card{padding:14px 16px 16px!important;border-radius:18px!important;width:calc(100vw - 24px)!important;left:12px!important}
+  body.home .scene-card .pr-eb{font-size:9.5px!important;letter-spacing:.18em!important;margin-bottom:2px!important}
+  body.home .scene-card .pr-h{font-size:24px!important;margin:2px 0 6px!important}
+  body.home .scene-card .pr-lead{font-size:13.5px!important;line-height:1.45!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.home .scene-card .pr-acts{margin-top:10px!important}
+  body.home .scene-card .btn{padding:9px 18px!important;font-size:14px!important}
+  body.home .scene-card .sc-next{display:none!important}
+}
