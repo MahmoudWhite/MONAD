@@ -2830,3 +2830,10 @@ body.home .tn-wrap{height:calc(270vh)!important;height:calc(200lvh + 70svh)!impo
   body.home .scene-media{height:calc(100svh - 190px)!important}
   body.home .scene-media.s1{height:calc(100svh - 264px)!important}
 }
+/* phones: boxes and pictures follow the visible screen live, sliding down with Safari's bar just like "Book your reset now" */
+@media (max-width:760px){
+  body.home .scene-card.c2,body.home .scene-card.c3,body.home .scene-card.c4{bottom:calc(100lvh - 100dvh + max(18px,env(safe-area-inset-bottom)))!important}
+  body.home .scene-card.c1{bottom:calc(100lvh - 100dvh + max(16px,env(safe-area-inset-bottom)) + 84px)!important}
+  body.home .scene-media{height:calc(100dvh - 190px)!important}
+  body.home .scene-media.s1{height:calc(100dvh - 264px)!important}
+}
