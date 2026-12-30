@@ -2837,3 +2837,10 @@ body.home .tn-wrap{height:calc(270vh)!important;height:calc(200lvh + 70svh)!impo
   body.home .scene-media{height:calc(100dvh - 190px)!important}
   body.home .scene-media.s1{height:calc(100dvh - 264px)!important}
 }
+/* phones: the messages screen follows the visible screen too: the water, boat and note stay above Safari's bar and slide with it */
+@media (max-width:760px){
+  body.home .tn .tn-sea2{top:auto!important;bottom:calc(100lvh - 100dvh)!important}
+  body.home .tn .tn-table{top:calc(100dvh * .45)!important}
+  body.home .tn .tn-tap{top:calc(100dvh * .45 + min(33vw,135px) + 22px)!important}
+  body.home .tn .tn-count{bottom:calc(100lvh - 100dvh + 12px)!important}
+}

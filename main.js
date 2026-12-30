@@ -1,4 +1,4 @@
-/* MONAD build v60 · 28 Dec 2026 */
+/* MONAD build v61 · 28 Dec 2026 */
 // MONAD — site interactions (no libraries)
 (function () {
   'use strict';
@@ -802,8 +802,10 @@ document.addEventListener('click', function (e) {
     }
   }
   var lifts = [], fades = [], cards = [];
+  var phoneInner = matchMedia('(max-width: 760px)').matches && !document.body.classList.contains('home');
   plan.forEach(function (p) {
     var a = p[0], b = p[1], t = p[2]; if (!a || !b) return;
+    if (phoneInner && (t === 'card' || t === 'lift')) return;   // phones: inner pages scroll plainly, no shrinking sections showing what is behind them
     if (t === 'card') {
       if (getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)') b.style.backgroundColor = paper;
       a.style.position = 'sticky'; b.classList.add('ss-card');
